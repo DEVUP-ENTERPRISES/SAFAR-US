@@ -15,6 +15,7 @@ import { TripDatesField } from '@/features/vehicles/components/trip-dates-field'
 import { accountApi } from '@/features/account/api';
 import { ContactStep } from '@/features/account/booking-readiness';
 import { eligibilityApi } from '@/features/account/eligibility-api';
+import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
 import { wheelbaseApi, priceBeforeProtection, openCheckoutTab, goToCheckout, type TripChoice, type WbDeliveryAddress } from './api';
 
 const day = (iso: string) => (iso ? iso.slice(0, 10) : '');
@@ -90,6 +91,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
   // Protection is chosen once, at Wheelbase's checkout, so it is left out of the price here.
   const cheapestPlan = (options.data?.insurance ?? []).reduce<{ value: number; display: string } | null>((min, o) => (!min || o.pricePerDay.value < min.value ? o.pricePerDay : min), null);
   const ready = DAY.test(choice.start) && DAY.test(choice.end) && choice.end > choice.start && !options.isLoading && (!deliver || !!deliveryTo);
+  const taken = ready && [...blocked].some((d) => d >= choice.start && d < choice.end);
   const quote = useQuery({
     queryKey: ['wb-quote', { ...choice, acceptedTermsVersion: undefined }],
     queryFn: () => wheelbaseApi.quote(choice),
@@ -231,8 +233,11 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
           </p>
         ) : quote.isLoading ? (
           <Skeleton className="h-28 w-full" />
-        ) : quote.isError ? (
-          <p className="text-destructive">{err(quote.error)}</p>
+        ) : taken || quote.isError ? (
+          <div className="space-y-2">
+            <p className="text-destructive">{taken ? 'This car is booked on some of these days. Choose other dates.' : err(quote.error)}</p>
+            <WatchDatesButton vehicleId={vehicleId} start={`${choice.start}T12:00:00`} end={`${choice.end}T12:00:00`} signedIn={status === 'authenticated'} />
+          </div>
         ) : q ? (
           <>
             {tooShort && <p role="alert" className="rounded bg-warning/10 px-2 py-1 text-warning">This car needs a trip of at least {minDays} days for these dates. Choose a later return date.</p>}
@@ -297,7 +302,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
       )}
       {book.isError && <p role="alert" className="text-sm text-destructive">{err(book.error)}</p>}
       {!open.open && <p role="status" className="text-sm text-muted-foreground">{open.message}</p>}
-      <Button className="w-full" size="lg" disabled={!open.open || !q || tooShort || quote.isFetching || (!!terms?.termsVersion && !agreed) || (status === 'authenticated' && !detailsReady)} loading={book.isPending} onClick={onBook}>
+      <Button className="w-full" size="lg" disabled={!open.open || !q || taken || tooShort || quote.isFetching || (!!terms?.termsVersion && !agreed) || (status === 'authenticated' && !detailsReady)} loading={book.isPending} onClick={onBook}>
         {status === 'authenticated' ? 'Book this car' : 'Sign in to book'}
       </Button>
 
