@@ -82,11 +82,7 @@ async function copyPhotos(urls: string[], ownerId: string): Promise<{ url: strin
   return out;
 }
 
-/**
- * Brings a host's Wheelbase fleet into CatoDrive. Cars already here (linked, or the same year, make and model)
- * are filled in and linked, never duplicated; a listing with no car here becomes a new draft. Only fills what is
- * missing, so a host's own photos, text and prices are never overwritten.
- */
+/** Brings a host's Wheelbase fleet into CatoDrive. Cars already here (linked, or the same year, make and model) are filled in and linked, never duplicated; a listing with no car here becomes a new draft. Only fills what is missing, so a host's own photos, text and prices are never overwritten. */
 export const wheelbaseImportService = {
   /** The CatoDrive house fleet is the only fleet on Wheelbase, so only its account may import. */
   async isAvailableTo(userId: string): Promise<boolean> {

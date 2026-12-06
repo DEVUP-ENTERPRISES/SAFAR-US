@@ -15,7 +15,14 @@ export function TripCard({ trip }: { trip: HostTrip }) {
     <Link href={`/ops/trips/${trip.bookingId}`} className="group block">
       <article className="flex gap-4 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40">
         <div className="min-w-0 flex-1">
-          <StatusPill tone={t.tone}>{t.label}</StatusPill>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill tone={t.tone}>{t.label}</StatusPill>
+            {trip.wheelbase && (
+              <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                Wheelbase{trip.wheelbase.licenceCleared === false && TRIP_ACTIVE.includes(trip.status) ? ' · licence check pending' : ''}
+              </span>
+            )}
+          </div>
 
           <h3 className="mt-3 truncate text-[22px] font-black tracking-tight leading-none transition-colors group-hover:text-primary">
             {trip.vehicle.make} {trip.vehicle.model} {trip.vehicle.year || ''}

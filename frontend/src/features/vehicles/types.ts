@@ -93,6 +93,10 @@ export interface Vehicle {
   externalRating?: { source: string; rating: number; trips: number };
   /** The car's insurance cover as read from Wheelbase: plan name and minimum driver age. */
   insurance?: { approved: boolean; planLabel?: string; minRenterAge?: number };
+  /** False when the insurance or Wheelbase rule would refuse a trip; the car page says so up front. */
+  bookable?: boolean;
+  /** Set while trips book through Wheelbase checkout. */
+  wheelbaseBooking?: { rentalId: number | null } | null;
   totalTrips: number;
 }
 

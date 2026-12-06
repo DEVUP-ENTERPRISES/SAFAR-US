@@ -22,6 +22,8 @@ export class PayoutService {
   /** Called on BOOKING_COMPLETED: schedule the host's earnings for payout. */
   async scheduleForBooking(bookingId: string): Promise<void> {
     const booking = await bookingService.getDoc(bookingId);
+    // Wheelbase collected this trip and pays the dealer itself; CatoDrive holds none of that money to pay out.
+    if (booking.paymentProvider === 'wheelbase') return;
     const existing = await PayoutModel.findOne({ bookingId, kind: { $ne: 'extra' } }).lean();
     if (existing) return; // idempotent
     const cfg = await platformConfigService.get();

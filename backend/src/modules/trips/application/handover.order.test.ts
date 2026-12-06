@@ -18,6 +18,8 @@ import { TripModel } from '../infrastructure/trip.model';
 import { eligibilityService } from '../../bookings/application/eligibility.service';
 import { depositService } from '../../payments/application/deposit.service';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
+import { wheelbaseBookingService } from '../../insurance/application/wheelbase-booking.service';
+import { WheelbaseReservationModel } from '../../insurance/infrastructure/wheelbase-reservation.model';
 import { eventBus } from '../../../shared/events/event-bus';
 import { EVENTS } from '../../../core/events/event-names';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../../../testing/mongo';
@@ -283,5 +285,46 @@ describe('host trip timeline', () => {
     expect(off.timeline[0]).toMatchObject({ state: 'done', detail: 'Not required' });
     expect(off.timeline[1]).toMatchObject({ key: 'pickup_code', state: 'done', detail: 'Not required' });
     expect(off.timeline[2]).toMatchObject({ key: 'start', state: 'current' });
+  });
+});
+
+describe('a trip booked through Wheelbase', () => {
+  const ready = async () => {
+    await seed();
+    const m = { amount: 100, currency: 'USD' };
+    await BookingModel.updateOne({ _id: 'bk-1' }, { paymentProvider: 'wheelbase', wheelbaseReservationId: '9001', priceBreakdown: { days: 2, currency: 'USD', base: m, subtotal: m, commission: m, tax: m, hostEarnings: m, total: m } });
+    await setConfig({ hostInspectionRequired: false, pickupCodeRequired: false });
+  };
+
+  it('hands over on Wheelbase’s licence check, with no CatoDrive ID needed', async () => {
+    await ready();
+    jest.spyOn(eligibilityService, 'evaluate').mockResolvedValue({ eligible: false, canRequest: true, blockers: ['identity_not_submitted'], awaitingReview: false });
+    const check = jest.spyOn(wheelbaseBookingService, 'driversCleared').mockResolvedValue({ cleared: false });
+    await expect(tripService.start(hostP, 'bk-1', { odometerStart: 10 })).rejects.toMatchObject({ code: 'LICENCE_NOT_CLEARED' });
+    check.mockResolvedValue({ cleared: true, renterName: 'Ana P' });
+    const trip = await tripService.start(hostP, 'bk-1', { odometerStart: 10 });
+    expect(trip).toMatchObject({ status: 'active', licenseConfirmed: true, licenseCheck: { verifiedName: 'Ana P' } });
+    expect(check).toHaveBeenCalledWith('9001');
+  });
+
+  it('still refuses a suspended guest', async () => {
+    await ready();
+    jest.spyOn(eligibilityService, 'evaluate').mockResolvedValue({ eligible: false, canRequest: false, blockers: ['account_suspended', 'identity_not_submitted'], awaitingReview: false });
+    jest.spyOn(wheelbaseBookingService, 'driversCleared').mockResolvedValue({ cleared: true });
+    await expect(tripService.start(hostP, 'bk-1', { odometerStart: 10 })).rejects.toMatchObject({ code: 'GUEST_NOT_ELIGIBLE' });
+  });
+
+  it('shows the host Wheelbase’s licence answer, refreshed before pickup', async () => {
+    await ready();
+    await WheelbaseReservationModel.collection.insertOne({ _id: '9001' as never, driverCheck: { cleared: false, checkedAt: new Date() } });
+    jest.spyOn(wheelbaseBookingService, 'driversCleared').mockImplementation(async (id) => {
+      await WheelbaseReservationModel.updateOne({ _id: id }, { $set: { 'driverCheck.cleared': true } });
+      return { cleared: true };
+    });
+    jest.spyOn(hostTripsService as unknown as { scopeFor: () => Promise<{ hostId: string }> }, 'scopeFor').mockResolvedValue({ hostId: 'host-1' });
+    const trip = (await hostTripsService.one(HOST, 'bk-1'))!;
+    expect(trip.wheelbase).toEqual({ reservationId: '9001', licenceCleared: true, claim: null });
+    expect(trip.guest.verification).toMatchObject({ verified: true, licenceValidThroughTrip: null });
+    expect(trip.handover.guestVerified).toBe(true);
   });
 });

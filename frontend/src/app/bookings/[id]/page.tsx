@@ -40,6 +40,7 @@ import { pushConfigured } from '@/features/push/firebase';
 import { enablePush } from '@/features/push/use-push';
 import { BookingReadiness } from '@/features/account/booking-readiness';
 import { PayNow } from '@/features/payments/pay-now';
+import { WheelbaseTripPanel } from '@/features/wheelbase/wheelbase-trip-panel';
 import { DepositCard } from '@/features/payments/deposit-card';
 import { usePlatformConfig } from '@/features/platform/config';
 import { BOOKING_STATE, CHATTABLE, DETAIL_CANCELLABLE } from '@/features/bookings/status';
@@ -143,6 +144,7 @@ function BookingDetail({ id }: { id: string }) {
   }
 
   const b = booking.data;
+  const onWheelbase = b.paymentProvider === 'wheelbase';
   const state = BOOKING_STATE[b.status] ?? { tone: 'muted' as const, label: b.status, detail: '' };
   const v = vehicle.data;
   const canCancel = DETAIL_CANCELLABLE.includes(b.status);
@@ -217,7 +219,7 @@ function BookingDetail({ id }: { id: string }) {
             </div>
 
             {b.status === 'pending_verification' && <BookingReadiness className="mt-4" />}
-            {['paid', 'confirmed', 'in_progress', 'completed'].includes(b.status) && <div className="mt-4"><DepositCard bookingId={id} isGuest /></div>}
+            {!onWheelbase && ['paid', 'confirmed', 'in_progress', 'completed'].includes(b.status) && <div className="mt-4"><DepositCard bookingId={id} isGuest /></div>}
             {b.status === 'pending_payment' && completePayment.data?.outcome === 'checkout' && completePayment.data.clientSecret && (
               <div className="mt-4 space-y-2 rounded-xl border border-primary/30 p-3">
                 <p className="text-sm font-semibold">Pay to confirm your trip</p>
@@ -228,7 +230,7 @@ function BookingDetail({ id }: { id: string }) {
               <Link href={`/vehicles/${b.vehicleId}`}>
                 <Button variant="outline" size="sm">View listing</Button>
               </Link>
-              {b.status === 'pending_payment' && (
+              {b.status === 'pending_payment' && !onWheelbase && (
                 <Button id="pay" size="sm" className="scroll-mt-20" loading={completePayment.isPending} onClick={() => completePayment.mutate(id)}>
                   Complete payment
                 </Button>
@@ -276,6 +278,8 @@ function BookingDetail({ id }: { id: string }) {
         </Card>
       )}
 
+      {onWheelbase && b.wheelbaseReservationId && <WheelbaseTripPanel bookingId={id} reservationId={b.wheelbaseReservationId} status={b.status} />}
+
       <TripCopilot bookingId={id} />
 
       {/* Time-critical and full width: this is the screen a guest is actually
@@ -289,11 +293,11 @@ function BookingDetail({ id }: { id: string }) {
       <div className="grid min-w-0 gap-6 lg:grid-cols-3 lg:items-start">
         {/* ── Main column ──────────────────────────────────────────────── */}
         <div className="min-w-0 space-y-6 lg:col-span-2">
-          <DepositStatus bookingId={id} />
+          {!onWheelbase && <DepositStatus bookingId={id} />}
 
           <ExtensionHistory bookingId={id} extensions={b.extensions} />
 
-          {['paid', 'in_progress'].includes(b.status) && (
+          {!onWheelbase && ['paid', 'in_progress'].includes(b.status) && (
             <Card>
               <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><CalendarPlus className="h-5 w-5 text-primary" /> Extend your trip</CardTitle></CardHeader>
               <CardContent><ExtendTrip booking={b} /></CardContent>

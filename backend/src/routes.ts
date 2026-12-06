@@ -46,6 +46,8 @@ import { assetPartnerIocRoutes } from './modules/asset-partners/api/asset-partne
 import { requireFleetOwner } from './shared/middleware/require-fleet-owner';
 import { authenticate } from './shared/middleware/authenticate';
 import { insurancePartnerRoutes } from './modules/insurance-partners/api/insurance-partner.routes';
+import { wheelbaseBookingRoutes } from './modules/insurance/api/wheelbase-booking.routes';
+import { wheelbaseHostRoutes } from './modules/insurance/api/wheelbase-host.routes';
 import { contactInquiryRoutes } from './modules/contact/api/contact-inquiry.routes';
 import { disclosuresRoutes } from './modules/disclosures/api/disclosures.routes';
 import { visitorTrackingRoutes } from './modules/analytics/api/visitor-tracking.routes';
@@ -94,6 +96,8 @@ export function buildApiRouter(): Router {
   api.use('/fleets', fleetRoutes);
   api.use('/maintenance', maintenanceRoutes);
   api.use('/favorites', favoritesRoutes);
+  api.use('/wheelbase/host', wheelbaseHostRoutes);
+  api.use('/wheelbase', wheelbaseBookingRoutes);
   api.use('/messages', messagesRoutes);
   api.use('/inquiries', inquiriesRoutes);
   api.use('/claims', claimsRoutes);

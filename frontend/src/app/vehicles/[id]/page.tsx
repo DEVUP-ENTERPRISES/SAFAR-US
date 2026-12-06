@@ -49,6 +49,7 @@ import { useSearchBar, keepFuture, localStamp } from '@/features/search/search-s
 import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
 import { reviewsApi } from '@/features/reviews/api';
 import { bookingInput, canQuote as canQuoteChoices, type BookingChoices } from '@/features/bookings/booking-selection';
+import { WheelbaseBookPanel } from '@/features/wheelbase/wheelbase-book-panel';
 
 
 
@@ -234,7 +235,9 @@ export default function VehicleDetailPage() {
 
   const choices: BookingChoices = { start, end, addOnCodes, protectionPlan, payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
   const selection = () => bookingInput(id, choices, { instantBook: !!v?.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion });
-  const canQuote = canQuoteChoices(choices);
+  // Cars that book through Wheelbase are priced by Wheelbase in their own panel, never by the card checkout here.
+  const viaWheelbase = !!v?.wheelbaseBooking;
+  const canQuote = !viaWheelbase && canQuoteChoices(choices);
 
   // The price recalculates by itself whenever anything that changes it changes (debounced), so there is no Get price step.
   const quoteKey = JSON.stringify([start, end, appliedCoupon, addOnCodes, protectionPlan, deliveryMode, deliveryLocationId, deliveryAddress.trim(), flightNumber.trim(), terminal, arrivesAt]);
@@ -808,6 +811,16 @@ export default function VehicleDetailPage() {
               className="mx-auto block h-1.5 w-11 rounded-full bg-muted-foreground/30 transition-colors hover:bg-muted-foreground/50"
             />
           </div>
+          {viaWheelbase ? (
+            v.wheelbaseBooking?.rentalId && v.bookable !== false ? (
+              <WheelbaseBookPanel bare vehicleId={v._id} advanceNoticeHours={v.listing?.advanceNoticeHours ?? 0} initialStart={searched.fromDate || undefined} initialEnd={searched.untilDate || undefined} />
+            ) : (
+              <div role="status" className="space-y-2">
+                <p className="flex items-center gap-2 font-semibold"><CalendarX2 className="h-5 w-5 text-muted-foreground" aria-hidden />Not bookable right now</p>
+                <p className="text-sm text-muted-foreground">This car can’t take new trips at the moment. Pick another car, or check back soon.</p>
+              </div>
+            )
+          ) : (
           <div className="space-y-6">
             <div className="flex items-baseline justify-between gap-2">
               <span className="flex items-baseline gap-1">
@@ -1198,6 +1211,7 @@ export default function VehicleDetailPage() {
             </div>
             <DisclosureNote ids={['pricing', 'insurance']} />
           </div>
+          )}
         </div>
       </div>
       )}

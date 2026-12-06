@@ -190,6 +190,10 @@ export const config = Object.freeze({
   },
   wheelbase: {
     dealerId: env.WHEELBASE_DEALER_ID ?? '',
+    apiUrl: 'https://api.wheelbasepro.com',
+    accessToken: env.WHEELBASE_ACCESS_TOKEN ?? '',
+    clientId: env.WHEELBASE_API_CLIENT_ID ?? '',
+    clientSecret: env.WHEELBASE_API_SECRET ?? '',
   },
   tolls: {
     credentialsKey: env.TOLL_CREDENTIALS_KEY,

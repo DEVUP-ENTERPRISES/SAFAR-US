@@ -224,8 +224,10 @@ export const tollService = {
    */
   async bill(bookingId: string, opts: { preferDeposit?: boolean } = {}): Promise<{ billed: number; covered: number; totalCents: number; collected: boolean } | null> {
     const cfg = (await platformConfigService.get()).tolls;
-    const booking = await BookingModel.findById(bookingId).select('status period guestId code priceBreakdown').lean<BookingDoc>();
+    const booking = await BookingModel.findById(bookingId).select('status period guestId code priceBreakdown paymentProvider').lean<BookingDoc>();
     if (!booking || booking.status !== 'completed') return null;
+    // CatoDrive can't charge a Wheelbase trip's card; its tolls stay matched for the host to claim through Wheelbase.
+    if (booking.paymentProvider === 'wheelbase') return null;
     const tolls = await TollTransactionModel.find({ bookingId, status: 'matched' }).sort({ occurredAt: 1 }).lean<TollTransactionDoc[]>();
     if (!tolls.length) return null;
 

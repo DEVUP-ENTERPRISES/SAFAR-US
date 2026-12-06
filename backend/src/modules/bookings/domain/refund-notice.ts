@@ -14,6 +14,8 @@ export interface CancellationNoticeInput {
   /** Cancelled inside the free window right after booking. */
   undo?: boolean;
   policyUrl?: string;
+  /** Paid on Wheelbase checkout: Wheelbase refunds the card under the car's own policy. */
+  refundBy?: 'wheelbase';
 }
 
 export interface CancellationNotice {
@@ -49,6 +51,15 @@ export function cancellationNotice(n: CancellationNoticeInput): CancellationNoti
   }
   if (!where.length && n.refunded > 0) where.push('It usually reaches your card within 5–10 business days.');
   const policyLink = n.policyUrl ? ` Full policy: ${n.policyUrl}` : '';
+
+  if (n.refundBy === 'wheelbase') {
+    const sent = n.refunded > 0 ? ` ${money(n.refunded, cur)} has been refunded so far.` : '';
+    return {
+      title: 'Booking cancelled',
+      body: `Your booking was cancelled. Any refund goes back to the card you paid with, under this car's cancellation policy, and usually shows within 5–10 business days.${sent}`,
+      ...(n.refunded > 0 ? { facts: [{ label: 'Refunded', value: money(n.refunded, cur) }] } : {}),
+    };
+  }
 
   // Nothing was ever charged: the hold on the card is simply released.
   if (n.refunded === 0 && !n.kept) {

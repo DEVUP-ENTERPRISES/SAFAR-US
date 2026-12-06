@@ -58,6 +58,9 @@ export const nextStepService = {
       };
     }
 
+    if (b.status === 'pending_payment' && b.paymentProvider === 'wheelbase') {
+      return { key: 'pay', tone: 'action', title: 'Finish checkout on Wheelbase', body: 'Your car is held. Choose your protection, pay and sign on Wheelbase to confirm the trip.', action: { label: 'Finish checkout', href: `/bookings/${id}#pay` }, steps: journey(0) };
+    }
     if (b.status === 'pending_payment') {
       return { key: 'pay', tone: 'action', title: 'Finish your payment', body: 'Your car is held, but the booking isn’t confirmed until the payment goes through.', action: { label: 'Finish payment', href: `/bookings/${id}#pay` }, steps: journey(0) };
     }

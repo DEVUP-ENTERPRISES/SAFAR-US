@@ -286,6 +286,18 @@ export class AvailabilityService implements IAvailabilityContract {
     await AvailabilityModel.deleteMany({ holdId, state: 'held' });
   }
 
+  /** Makes the days held under `ref` exactly `keys`; used for days sold outside CatoDrive (the shared Wheelbase fleet). */
+  async syncExternalDays(vehicleId: string, keys: string[], ref: string): Promise<{ added: number; freed: number }> {
+    const gone = await AvailabilityModel.deleteMany({ vehicleId, bookingId: ref, dayKey: { $nin: keys } });
+    if (gone.deletedCount) freed(vehicleId);
+    if (!keys.length) return { added: 0, freed: gone.deletedCount };
+    const res = await AvailabilityModel.bulkWrite(
+      keys.map((dayKey) => ({ updateOne: { filter: { vehicleId, dayKey }, update: { $setOnInsert: { vehicleId, dayKey, state: 'booked', bookingId: ref } }, upsert: true } })),
+      { ordered: false },
+    );
+    return { added: res.upsertedCount, freed: gone.deletedCount };
+  }
+
   async releaseBooking(bookingId: string): Promise<void> {
     const row = await AvailabilityModel.findOne({ bookingId }, { vehicleId: 1 }).lean();
     await AvailabilityModel.deleteMany({ bookingId });

@@ -11,6 +11,7 @@ import { HostStaffModel, type HostStaffDoc } from '../../hosts/infrastructure/ho
 import { TERMINAL_STATUSES } from '../domain/booking-status';
 import { ForbiddenError } from '../../../core/errors/app-error';
 import { milesToKm } from '../../../shared/utils/distance';
+import { WheelbaseReservationModel, type WheelbaseReservationDoc } from '../../insurance/infrastructure/wheelbase-reservation.model';
 
 /** The fleet this caller sees trips for, and which cars they're limited to. */
 interface CallerScope {
@@ -115,6 +116,8 @@ export interface HostTrip {
     drivenKm?: number;
   };
 
+  /** Set on trips booked through Wheelbase: it took the payment and deposit and verifies the licence. */
+  wheelbase?: { reservationId: string; licenceCleared: boolean | null; claim: { status: string; description: string; deadline?: Date; wheelbaseClaimNumber?: string } | null };
   /** Check-in state — drives the "Start check-in" vs "End trip" CTA. */
   licenseConfirmed: boolean;
   /** The host has checked the guest's pickup code. Hides the check once done. */
@@ -169,6 +172,11 @@ export class HostTripsService {
     const booking = await BookingModel.findOne({ _id: bookingId, hostId: scope.hostId }).lean<BookingDoc>();
     if (!booking) return null;
     if (scope.vehicleIds && !scope.vehicleIds.includes(booking.vehicleId)) return null;
+    // Before pickup the licence answer is read live, so the host sees the moment Wheelbase clears the guest.
+    if (booking.paymentProvider === 'wheelbase' && booking.wheelbaseReservationId && booking.status === 'paid' && !booking.tripId) {
+      const { wheelbaseBookingService } = await import('../../insurance/application/wheelbase-booking.service');
+      await wheelbaseBookingService.driversCleared(booking.wheelbaseReservationId);
+    }
     const [trip] = await this.enrich([booking]);
     return trip ?? null;
   }
@@ -216,6 +224,12 @@ export class HostTripsService {
       verifiedAt: k.decisionAt,
       licenceValidThroughTrip: k.licenceExpiry ? new Date(k.licenceExpiry).getTime() >= new Date(tripEnd).getTime() : null,
     };
+  }
+
+  /** Wheelbase verifies the licence on its trips; CatoDrive's ID, if the guest has one, still gives the host a name and age to compare. */
+  private wheelbaseVerification(k: KycDoc | undefined, cleared: boolean | null): HostTrip['guest']['verification'] {
+    const kyc = k ? this.verificationFor(k, new Date(0)) : undefined;
+    return { verified: cleared === true, verifiedName: kyc?.verifiedName, age: kyc?.age, verifiedAt: kyc?.verifiedAt, licenceValidThroughTrip: null };
   }
 
   /** Each step's state from real data; toggled-off steps read as done ("Not required"). */
@@ -286,6 +300,7 @@ export class HostTripsService {
     const guestIds = [...new Set(bookings.map((b) => b.guestId))];
     const tripIds = bookings.map((b) => b.tripId).filter((x): x is string => !!x);
 
+    const wbIds = bookings.map((b) => (b.paymentProvider === 'wheelbase' ? b.wheelbaseReservationId : undefined)).filter((x): x is string => !!x);
     const untripped = bookings.filter((b) => !b.tripId).map((b) => b._id);
     const completedIds = bookings.filter((b) => b.status === 'completed').map((b) => b._id);
 
@@ -310,6 +325,8 @@ export class HostTripsService {
         : Promise.resolve([] as PayoutDoc[]),
       platformConfigService.get(),
     ]);
+    type WbRow = Pick<WheelbaseReservationDoc, '_id' | 'driverCheck' | 'claim'>;
+    const wbRows = new Map((wbIds.length ? await WheelbaseReservationModel.find({ _id: { $in: wbIds } }).select('driverCheck claim').lean<WbRow[]>() : []).map((r) => [r._id, r]));
 
     const vMap = new Map(vehicles.map((v) => [v._id, v]));
     const gMap = new Map(guests.map((g) => [g._id, g]));
@@ -340,7 +357,10 @@ export class HostTripsService {
       const perDayKm = v?.mileageLimit?.perDayKm ?? 0;
 
       const photos = ((t?.photos as unknown[]) ?? []).length;
-      const verification = this.verificationFor(kMap.get(b.guestId), b.period.end);
+      const wbId = b.paymentProvider === 'wheelbase' ? b.wheelbaseReservationId : undefined;
+      const wb = wbId ? wbRows.get(wbId) : undefined;
+      const licenceCleared = wb?.driverCheck?.cleared ?? null;
+      const verification = wbId ? this.wheelbaseVerification(kMap.get(b.guestId), licenceCleared) : this.verificationFor(kMap.get(b.guestId), b.period.end);
       const { timeline, handover: handoverState } = this.timelineFor(
         b,
         (t as unknown as TripDoc | undefined) ?? null,
@@ -418,6 +438,7 @@ export class HostTripsService {
           drivenKm,
         },
 
+        ...(wbId ? { wheelbase: { reservationId: wbId, licenceCleared, claim: wb?.claim ? { status: wb.claim.status, description: wb.claim.description, deadline: wb.claim.deadline, wheelbaseClaimNumber: wb.claim.wheelbaseClaimNumber } : null } } : {}),
         licenseConfirmed: !!(t?.licenseConfirmed as boolean),
         pickupVerified: !!(t?.pickupVerified as boolean),
         returnAwaitingConfirmation: t?.returnConfirmed === false,

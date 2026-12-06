@@ -11,6 +11,7 @@ import { timedViewService, viewerStamp, stampForView, type Viewer } from '../../
 import { auditService } from '../../audit/application/audit.service';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { AppError, NotFoundError } from '../../../core/errors/app-error';
+import { WheelbaseReservationModel, type WheelbaseReservationDoc } from '../../insurance/infrastructure/wheelbase-reservation.model';
 
 const PURPOSE = 'admin_guest_id';
 
@@ -23,7 +24,8 @@ export const adminBookingOverviewService = {
   async overview(bookingId: string, canSeeId = false) {
     const b = await BookingModel.findById(bookingId).lean<BookingDoc>();
     if (!b) throw new NotFoundError('Booking');
-    const [vehicle, host, trip, payments] = await Promise.all([
+    const wbId = b.paymentProvider === 'wheelbase' ? b.wheelbaseReservationId : undefined;
+    const [vehicle, host, trip, payments, wb] = await Promise.all([
       VehicleModel.findById(b.vehicleId).select('year make model registrationNumber').lean<{ year?: number; make?: string; model?: string; registrationNumber?: string }>(),
       HostModel.findById(b.hostId).select('displayName userId').lean<{ displayName: string; userId: string }>(),
       TripModel.findOne({ bookingId }).select('status handover.at return.at').lean<{ status: string; handover?: { at?: Date }; return?: { at?: Date } }>(),
@@ -32,6 +34,9 @@ export const adminBookingOverviewService = {
         .limit(50)
         .select('type amount currency capturedAmount refundedAmount walletApplied status releasedReason createdAt')
         .lean<{ _id: string; type: string; amount: number; currency: string; capturedAmount: number; refundedAmount: number; walletApplied?: number; status: string; releasedReason?: string; createdAt: Date }[]>(),
+      wbId
+        ? WheelbaseReservationModel.findById(wbId).select('status state money deposit driverCheck claim').lean<Pick<WheelbaseReservationDoc, '_id' | 'status' | 'state' | 'money' | 'deposit' | 'driverCheck' | 'claim'>>()
+        : Promise.resolve(null),
     ]);
     const pb = b.priceBreakdown;
     const hostUser = host ? await UserModel.findById(host.userId).select('firstName lastName email phone').lean<Person>() : null;
@@ -60,6 +65,18 @@ export const adminBookingOverviewService = {
         id: p._id, type: p.type, amount: p.amount, currency: p.currency, captured: p.capturedAmount, refunded: p.refundedAmount,
         wallet: p.walletApplied ?? 0, status: p.status, releasedReason: p.releasedReason, createdAt: p.createdAt,
       })),
+      // Wheelbase took the payment and holds the deposit on these trips; this is its side, as last read.
+      wheelbase: wbId
+        ? {
+            reservationId: wbId,
+            status: wb?.status ?? null,
+            state: wb?.state ?? null,
+            money: wb?.money ? { paidCents: wb.money.paidCents ?? 0, refundedCents: wb.money.refundedCents ?? 0, balanceCents: wb.money.balanceCents ?? 0, payoutCents: wb.money.payoutCents ?? 0, totalCents: wb.money.totalCents } : null,
+            deposit: wb?.deposit ? { status: wb.deposit.status, amountCents: wb.deposit.amountCents, claimedCents: wb.deposit.claimedCents, outstanding: wb.deposit.outstanding } : null,
+            licenceCleared: wb?.driverCheck?.cleared ?? null,
+            claim: wb?.claim ? { status: wb.claim.status, deadline: wb.claim.deadline, wheelbaseClaimNumber: wb.claim.wheelbaseClaimNumber } : null,
+          }
+        : null,
       cancellation: b.cancellation ? { role: b.cancellation.role, at: b.cancellation.at, reason: b.cancellation.reason, refund: b.cancellation.refund, charged: b.cancellation.charged } : null,
       history: (b.statusHistory ?? []).slice(-30).reverse().map((h) => ({ from: h.from, to: h.to, at: h.at, reason: h.reason })),
       trip: trip ? { status: trip.status, startedAt: trip.handover?.at, returnedAt: trip.return?.at } : null,

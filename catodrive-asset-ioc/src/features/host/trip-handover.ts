@@ -11,6 +11,8 @@ export const START_ERRORS: Record<string, { text: string; step?: string }> = {
   PICKUP_CODE_REQUIRED: { text: 'Enter the guest’s pickup code before starting the trip.', step: 'handover-code' },
   ODOMETER_REQUIRED: { text: 'Enter the starting odometer reading.', step: 'handover-odo' },
   REQUIRED_PHOTOS_MISSING: { text: 'Some required pickup photos are missing: front, rear, both sides, odometer and fuel, VIN and interior.', step: 'handover-inspect' },
+  LICENCE_NOT_CLEARED: { text: 'The guest hasn’t finished the licence check on Wheelbase. Ask them to open the link in their Wheelbase email, then start the trip.' },
+  CHARGE_ON_WHEELBASE: { text: 'Wheelbase holds the payment for this trip. Report extra costs as a claim on the trip page.' },
   DEPOSIT_REQUIRED: { text: 'The security deposit isn’t held yet. Ask the guest to place it from their booking page, or an admin can set this booking to no deposit.' },
 };
 
@@ -56,7 +58,7 @@ export function handoverGates(
     : !inspectDone
       ? (missing.length ? `Still needed: ${missing.join(', ')}.` : 'Take the pickup photos to continue.')
       : !verifyDone
-        ? (licenceExpired ? 'The guest’s licence expires before the trip ends. Contact support.' : 'The guest hasn’t finished ID verification yet. Ask them to complete it in the app.')
+        ? (licenceExpired ? 'The guest’s licence expires before the trip ends. Contact support.' : t.wheelbase ? 'The guest hasn’t finished the licence check on Wheelbase. Wheelbase emailed them the link.' : 'The guest hasn’t finished ID verification yet. Ask them to complete it in the app.')
         : !codeDone
           ? 'Enter the guest’s pickup code to continue.'
           : 'Enter the starting odometer to start the trip.';

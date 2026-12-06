@@ -80,6 +80,32 @@ function MoneyCard({ o }: { o: AdminBookingOverview }) {
   );
 }
 
+const CLAIM_STATUS: Record<string, string> = { reported: 'Reported, not filed yet', filed: 'Filed in Wheelbase', with_guest_insurer: 'With the guest’s insurer', appraised: 'Appraised', repaired: 'Repaired', closed: 'Closed' };
+
+// Wheelbase took the payment and holds the deposit on these trips, so its side replaces the Stripe card.
+function WheelbaseCard({ wb, currency }: { wb: NonNullable<AdminBookingOverview['wheelbase']>; currency: string }) {
+  const usd = (cents: number) => formatMoney({ amount: cents, currency });
+  return (
+    <Section icon={<CreditCard className="h-4 w-4 text-primary" aria-hidden />} title="Paid on Wheelbase">
+      <Line label="Wheelbase booking" value={<Link className="font-mono text-primary hover:underline" href={adminPath('insurance')}>#{wb.reservationId}</Link>} />
+      <Line label="Wheelbase status" value={wb.status ? wb.status.replace(/_/g, ' ') : 'Not read yet'} />
+      {wb.money ? (
+        <>
+          <Line label="Paid" value={usd(wb.money.paidCents)} strong />
+          {wb.money.balanceCents > 0 && <Line label="Still owed" value={usd(wb.money.balanceCents)} />}
+          {wb.money.refundedCents > 0 && <Line label="Refunded" value={usd(wb.money.refundedCents)} />}
+          {wb.money.payoutCents > 0 && <Line label="Paid out to the fleet" value={usd(wb.money.payoutCents)} />}
+        </>
+      ) : (
+        <p className="py-2 text-sm text-muted-foreground">No payment read from Wheelbase yet.</p>
+      )}
+      <Line label="Deposit" value={wb.deposit ? `${usd(wb.deposit.amountCents)}, ${wb.deposit.status.replace(/_/g, ' ')}${wb.deposit.claimedCents ? ` (${usd(wb.deposit.claimedCents)} claimed)` : ''}` : 'None held'} />
+      <Line label="Licence check" value={wb.licenceCleared === true ? 'Every driver verified' : wb.licenceCleared === false ? 'Not finished' : 'Not read yet'} />
+      {wb.claim && <Line label="Damage claim" value={`${CLAIM_STATUS[wb.claim.status] ?? wb.claim.status}${wb.claim.wheelbaseClaimNumber ? ` · #${wb.claim.wheelbaseClaimNumber}` : ''}`} />}
+    </Section>
+  );
+}
+
 function PaymentsCard({ o }: { o: AdminBookingOverview }) {
   const qc = useQueryClient();
   const confirm = useConfirm();
@@ -275,6 +301,7 @@ export default function AdminBookingDetailPage() {
         <h1 className="display text-2xl">Booking <span className="font-mono">{o.booking.code}</span></h1>
         <BookingStatusBadge status={o.booking.status as never} />
         {o.booking.instantBook && <Badge tone="muted">Instant book</Badge>}
+        {o.wheelbase && <Badge tone="muted">Booked through Wheelbase</Badge>}
       </div>
 
       {openMismatch && (
@@ -333,7 +360,7 @@ export default function AdminBookingDetailPage() {
 
           <div className="grid gap-5 md:grid-cols-2">
             <MoneyCard o={o} />
-            <PaymentsCard o={o} />
+            {o.wheelbase ? <WheelbaseCard wb={o.wheelbase} currency={o.booking.total?.currency ?? 'USD'} /> : <PaymentsCard o={o} />}
           </div>
           <EvidenceCard bookingId={o.booking.id} />
           <HistoryCard o={o} />

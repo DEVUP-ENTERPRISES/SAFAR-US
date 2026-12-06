@@ -4,6 +4,7 @@ import { platformConfigService } from '../../platform-config/application/platfor
 import type { PlatformConfigDoc } from '../../platform-config/infrastructure/platform-config.model';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
 import { availabilityService } from '../../availability/application/availability.service';
+import { wheelbaseInsuranceService } from '../../insurance/application/wheelbase-insurance.service';
 
 export type SortKey = 'relevance' | 'price_asc' | 'price_desc' | 'rating' | 'trending' | 'newest';
 
@@ -43,10 +44,12 @@ export class SearchService {
     const fetchLimit = q.start && q.end ? limit * 3 : limit;
     // Nearest-first uses $near; any other order must sort the whole radius in the database, not just the nearest few.
     const dbSort = DB_SORT[sort];
+    const insured = await wheelbaseInsuranceService.guestVisibleFilter();
     const filter = dbSort
-      ? { ...matchFilter(q), location: withinRadius(q) }
+      ? { ...matchFilter(q), ...insured, location: withinRadius(q) }
       : {
           ...matchFilter(q),
+          ...insured,
           location: { $near: { $geometry: { type: 'Point', coordinates: [q.lng, q.lat] }, $maxDistance: (q.radiusKm ?? 25) * 1000 } },
         };
     const query = VehicleModel.find(filter).limit(fetchLimit);
@@ -101,7 +104,8 @@ export class SearchService {
     priceRange: { min: number; max: number } | null;
   }> {
     // Each dimension is counted with its own filter removed; everything else matches the result list exactly.
-    const build = (except?: keyof SearchQuery): Record<string, unknown> => ({ ...matchFilter(q, except), location: withinRadius(q) });
+    const insured = await wheelbaseInsuranceService.guestVisibleFilter();
+    const build = (except?: keyof SearchQuery): Record<string, unknown> => ({ ...matchFilter(q, except), ...insured, location: withinRadius(q) });
 
     const countBy = async (field: string, except: keyof SearchQuery): Promise<Record<string, number>> => {
       const rows = await VehicleModel.aggregate<{ _id: string | number; n: number }>([
@@ -173,6 +177,7 @@ export class SearchService {
       status: 'listed',
       verificationStatus: 'verified',
       deletedAt: null,
+      ...(await wheelbaseInsuranceService.guestVisibleFilter()),
     };
     const coords = base.location?.coordinates;
     if (coords && coords.length === 2) {
@@ -249,6 +254,7 @@ export class SearchService {
       verificationStatus: 'verified',
       deletedAt: null,
       _id: { $nin: bookedIds },
+      ...(await wheelbaseInsuranceService.guestVisibleFilter()),
     };
     if (anchor) {
       filter.location = {

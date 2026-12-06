@@ -35,7 +35,8 @@ import { logger } from '../../../infrastructure/logging/logger';
 import { kv } from '../../../infrastructure/cache/kv-store';
 import { userService } from '../../users/application/user.service';
 import { NotFoundError, ConflictError, ForbiddenError, ValidationError } from '../../../core/errors/app-error';
-import { uuid, randomId } from '../../../shared/utils/uuid';
+import { uuid } from '../../../shared/utils/uuid';
+import { newBookingCode } from '../domain/booking-code';
 import { emit } from '../../../shared/events/event-bus';
 import { EVENTS } from '../../../core/events/event-names';
 import { decodeCursor, cursorFilter, toPage } from '../../../shared/utils/pagination';
@@ -72,6 +73,9 @@ export function toPublicBooking<T extends object>(booking: T, isAdmin = false): 
 // The approval and verification windows are operational policy (they trade
 // conversion against inventory certainty), so they live in PlatformConfig.
 const HOUR_MS = 60 * 60 * 1000;
+// Wheelbase holds the money on these trips, so dates and cars change through the Wheelbase tools.
+const WHEELBASE_CHANGE = 'This trip was paid on Wheelbase. Change it from your trip page or message us.';
+const onWheelbase = (b: { paymentProvider?: string }) => b.paymentProvider === 'wheelbase';
 
 /** Minor units → readable currency for guest- and host-facing copy. */
 const formatMinor = (minorUnits: number, currency = 'USD'): string =>
@@ -222,6 +226,10 @@ export class BookingService {
     const bookingCfg = (await platformConfigService.get()).booking;
     if (bookingCfg.guestBookingsEnabled === false) {
       throw new ConflictError(bookingCfg.guestBookingsPausedMessage || 'We’re not taking new bookings right now. Please check back soon.', 'BOOKINGS_PAUSED');
+    }
+    // Wheelbase collects the money and carries the insurance, so while it is switched on every trip books through /wheelbase/bookings.
+    if (await wheelbaseInsuranceService.booksThroughWheelbase()) {
+      throw new ConflictError('Please book this car from its page.', 'BOOK_ON_WHEELBASE');
     }
 
     // Namespaced by guest so one user's key can never match, or read, another user's booking.
@@ -807,6 +815,12 @@ export class BookingService {
     if (booking.approvalDeadline && new Date(booking.approvalDeadline).getTime() <= Date.now()) {
       throw new ConflictError('The response window for this request has passed', 'APPROVAL_EXPIRED');
     }
+    if (booking.paymentProvider === 'wheelbase' && booking.wheelbaseReservationId) {
+      // Wheelbase takes the money on approval; its answer flows back and confirms this booking.
+      const { wheelbaseBookingService } = await import('../../insurance/application/wheelbase-booking.service');
+      await wheelbaseBookingService.act(booking.wheelbaseReservationId, 'approve');
+      return toPublicBooking(await this.getDoc(bookingId));
+    }
     // Dates must still be held before any money is captured.
     const holdId = await this.ensureHold(booking);
     await paymentService.captureBooking(bookingId);
@@ -888,6 +902,7 @@ export class BookingService {
       : isGuest
         ? 'cancelled_guest'
         : 'cancelled_system';
+    if (onWheelbase(booking)) return this.cancelOnWheelbase(booking, actor, principal.userId, isHost ? 'host' : isGuest ? 'guest' : 'admin', reason);
 
     const total = booking.priceBreakdown.total;
     let refund = { amount: 0, currency: total.currency };
@@ -1039,6 +1054,13 @@ export class BookingService {
     }
 
     const total = booking.priceBreakdown.total;
+
+    // Wheelbase holds the money, so a no-show cancels there and the car's policy settles any refund.
+    if (onWheelbase(booking)) {
+      return toPublicBooking(party === 'host'
+        ? await this.cancelOnWheelbase(booking, 'cancelled_host', principal.userId, isGuest ? 'guest' : 'admin', 'Host no-show')
+        : await this.cancelOnWheelbase(booking, 'cancelled_guest', principal.userId, isHost ? 'host' : 'admin', 'Guest no-show'));
+    }
 
     if (party === 'host') {
       // Claim first so a concurrent no-show report cannot also refund.
@@ -1280,7 +1302,7 @@ export class BookingService {
   async rebook(principal: Principal, bookingId: string, vehicleId: string): Promise<BookingDoc> {
     const booking = await this.getDoc(bookingId);
     if (booking.guestId !== principal.userId) throw new ForbiddenError('Not your booking');
-    if (booking.status !== 'cancelled_host') {
+    if (booking.status !== 'cancelled_host' || onWheelbase(booking)) {
       throw new ConflictError('Rebooking is offered only when the host cancelled or no-showed', 'NOT_REBOOKABLE');
     }
     if (vehicleId === booking.vehicleId) {
@@ -1452,6 +1474,8 @@ export class BookingService {
     cancellable: boolean;
     /** For a host viewer: what cancelling costs them, beyond the guest refund. */
     hostPenalty?: { affectsStanding: boolean; note: string };
+    /** Paid on Wheelbase checkout: Wheelbase works out and sends the refund under the car's policy. */
+    refundBy?: 'wheelbase';
   }> {
     const booking = await this.getDoc(bookingId);
     const isGuest = booking.guestId === principal.userId;
@@ -1464,6 +1488,10 @@ export class BookingService {
     const cancellable = ['pending_verification', 'pending_approval', 'confirmed', 'paid'].includes(
       booking.status,
     );
+    if (onWheelbase(booking)) {
+      const zero = { amount: 0, currency: total.currency };
+      return { total, refund: zero, nonRefundable: zero, policy: booking.cancellationPolicy, fullRefundUntil: null, isFullRefund: false, cancellable: cancellable || booking.status === 'pending_payment', refundBy: 'wheelbase' };
+    }
 
     // A host or admin cancellation is always a full refund — only a guest
     // cancellation is policy-bound, so that is what the preview reflects for a
@@ -1588,6 +1616,7 @@ export class BookingService {
     });
 
     if (!cfg.enabled) return fail('EXTENSIONS_DISABLED', 'Trip extensions are not available right now.');
+    if (onWheelbase(booking)) return fail('CHANGE_ON_WHEELBASE', WHEELBASE_CHANGE);
     if (!['paid', 'in_progress'].includes(booking.status)) {
       return fail('INVALID_STATE', 'Only an active trip can be extended.');
     }
@@ -2090,6 +2119,7 @@ export class BookingService {
   ): Promise<{ available: boolean; reason?: string; refund?: Money; newEnd: string }> {
     const booking = await this.getDoc(bookingId);
     if (booking.guestId !== userId) throw new ForbiddenError('Only the guest can shorten');
+    if (onWheelbase(booking)) return { available: false, reason: WHEELBASE_CHANGE, newEnd: newEndIso };
 
     const newEnd = new Date(newEndIso);
     if (isNaN(newEnd.getTime()) || newEnd >= booking.period.end) {
@@ -2114,6 +2144,7 @@ export class BookingService {
   async requestShorten(userId: string, bookingId: string, newEndIso: string): Promise<BookingDoc> {
     const booking = await this.getDoc(bookingId);
     if (booking.guestId !== userId) throw new ForbiddenError('Only the guest can shorten');
+    if (onWheelbase(booking)) throw new ConflictError(WHEELBASE_CHANGE, 'CHANGE_ON_WHEELBASE');
     if (booking.status !== 'paid') {
       throw new ConflictError('Only a confirmed trip that has not started can be shortened', 'INVALID_STATE');
     }
@@ -2303,6 +2334,74 @@ export class BookingService {
     if (booking.holdId) await availabilityService.confirmHold(booking.holdId, bookingId);
     await this.transition(booking, 'paid', 'system', 'Payment completed');
     emit(EVENTS.BOOKING_CONFIRMED, bookingId, { bookingId, guestId: booking.guestId, hostId: booking.hostId, instant: true });
+  }
+
+  // Applies what Wheelbase decided for a trip it collects the money for; refunds are Wheelbase's, so no Stripe call runs here.
+  async settleExternal(
+    bookingId: string,
+    to: 'paid' | 'pending_approval' | 'declined' | 'expired' | 'cancelled_system',
+    reason: string,
+    refundCents = 0,
+  ): Promise<boolean> {
+    const booking = await this.getDoc(bookingId);
+    if (booking.paymentProvider !== 'wheelbase' || booking.status === to || !canTransition(booking.status, to)) return false;
+
+    if (to === 'paid') {
+      let holdId: string;
+      try {
+        holdId = await this.ensureHold(booking);
+      } catch {
+        return false;
+      }
+      await availabilityService.confirmHold(holdId, bookingId, (await availabilityService.tripDayKeys(booking.vehicleId, booking.period.start, booking.period.end)).length);
+      await this.transition(booking, 'paid', 'system', reason);
+      emit(EVENTS.BOOKING_CONFIRMED, bookingId, { bookingId, guestId: booking.guestId, hostId: booking.hostId, instant: true });
+      return true;
+    }
+
+    if (to === 'pending_approval') {
+      const deadline = new Date(Math.min(booking.period.start.getTime(), Date.now() + (await approvalWindowMs())));
+      const holdId = await this.ensureHold(booking).catch(() => null);
+      if (holdId) await availabilityService.extendHold(holdId, deadline);
+      await this.transition(booking, 'pending_approval', 'system', reason);
+      await BookingModel.updateOne({ _id: bookingId }, { approvalDeadline: deadline, instantBook: false });
+      emit(EVENTS.BOOKING_CREATED, bookingId, { bookingId, guestId: booking.guestId, hostId: booking.hostId, instantBook: false, status: 'pending_approval', verificationBlockers: [] });
+      return true;
+    }
+
+    const refund = { amount: refundCents, currency: booking.priceBreakdown.total.currency };
+    await this.transition(booking, to, 'system', reason);
+    await availabilityService.releaseBooking(bookingId);
+    if (booking.holdId) await availabilityService.releaseHold(booking.holdId);
+    await BookingModel.updateOne({ _id: bookingId }, { cancellation: { by: 'system', role: 'system', at: new Date(), reason, refund } });
+    const payload = { bookingId, guestId: booking.guestId, hostId: booking.hostId, vehicleId: booking.vehicleId };
+    if (to === 'declined') emit(EVENTS.BOOKING_DECLINED, bookingId, payload);
+    else if (to === 'expired') emit(EVENTS.BOOKING_EXPIRED, bookingId, payload);
+    else emit(EVENTS.BOOKING_CANCELLED, bookingId, { ...payload, cancelledBy: 'system', refund, refundBy: 'wheelbase' });
+    return true;
+  }
+
+  // Wheelbase holds the money, so it cancels the trip and refunds under the car's own policy; CatoDrive records who cancelled.
+  private async cancelOnWheelbase(booking: BookingDoc, actor: BookingStatus, by: string, role: 'guest' | 'host' | 'admin', reason: string): Promise<BookingDoc> {
+    const { wheelbaseBookingService } = await import('../../insurance/application/wheelbase-booking.service');
+    await this.transition(booking, actor, by, reason);
+    try {
+      await wheelbaseBookingService.act(booking.wheelbaseReservationId!, 'cancel', reason || undefined);
+    } catch (err) {
+      await this.revertTransition(booking, actor);
+      throw err;
+    }
+    const { WheelbaseReservationModel } = await import('../../insurance/infrastructure/wheelbase-reservation.model');
+    const r = await WheelbaseReservationModel.findById(booking.wheelbaseReservationId).select('money').lean<{ money?: { refundedCents?: number } }>();
+    const refund = { amount: r?.money?.refundedCents ?? 0, currency: booking.priceBreakdown.total.currency };
+    await availabilityService.releaseBooking(booking._id);
+    if (booking.holdId) await availabilityService.releaseHold(booking.holdId);
+    await BookingModel.updateOne({ _id: booking._id }, { cancellation: { by, role, at: new Date(), reason, refund } });
+    emit(EVENTS.BOOKING_CANCELLED, booking._id, {
+      bookingId: booking._id, guestId: booking.guestId, hostId: booking.hostId, vehicleId: booking.vehicleId,
+      cancelledBy: role === 'admin' ? 'system' : role, refund, refundBy: 'wheelbase',
+    });
+    return this.getDoc(booking._id);
   }
 
   /** Guest resumes an unfinished payment; confirms the booking when it clears. */
@@ -2582,6 +2681,7 @@ export class BookingService {
     const cfg = await platformConfigService.get();
     const rules = cfg.tripChanges;
     if (rules.pickupShiftMaxHours <= 0 || rules.pickupShiftsPerTrip <= 0) return 'Changing the pickup time is not available right now.';
+    if (onWheelbase(booking)) return WHEELBASE_CHANGE;
     if (!['paid', 'confirmed'].includes(booking.status) || booking.tripId) return 'Only a confirmed trip that has not started can change its pickup time.';
     if (booking.delivery) return 'This trip is delivered to you, so the pickup time is arranged with our team. Message support to change it.';
     if (this.changesOf(booking, ['pickup_shift']) >= rules.pickupShiftsPerTrip) return 'You have already changed the pickup time for this trip.';
@@ -2636,6 +2736,7 @@ export class BookingService {
   async moveBlock(booking: BookingDoc): Promise<{ reason: string; payment?: undefined } | { reason?: undefined; payment: PaymentDoc }> {
     const rules = (await platformConfigService.get()).tripChanges;
     if (rules.freeMovesPerTrip <= 0) return { reason: 'Changing dates online is not available right now.' };
+    if (onWheelbase(booking)) return { reason: WHEELBASE_CHANGE };
     if (!['paid', 'confirmed'].includes(booking.status) || booking.tripId) return { reason: 'Only a confirmed trip that has not started can change dates.' };
     if (booking.delivery) return { reason: 'This trip is delivered to you. Message support to change its dates.' };
     if ((booking.extensions?.length ?? 0) > 0) return { reason: 'This trip was extended, so its dates can only be changed by our team.' };
@@ -2847,6 +2948,7 @@ export class BookingService {
   async switchBlock(booking: BookingDoc): Promise<string | null> {
     const rules = (await platformConfigService.get()).tripChanges;
     if (!rules.switchCarEnabled) return 'Switching cars online is not available right now.';
+    if (onWheelbase(booking)) return WHEELBASE_CHANGE;
     if (!['paid', 'confirmed'].includes(booking.status) || booking.tripId) return 'Only a confirmed trip that has not started can switch cars.';
     if (this.changesOf(booking, ['move', 'switch_car']) >= Math.max(1, rules.freeMovesPerTrip)) return 'You have already changed this trip once.';
     if (booking.period.start.getTime() - Date.now() < rules.moveMinLeadHours * HOUR_MS) {
@@ -3041,7 +3143,7 @@ export class BookingService {
   }
 
   private generateCode(): string {
-    return `TURA-${randomId().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+    return newBookingCode();
   }
 }
 

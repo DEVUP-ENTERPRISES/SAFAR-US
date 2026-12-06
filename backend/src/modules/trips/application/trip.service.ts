@@ -15,12 +15,15 @@ import { logger } from '../../../infrastructure/logging/logger';
 import { milesToKm } from '../../../shared/utils/distance';
 import { inspectionService, missingAngles, type InspectionPhase, type InspectionState, type PhotoInput } from './inspection.service';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
-import { eligibilityService } from '../../bookings/application/eligibility.service';
+import { eligibilityService, type EligibilityBlocker } from '../../bookings/application/eligibility.service';
 import { wheelbaseInsuranceService } from '../../insurance/application/wheelbase-insurance.service';
 import { payoutService } from '../../payouts/application/payout.service';
 import { ClaimModel } from '../../claims/infrastructure/claim.model';
 import { assertIdentityNotBlocked } from '../../bookings/domain/identity-check';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
+
+// Wheelbase verifies the licence on its own trips; CatoDrive's ID check is not asked of those guests.
+const LICENCE_BLOCKERS = new Set<EligibilityBlocker>(['identity_not_submitted', 'identity_pending', 'identity_rejected', 'licence_expired']);
 
 export class TripService {
   /** Start the trip (handover), in a fixed order: host inspection, guest/licence check, pickup code, odometer. Booking must be paid. */
@@ -45,6 +48,7 @@ export class TripService {
       throw new ConflictError('Booking must be paid before starting the trip', 'INVALID_STATE');
     }
     assertIdentityNotBlocked(booking);
+    const viaWheelbase = booking.paymentProvider === 'wheelbase' && !!booking.wheelbaseReservationId;
     const existing = await TripModel.findOne({ bookingId }).lean();
     if (existing) throw new ConflictError('Trip already started', 'TRIP_EXISTS');
 
@@ -53,8 +57,9 @@ export class TripService {
     // The guest was eligible when they booked; a suspension or revoked KYC since then must stop the handover.
     if (!isAdmin) {
       const eligibility = await eligibilityService.evaluate(booking.guestId, booking.period.end);
-      if (!eligibility.eligible) {
-        throw new ConflictError(eligibilityService.describe(eligibility.blockers)[0] ?? 'This guest is not eligible to drive.', 'GUEST_NOT_ELIGIBLE');
+      const blockers = viaWheelbase ? eligibility.blockers.filter((b) => !LICENCE_BLOCKERS.has(b)) : eligibility.blockers;
+      if (blockers.length) {
+        throw new ConflictError(eligibilityService.describe(blockers)[0] ?? 'This guest is not eligible to drive.', 'GUEST_NOT_ELIGIBLE');
       }
       // Re-checked at handover: the verified ID's age may differ from the profile's, and cover can lapse after booking.
       await wheelbaseInsuranceService.assertInsurable(booking.vehicleId, booking.guestId, booking.period.start);
@@ -63,7 +68,8 @@ export class TripService {
     // The licence is checked from the verified ID at handover, not by the host in person; an admin may start without one.
     let licence: Partial<TripDoc> = {};
     if (hostSide || isAdmin) {
-      licence = await this.licenceCheck(booking.guestId, booking.period.end, userId).catch((err) => {
+      const check = viaWheelbase ? this.wheelbaseLicence(booking.wheelbaseReservationId!, userId) : this.licenceCheck(booking.guestId, booking.period.end, userId);
+      licence = await check.catch((err) => {
         if (isAdmin && !licenceConfirmed) return {};
         throw err;
       });
@@ -321,6 +327,8 @@ export class TripService {
     if (perDayKm <= 0 || feePerKm <= 0) return null; // unlimited mileage
 
     const booking = await bookingService.getDoc(trip.bookingId);
+    // Wheelbase records the mileage and bills any overage on its own trips.
+    if (booking.paymentProvider === 'wheelbase') return null;
     // Included mileage must be measured against the exact number of days the
     // guest was billed for — the same count the pricing engine used and stored
     // on the booking. Recomputing it here with a different rule (e.g. ceil of
@@ -377,7 +385,8 @@ export class TripService {
       throw new ForbiddenError('Host only');
     }
     const booking = await bookingService.getDoc(trip.bookingId);
-    await TripModel.updateOne({ _id: tripId }, await this.licenceCheck(trip.guestId, booking.period.end, userId));
+    const viaWheelbase = booking.paymentProvider === 'wheelbase' && !!booking.wheelbaseReservationId;
+    await TripModel.updateOne({ _id: tripId }, viaWheelbase ? await this.wheelbaseLicence(booking.wheelbaseReservationId!, userId) : await this.licenceCheck(trip.guestId, booking.period.end, userId));
     return this.getDoc(tripId);
   }
 
@@ -507,6 +516,16 @@ export class TripService {
         licenceExpiry: kyc.licenceExpiry,
       },
     };
+  }
+
+  /** On a Wheelbase trip the licence is verified by Wheelbase, so the handover asks it whether every driver is cleared. */
+  private async wheelbaseLicence(reservationId: string, byUserId: string): Promise<Pick<TripDoc, 'licenseConfirmed' | 'licenseConfirmedAt' | 'licenseCheck'>> {
+    const { wheelbaseBookingService } = await import('../../insurance/application/wheelbase-booking.service');
+    const { cleared, renterName } = await wheelbaseBookingService.driversCleared(reservationId);
+    if (!cleared) {
+      throw new ConflictError('The guest hasn’t finished the licence check on Wheelbase. Ask them to open the link in their Wheelbase email, then start the trip.', 'LICENCE_NOT_CLEARED');
+    }
+    return { licenseConfirmed: true, licenseConfirmedAt: new Date(), licenseCheck: { by: byUserId, verifiedName: renterName } };
   }
 
   private isAdmin(principal: Principal): boolean {

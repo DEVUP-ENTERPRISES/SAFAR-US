@@ -34,6 +34,7 @@ import { usePlatformConfig } from '@/features/platform/config';
 import { DepositCard } from '@/features/payments/deposit-card';
 import { TripDocumentsHistory } from '~/features/host/components/trip-documents-history';
 import { GuestIdentityCard } from '~/features/host/components/guest-identity-card';
+import { WheelbaseTripCard } from '~/features/host/components/wheelbase-trip-card';
 import { START_ERRORS, TRIP_FINISHED, handoverGates, tripHeading } from '~/features/host/trip-handover';
 
 type Tab = 'details' | 'messages' | 'help';
@@ -136,7 +137,9 @@ export default function HostTripDetailPage() {
   const doGuestNoShow = async () => {
     const { ok } = await confirm({
       title: 'Report that the guest didn’t show up?',
-      description: 'The trip is cancelled and the guest forfeits part of what they paid; you earn your share of that through your normal payout. The rest is refunded to the guest. This cannot be undone.',
+      description: t?.wheelbase
+        ? 'The trip is cancelled on Wheelbase, and any refund follows the car’s cancellation policy there. This cannot be undone.'
+        : 'The trip is cancelled and the guest forfeits part of what they paid; you earn your share of that through your normal payout. The rest is refunded to the guest. This cannot be undone.',
       confirmLabel: 'Report no-show',
       tone: 'destructive',
     });
@@ -147,8 +150,10 @@ export default function HostTripDetailPage() {
     // Show the host exactly what cancelling costs - the guest's full refund
     // and the standing penalty - before they commit. This is the marketplace's
     // most damaging event, so it is deliberately heavy.
-    let desc: ReactNode = 'The guest is fully refunded and this counts against your standing.';
-    try {
+    let desc: ReactNode = t?.wheelbase
+      ? 'The booking is cancelled on Wheelbase, which refunds the guest under the car’s policy. This counts against your standing.'
+      : 'The guest is fully refunded and this counts against your standing.';
+    if (!t?.wheelbase) try {
       const p = await bookingApi.cancellationPreview(t!.bookingId);
       desc = (
         <span className="block space-y-1.5">
@@ -175,7 +180,9 @@ export default function HostTripDetailPage() {
   const doDecline = async () => {
     const { ok } = await confirm({
       title: 'Decline this request?',
-      description: 'The guest’s card hold is released and they’re shown other cars for these dates. Declining often lowers your ranking in search.',
+      description: t.wheelbase
+        ? 'The request is closed on Wheelbase and the guest isn’t charged. Declining often lowers your ranking in search.'
+        : 'The guest’s card hold is released and they’re shown other cars for these dates. Declining often lowers your ranking in search.',
       confirmLabel: 'Decline',
       tone: 'destructive',
     });
@@ -201,7 +208,7 @@ export default function HostTripDetailPage() {
     const driven = Number(odoEnd) - 0;
     const { ok } = await confirm({
       title: 'End this trip?',
-      description: unlimited ? (
+      description: unlimited || t.wheelbase ? (
         'The trip will be marked complete and your payout scheduled.'
       ) : (
         <>
@@ -252,7 +259,7 @@ export default function HostTripDetailPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {formatDate(t.period.start)} – {formatDate(t.period.end)} · You earn{' '}
             <span className="font-semibold text-foreground">{formatMoney({ amount: t.earnings, currency: t.currency })}</span>.
-            The guest’s card is already held; accepting charges it and confirms the trip.
+            {t.wheelbase ? 'Accepting confirms it on Wheelbase, which charges the guest.' : 'The guest’s card is already held; accepting charges it and confirms the trip.'}
           </p>
           <div className="mt-3 flex gap-2">
             <Button className="flex-1" loading={acceptRequest.isPending} disabled={declineRequest.isPending} onClick={() => acceptRequest.mutate()}>
@@ -283,7 +290,7 @@ export default function HostTripDetailPage() {
               <HandoverTimeline timeline={t.timeline} />
             </div>
           )}
-          <div className="mt-4"><DepositCard bookingId={bookingId} isGuest={false} /></div>
+          {!t.wheelbase && <div className="mt-4"><DepositCard bookingId={bookingId} isGuest={false} /></div>}
           {/* Dates */}
           <div className="mt-6 flex items-center justify-between rounded-lg border border-border bg-card p-5">
             <div>
@@ -301,7 +308,7 @@ export default function HostTripDetailPage() {
             </div>
           </div>
 
-          {!started && <GuestIdentityCard bookingId={bookingId} />}
+          {t.wheelbase ? <WheelbaseTripCard trip={{ ...t, wheelbase: t.wheelbase }} /> : !started && <GuestIdentityCard bookingId={bookingId} />}
 
           {!started && t.tripId && (
             <>
@@ -351,7 +358,7 @@ export default function HostTripDetailPage() {
             <Row
               icon={<IdCard className="h-5 w-5" />}
               title="Driver's licence"
-              subtitle={t.licenseConfirmed ? '✓ Checked against the guest’s verified ID' : 'Checked automatically from the guest’s verified ID when the trip starts'}
+              subtitle={t.wheelbase ? (t.licenseConfirmed ? '✓ Verified by Wheelbase at handover' : 'Checked with Wheelbase when the trip starts') : t.licenseConfirmed ? '✓ Checked against the guest’s verified ID' : 'Checked automatically from the guest’s verified ID when the trip starts'}
               value={t.licenseConfirmed ? '✓' : undefined}
             />
             {t.drivers?.length ? (
@@ -405,6 +412,8 @@ export default function HostTripDetailPage() {
               subtitle={
                 unlimited
                   ? 'This car has unlimited mileage.'
+                  : t.wheelbase
+                  ? 'Wheelbase bills any miles over the total included.'
                   : `${t.guest.name} is charged ${formatMoney({ amount: perKmToPerMile(t.mileage.overageFeePerKm), currency: cur })} for every mile over the total included.`
               }
               value={unlimited ? 'UNLIMITED' : miles(t.mileage.includedKm)}
@@ -431,9 +440,9 @@ export default function HostTripDetailPage() {
           {finished && t.tripId && (
             <div className="mt-6 space-y-4">
               <DamageReviewPanel tripId={t.tripId} canRun />
-              <IncidentalsForm bookingId={t.bookingId} />
+              {!t.wheelbase && <IncidentalsForm bookingId={t.bookingId} />}
               <ReviewPrompt bookingId={t.bookingId} role="host" subjectName={t.guest.name} />
-              <FileDamageClaim bookingId={t.bookingId} tripId={t.tripId} currency={cur} />
+              {!t.wheelbase && <FileDamageClaim bookingId={t.bookingId} tripId={t.tripId} currency={cur} />}
             </div>
           )}
         </div>
@@ -473,8 +482,8 @@ export default function HostTripDetailPage() {
             />
           </RowGroup>
 
-          <SectionLabel>Report</SectionLabel>
-          <RowGroup>
+          {!t.wheelbase && <SectionLabel>Report</SectionLabel>}
+          {!t.wheelbase && <RowGroup>
             <Row
               icon={<ShieldCheck className="h-5 w-5" />}
               title="Report damage"
@@ -482,7 +491,7 @@ export default function HostTripDetailPage() {
               danger
               href={`/claims?booking=${t.bookingId}`}
             />
-          </RowGroup>
+          </RowGroup>}
         </div>
       )}
 
@@ -557,7 +566,7 @@ export default function HostTripDetailPage() {
                 n={2}
                 title="Guest’s pickup code"
                 status={sCode}
-                lockedReason={inspectDone ? 'The guest hasn’t finished ID verification yet.' : 'Take the pickup photos first.'}
+                lockedReason={inspectDone ? (t.wheelbase ? 'The guest hasn’t finished the licence check on Wheelbase yet.' : 'The guest hasn’t finished ID verification yet.') : 'Take the pickup photos first.'}
               >
                 {codeDone ? (
                   <p className="text-sm font-medium text-success">Guest verified - you can hand over the keys.</p>

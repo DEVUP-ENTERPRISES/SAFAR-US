@@ -46,7 +46,8 @@ interface JobDef {
  *   - reconcile        every 5 min  → ask Stripe about payments and identity checks whose webhook never landed
  *   - retry-webhooks   every 5 min  → replay payment events whose handler failed
  *   - retry-notifications every 5 min → re-send emails/pushes that failed for a passing reason
- *   - wheelbase-insurance every 6 h  → refresh each car's insurance from Wheelbase
+ *   - wheelbase-insurance every 5 min → when the admin-set interval is due: insurance, listings, booked dates, bookings
+ *   - wheelbase-checkouts every 1 min → re-read open Wheelbase checkouts and confirm the CatoDrive booking
  *
  * Two runners share this table. BullMQ (Redis) is the normal one; if Redis is
  * unavailable at boot or the queue cannot start, an in-process timer runs the
@@ -191,8 +192,17 @@ const JOBS: JobDef[] = [
   {
     // Keep each car's insurance as Wheelbase reports it; an outage leaves the last reading in place.
     name: 'wheelbase-insurance',
-    everyMs: 6 * 60 * MIN,
-    run: async () => wheelbaseInsuranceService.sync().catch((err) => ({ error: (err as Error).message })),
+    everyMs: 5 * MIN,
+    run: async () => wheelbaseInsuranceService.syncIfDue().catch((err) => ({ error: (err as Error).message })),
+  },
+  {
+    // Wheelbase has no webhooks and never sends guests back, so open checkouts are re-read every minute and confirmed.
+    name: 'wheelbase-checkouts',
+    everyMs: MIN,
+    run: async () => {
+      const { wheelbaseBookingService } = await import('../modules/insurance/application/wheelbase-booking.service');
+      return { checked: await wheelbaseBookingService.watchCheckouts().catch(() => 0) };
+    },
   },
   {
     // An email or push that failed for a passing reason (mail server busy, network) is sent again.

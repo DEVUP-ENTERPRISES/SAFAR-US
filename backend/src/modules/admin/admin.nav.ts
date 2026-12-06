@@ -48,6 +48,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { slug: 'kyc', path: A('kyc'), apiPath: '/admin/kyc', label: 'ID Checks', group: 'People & cars', permission: 'kyc:review' },
   { slug: 'hosts', path: A('hosts'), apiPath: '/admin/hosts', label: 'Hosts', group: 'People & cars', permission: 'admin:read' },
   { slug: 'vehicles', path: A('vehicles'), apiPath: '/admin/vehicles', label: 'Vehicles', group: 'People & cars', permission: 'admin:read' },
+  { slug: 'insurance', path: A('insurance'), apiPath: '/admin/insurance/wheelbase', label: 'Wheelbase: cars & bookings', group: 'People & cars', permission: 'admin:read' },
   { slug: 'bookings', path: A('bookings'), apiPath: '/admin/bookings', label: 'Bookings', group: 'People & cars', permission: 'admin:read' },
   { slug: 'fleets', path: A('fleets'), apiPath: '/admin/fleets', label: 'Fleets', group: 'People & cars', permission: 'fleet:manage' },
   { slug: 'tolls', path: A('tolls'), apiPath: '/admin/tolls/accounts', label: 'Tolls', group: 'People & cars', permission: 'admin:read' },

@@ -178,6 +178,9 @@ export class IncidentalsService {
     const currency = booking.priceBreakdown.currency;
     const existing = booking.incidentals ?? [];
 
+    if (booking.paymentProvider === 'wheelbase') {
+      throw new ConflictError('Wheelbase holds the payment and deposit for this trip, so extra costs go to Wheelbase as a claim from the trip page.', 'CHARGE_ON_WHEELBASE');
+    }
     // Host-applied charges wait for the trip to finish; the system's own trip-completion charges are exempt.
     if (byUserId !== 'system' && booking.status !== 'completed') {
       throw new ConflictError('Post-trip charges can only be applied once the trip is completed.', 'TRIP_NOT_COMPLETED');

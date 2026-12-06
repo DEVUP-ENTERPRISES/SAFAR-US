@@ -24,6 +24,8 @@ afterAll(disconnectTestDb);
 beforeEach(async () => {
   await clearTestDb();
   jest.restoreAllMocks();
+  // The statement's trips are in Sept 2026, so the clock is pinned inside their billing window.
+  jest.spyOn(Date, 'now').mockReturnValue(new Date('2026-10-15T12:00:00Z').getTime());
 });
 
 describe('reading an NTTA statement', () => {

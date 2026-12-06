@@ -1,5 +1,10 @@
 import { api } from '@/lib/api/client';
 
+export type WheelbaseClaimStatus = 'reported' | 'filed' | 'with_guest_insurer' | 'appraised' | 'repaired' | 'closed';
+export interface WheelbaseClaim { status: WheelbaseClaimStatus; description: string; deadline?: string; wheelbaseClaimNumber?: string }
+export interface WheelbaseDoc { type: string; label: string; url: string }
+export interface WheelbaseDriver { name: string; isRenter: boolean; cleared: boolean; label: string }
+
 export interface HostTrip {
   bookingId: string;
   code: string;
@@ -47,6 +52,8 @@ export interface HostTrip {
   mileage: { includedKm: number; overageFeePerKm: number; drivenKm?: number };
   /** Extra drivers who passed the ID check; absent from an older backend. */
   drivers?: string[];
+  /** Present when the trip was booked through Wheelbase, which took the payment and deposit and checks the licence. */
+  wheelbase?: { reservationId: string; licenceCleared: boolean | null; claim: WheelbaseClaim | null };
   licenseConfirmed: boolean;
   pickupVerified: boolean;
   returnAwaitingConfirmation?: boolean;
@@ -88,4 +95,12 @@ export const hostTripsApi = {
     api.post(`/trips/${tripId}/confirm-return`, body),
   reportDamage: (tripId: string, description: string, photos: string[]) =>
     api.post(`/trips/${tripId}/damage`, { description, photos }),
+};
+
+export const hostWheelbaseApi = {
+  documents: (reservationId: string) => api.get<WheelbaseDoc[]>(`/wheelbase/host/bookings/${reservationId}/documents`),
+  drivers: (reservationId: string) => api.get<WheelbaseDriver[]>(`/wheelbase/host/bookings/${reservationId}/drivers`),
+  reportClaim: (reservationId: string, description: string) => api.post<WheelbaseClaim>(`/wheelbase/host/bookings/${reservationId}/claim`, { description }),
+  updateClaim: (reservationId: string, body: { status?: WheelbaseClaimStatus; wheelbaseClaimNumber?: string; note?: string }) =>
+    api.patch<WheelbaseClaim>(`/wheelbase/host/bookings/${reservationId}/claim`, body),
 };

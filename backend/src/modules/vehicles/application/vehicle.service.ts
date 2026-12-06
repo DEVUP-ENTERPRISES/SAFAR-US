@@ -234,10 +234,21 @@ export class VehicleService implements IVehicleContract {
       const host = await hostService.getByUserId(viewer.userId);
       if (host && host._id === v.hostId) return v;
     }
-    if (v.status === 'listed' && v.verificationStatus === 'verified') return toPublicVehicle(v);
+    const listed = v.status === 'listed' && v.verificationStatus === 'verified';
     // A car off the marketplace stays visible only to people with a reason: staff, its fleet's staff, and guests who booked it.
-    if (viewer && (await this.hasReasonToSee(viewer, v))) return toPublicVehicle(v);
-    throw new NotFoundError('Vehicle');
+    if (!listed && !(viewer && (await this.hasReasonToSee(viewer, v)))) throw new NotFoundError('Vehicle');
+    return { ...toPublicVehicle(v), ...(await this.bookingMode(v, listed)) } as VehicleDoc;
+  }
+
+  /** Tells the car page up front whether the car can be booked, and whether checkout happens on Wheelbase. */
+  private async bookingMode(v: VehicleDoc, listed: boolean): Promise<{ bookable: boolean; wheelbaseBooking: { rentalId: number | null } | null }> {
+    const { isInsuredForBooking, wheelbaseInsuranceService } = await import('../../insurance/application/wheelbase-insurance.service');
+    const [{ insurance }, viaWheelbase] = await Promise.all([platformConfigService.get(), wheelbaseInsuranceService.booksThroughWheelbase()]);
+    const rentalId = v.wheelbase?.rentalId ?? null;
+    return {
+      bookable: listed && isInsuredForBooking(v.wheelbase, insurance.requireApproved) && (!viaWheelbase || rentalId !== null),
+      wheelbaseBooking: viaWheelbase ? { rentalId } : null,
+    };
   }
 
   private async hasReasonToSee(viewer: { userId: string; permissions: string[] }, v: VehicleDoc): Promise<boolean> {

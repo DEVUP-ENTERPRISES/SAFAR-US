@@ -311,6 +311,22 @@ export interface PlatformConfigDoc {
     requireApproved: boolean;
     /** Refuse a renter younger than the car's Wheelbase minimum renter age. */
     enforceMinAge: boolean;
+    /** New trips book through Wheelbase checkout (pay, protection, signature) while its API key is set; off returns to Stripe checkout. */
+    bookThroughWheelbase: boolean;
+    /** Link a car to the one listing with its year, make and model. */
+    autoLink: boolean;
+    /** Every live listing in the Wheelbase account becomes a house-fleet car. */
+    importListings: boolean;
+    /** A booking a guest finishes checkout for is approved at once; the host answers only those Wheelbase refuses. */
+    instantBook: boolean;
+    /** How often listings, insurance and booked dates are read from Wheelbase. */
+    syncMinutes: number;
+    /** How many days ahead each car's booked dates are copied from Wheelbase. */
+    calendarDays: number;
+    /** A listing gone from the account counts as uninsured after this many hours. */
+    missingGraceHours: number;
+    /** Staff are alerted when Wheelbase has not been read for this many hours. */
+    staleAlertHours: number;
     /** CatoDrive's share of an insurance partner's protection premium, in basis points, unless set per insurer. */
     partnerCommissionBps: number;
   };
@@ -697,6 +713,14 @@ const schema = new Schema<PlatformConfigDoc>(
       wheelbaseDealerId: { type: String },
       requireApproved: { type: Boolean, default: true },
       enforceMinAge: { type: Boolean, default: true },
+      bookThroughWheelbase: { type: Boolean, default: true },
+      autoLink: { type: Boolean, default: false },
+      importListings: { type: Boolean, default: false },
+      instantBook: { type: Boolean, default: true },
+      syncMinutes: { type: Number, default: 15 },
+      calendarDays: { type: Number, default: 180 },
+      missingGraceHours: { type: Number, default: 48 },
+      staleAlertHours: { type: Number, default: 24 },
       partnerCommissionBps: { type: Number, default: 1500 },
     },
     legal: {

@@ -21,7 +21,7 @@ export async function seedHost(): Promise<{ userId: string; hostId: string }> {
 export async function seedVehicle(hostId: string, over: Record<string, unknown> = {}): Promise<string> {
   const v = await VehicleModel.create({
     hostId, make: 'Toyota', model: 'Camry', year: 2023, category: 'sedan', bodyType: 'sedan', transmission: 'automatic', fuelType: 'petrol', seats: 5,
-    status: 'listed', verificationStatus: 'verified', listing: { title: 'Toyota Camry', instantBook: true },
+    status: 'listed', verificationStatus: 'verified', listing: { title: 'Toyota Camry', instantBook: true }, wheelbase: { insuranceState: 'approved' },
     pricing: { dailyPrice: 5000, currency: 'USD' }, location: { type: 'Point', coordinates: [-96.8, 32.78], city: 'Dallas', state: 'TX' },
     ...over,
   });

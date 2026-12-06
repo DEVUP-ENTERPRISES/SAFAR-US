@@ -1,3 +1,4 @@
+import { wheelbaseMirrorService } from '../modules/insurance/application/wheelbase-mirror.service';
 import { savedCarAlertsService } from '../modules/favorites/application/saved-car-alerts.service';
 import { eventBus } from '../shared/events/event-bus';
 import { EVENTS } from '../core/events/event-names';
@@ -680,6 +681,25 @@ export function registerEventSubscribers(): void {
     await notifyStaff('insurance.status_changed', 'Car insurance no longer approved', `${p.name} (vehicle ${p.vehicleId}): Wheelbase insurance changed from ${p.from ?? 'unknown'} to ${p.to}. Check it in Admin → Insurance.`, { vehicleId: p.vehicleId }, 'critical');
   });
 
+  // Wheelbase has not been read for longer than staff allow: each car keeps its last known insurance.
+  eventBus.subscribe(EVENTS.INSURANCE_SYNC_STALE, async (e) => {
+    const p = e.payload as { lastOkAt: string | null; hours: number };
+    const since = p.lastOkAt ? `since ${new Date(p.lastOkAt).toUTCString()}` : 'yet';
+    await notifyStaff('insurance.sync_stale', 'Wheelbase can’t be read', `CatoDrive hasn’t been able to read Wheelbase ${since} (alert set at ${p.hours} hours). Cars keep their last known insurance. Check Admin → Insurance.`, {}, 'high');
+  });
+
+  // A trip Wheelbase collects for closes there too when CatoDrive cancels, declines or expires it; one place for every path.
+  for (const [event, reason] of [
+    [EVENTS.BOOKING_CANCELLED, 'Cancelled on CatoDrive'],
+    [EVENTS.BOOKING_EXPIRED, 'Checkout not finished in time'],
+    [EVENTS.BOOKING_DECLINED, 'Declined by the host'],
+  ] as const) {
+    eventBus.subscribe(event, async (e) => {
+      const p = e.payload as { bookingId: string };
+      await wheelbaseMirrorService.closeInWheelbase(p.bookingId, reason).catch((err: Error) => logger.error({ bookingId: p.bookingId, err: err.message }, 'CRITICAL: Wheelbase booking not closed; close it in the Wheelbase dashboard'));
+    });
+  }
+
   // A new Wheelbase dealer ID is read straight away, not at the next scheduled check.
   eventBus.subscribe(EVENTS.PLATFORM_CONFIG_UPDATED, async (e) => {
     const p = e.payload as { keys?: string[] };
@@ -777,7 +797,7 @@ export function registerEventSubscribers(): void {
       bookingId: string; guestId: string; hostId: string; cancelledBy?: string;
       refund: { amount: number; currency?: string };
       charged?: { amount: number; currency?: string };
-      explained?: RefundExplanation; toCard?: number; toWallet?: number; creditBonus?: number; undo?: boolean;
+      explained?: RefundExplanation; toCard?: number; toWallet?: number; creditBonus?: number; undo?: boolean; refundBy?: 'wheelbase';
     };
     const cancellationUrl = (await platformConfigService.get()).legal.cancellationUrl;
     const notice = cancellationNotice({
@@ -791,6 +811,7 @@ export function registerEventSubscribers(): void {
       creditBonus: p.creditBonus,
       undo: p.undo,
       policyUrl: cancellationUrl ? webLink(cancellationUrl) : undefined,
+      refundBy: p.refundBy,
     });
     // A late guest cancel keeps part of the money; the host's share of it is theirs.
     if (p.cancelledBy === 'guest') {

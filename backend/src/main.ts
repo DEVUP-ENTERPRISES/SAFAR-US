@@ -96,7 +96,7 @@ async function bootstrap(): Promise<void> {
     .then((n) => n && logger.info({ vehicles: n }, 'standard delivery spots added'))
     .catch((err) => logger.warn({ err: (err as Error).message }, 'default delivery backfill failed'));
   // Link and refresh each car's Wheelbase insurance at boot, not six hours after a deploy.
-  void wheelbaseInsuranceService.sync().catch((err) => logger.warn({ err: (err as Error).message }, 'wheelbase insurance sync at boot failed'));
+  void wheelbaseInsuranceService.syncIfDue().catch((err) => logger.warn({ err: (err as Error).message }, 'wheelbase insurance sync at boot failed'));
 
   // Background jobs need Redis (BullMQ). Skip gracefully in dev without Redis.
   if (isRedisHealthy()) {

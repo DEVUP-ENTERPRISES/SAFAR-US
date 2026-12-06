@@ -9,6 +9,7 @@ import { Account, type LedgerLeg } from '../domain/ledger.accounts';
 import { NotFoundError, ConflictError } from '../../../core/errors/app-error';
 import { emit } from '../../../shared/events/event-bus';
 import { EVENTS } from '../../../core/events/event-names';
+import { collectedByWheelbase } from './payment-provider';
 import type {
   IPaymentContract,
   ChargeBookingInput,
@@ -126,6 +127,7 @@ export class PaymentService implements IPaymentContract {
   }
 
   async captureBooking(bookingId: string): Promise<void> {
+    if (await collectedByWheelbase(bookingId)) return;
     const payment = await PaymentModel.findOne({ bookingId, type: 'booking' });
     if (!payment) throw new NotFoundError('Payment');
     if (payment.status === 'succeeded') return; // idempotent
@@ -147,6 +149,7 @@ export class PaymentService implements IPaymentContract {
    * to the wallet, so the guest is never paid twice.
    */
   async refundBooking(bookingId: string, amount: Money, reason: string, opts: { toWallet?: boolean } = {}): Promise<{ toCard: number; toWallet: number }> {
+    if (await collectedByWheelbase(bookingId)) return { toCard: 0, toWallet: 0 };
     const payments = await PaymentModel.find({
       bookingId,
       type: 'booking',
@@ -283,6 +286,7 @@ export class PaymentService implements IPaymentContract {
    * back what the client needs (a 3-D Secure secret, or "add a card").
    */
   async resume(bookingId: string): Promise<{ status: 'succeeded' | 'requires_action' | 'requires_payment_method'; clientSecret?: string }> {
+    if (await collectedByWheelbase(bookingId)) throw new ConflictError('Finish payment on the Wheelbase checkout for this trip.', 'PAID_ON_WHEELBASE');
     const payment = await PaymentModel.findOne({ bookingId, type: 'booking' }).sort({ createdAt: 1 });
     if (!payment) throw new NotFoundError('Payment');
     if (payment.status === 'succeeded' || payment.status === 'authorized') return { status: 'succeeded' };
@@ -321,6 +325,10 @@ export class PaymentService implements IPaymentContract {
     currency: string;
     idempotencyKey: string;
   }): Promise<boolean> {
+    if (await collectedByWheelbase(input.bookingId)) {
+      logger.info({ bookingId: input.bookingId }, 'extra charge skipped: Wheelbase collects for this trip');
+      return false;
+    }
     const done = await PaymentModel.findOne({ idempotencyKey: input.idempotencyKey }).lean();
     if (done) return done.status === 'succeeded';
 
@@ -435,6 +443,7 @@ export class PaymentService implements IPaymentContract {
    * Returns what was kept (0 when nothing could be, in which case the hold is simply released).
    */
   async captureLapseFee(bookingId: string, feeCents: number): Promise<number> {
+    if (await collectedByWheelbase(bookingId)) return 0;
     const payment = await PaymentModel.findOne({ bookingId, type: 'booking' });
     const wallet = payment?.walletApplied ?? 0;
     const fee = payment ? Math.min(feeCents, payment.amount - wallet) : 0;

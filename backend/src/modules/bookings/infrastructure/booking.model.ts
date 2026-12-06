@@ -250,6 +250,10 @@ export interface BookingDoc {
     hostAt?: { lat: number; lng: number; at: Date };
   };
   idempotencyKey?: string;
+  /** Who collects the money: CatoDrive's Stripe, or Wheelbase checkout (which also refunds, holds the deposit and pays out). */
+  paymentProvider?: 'stripe' | 'wheelbase';
+  /** The Wheelbase booking behind this trip when Wheelbase collects the money. */
+  wheelbaseReservationId?: string;
   reminderSentAt?: Date;
   verificationReminderSentAt?: Date;
   /** Once-only markers for the overdue / never-started sweep. */
@@ -510,6 +514,8 @@ const schema = new Schema<BookingDoc>(
       hostAt: { lat: Number, lng: Number, at: Date },
     },
     idempotencyKey: String,
+    paymentProvider: { type: String, enum: ['stripe', 'wheelbase'], default: 'stripe' },
+    wheelbaseReservationId: String,
     reminderSentAt: Date,
     verificationReminderSentAt: Date,
     overdueNotifiedAt: Date,
@@ -522,6 +528,7 @@ const schema = new Schema<BookingDoc>(
 );
 
 schema.index({ code: 1 }, { unique: true });
+schema.index({ wheelbaseReservationId: 1 }, { unique: true, sparse: true });
 schema.index({ guestId: 1, createdAt: -1 });
 schema.index({ hostId: 1, status: 1, createdAt: -1 });
 // The insurer portal: every trip an insurance partner covers.

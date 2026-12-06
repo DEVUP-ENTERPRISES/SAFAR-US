@@ -6,6 +6,32 @@ Legend: **Implemented** · **Verified** (tests / builds / scans run) · **Measur
 
 ---
 
+## Wheelbase Partner API booking flow — 2026-12-06 (branch `feature/wheelbase-partner-api`)
+
+Every trip books through Wheelbase checkout while the admin switch is on and the server has a key. Each Wheelbase booking is mirrored as a normal CatoDrive booking, so holds, statuses, emails and trip screens are shared and not duplicated.
+
+| # | Finding | Sev | Status |
+|---|---|---|---|
+| 1 | Imported Wheelbase cars failed every time: car creation accepts own uploads only, but Wheelbase photos are its own https links | P1 | **Implemented**, **Verified** (import tests) |
+| 2 | Paying on Wheelbase after CatoDrive's hold lapsed and the dates were taken left the booking waiting forever | P1 | **Implemented**: booking closes, the event cancels in Wheelbase; **Verified** |
+| 3 | Trip completion would schedule a host payout from CatoDrive's Stripe balance for money Wheelbase collected | P0 (money) | **Implemented**: payouts skip Wheelbase trips; **Verified** |
+| 4 | CatoDrive cancel would work out a refund under its own policy and email it, while Wheelbase refunds under the car's policy | P1 | **Implemented**: one cancel path through Wheelbase, notice says Wheelbase refunds; **Verified** |
+| 5 | A quote without totals crashed booking, and a failed quote priced the booking at $0 | P1 | **Implemented**: prices from the created Wheelbase booking; **Verified** |
+| 6 | Auto-linking by year/make/model could tie another host's car to the fleet's Wheelbase listing | P1 | **Implemented**: auto-link off by default |
+| 7 | Search listed cars the insurance rule refuses at booking | P2 | **Implemented**: search, similar, recommendations and facets follow the admin rule |
+| 8 | Bookings made elsewhere in the shared Wheelbase account could be stored as CatoDrive trips | P1 | **Implemented**: ingest refuses rows CatoDrive did not create; **Verified** |
+| 9 | CrossCubes stores every booking in the shared account, so CatoDrive bookings appear as CrossCubes trips | P1 | **Needs approval** (separate repo); logged in FEATURE-SYNC |
+| 10 | A Wheelbase trip returned without a CatoDrive handover has no trip record, so the review prompt (which needs one) does not appear; trips handed over in asset-ioc do have one | P2 | **Deferred** |
+| 11 | Host extra charges on a Wheelbase trip were recorded as "uncollected" and the guest was told to update a card CatoDrive never had; tolls and mileage overage did the same | P1 | **Implemented**: charges refused with `CHARGE_ON_WHEELBASE`, tolls and overage skip; host reports damage and extra costs as a Wheelbase claim from asset-ioc; **Verified** |
+| 12 | Every Wheelbase handover failed: trip start required CatoDrive ID verification, but these guests verify their licence on Wheelbase | P0 (no trip could start) | **Implemented**: handover asks Wheelbase whether every driver is cleared (live read, stored answer if Wheelbase is down); suspension and other account blocks still apply; **Verified** (handover tests) |
+| 13 | A no-show on a Wheelbase trip would forfeit and refund through Stripe while the Wheelbase booking stayed active | P1 | **Implemented**: no-show cancels in Wheelbase, the car's policy settles the money; **Verified** |
+| 14 | asset-ioc and admin showed Stripe deposit, refund and charge controls on Wheelbase trips, and "$0 refunded in full" on cancel | P2 | **Implemented**: asset-ioc trip card (licence, drivers, papers, claim with the 48-hour deadline and claim number), admin "Paid on Wheelbase" card (paid, owed, refunded, payout, deposit, licence, claim) |
+| 15 | Test fixture cars had no insurance approval, so search tests broke once search followed the insurance rule; the toll test depended on today's date | P3 | **Implemented**: fixture cars approved like real ones; toll test clock pinned |
+
+Deploy: set `WHEELBASE_API_CLIENT_ID` and `WHEELBASE_API_SECRET` on the API server; `importListings` stays off until the admin turns it on. Rollback: switch "Book every trip through Wheelbase" off in admin; card checkout returns at once.
+
+---
+
 ## Host side, module by module — 2026-11-25
 
 Same method as the guest round: read each host module, then drive it through the real HTTP API (`backend/src/modules/hosts/host.scenarios.test.ts`, 48 scenarios). Payments mocked; nothing live touched.

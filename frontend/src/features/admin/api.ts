@@ -1,3 +1,4 @@
+import type { MoneyEntryView } from '@/features/insurance/money-timeline';
 import { api } from '@/lib/api/client';
 import type { Insurer, InsurerPayout, InsurerPlan, InsurerSummary } from '@/features/insurers/api';
 import type { Booking } from '@/features/bookings/types';
@@ -194,7 +195,7 @@ export interface PlatformConfig {
     maxMultiplierBps: number;
     occupancyThresholds: { occupancyPct: number; multiplierBps: number }[];
   };
-  insurance?: { wheelbaseDealerId: string; requireApproved: boolean; enforceMinAge: boolean; partnerCommissionBps?: number };
+  insurance?: { wheelbaseDealerId: string; requireApproved: boolean; enforceMinAge: boolean; partnerCommissionBps?: number; bookThroughWheelbase?: boolean; autoLink?: boolean; importListings?: boolean; instantBook?: boolean; syncMinutes?: number; calendarDays?: number; missingGraceHours?: number; staleAlertHours?: number };
   legal: {
     termsVersion: string;
     termsUrl: string;
@@ -466,6 +467,108 @@ export interface Violation {
   createdAt: string;
 }
 
+export type InsuranceStatus = 'approved' | 'not_approved' | 'not_linked' | 'missing';
+
+export interface WheelbaseSyncResult {
+  listings: number; updated: number; autoLinked: number; unmatched: number; missing: number; lapsed: number;
+  imported?: number; skipped?: { rentalId: number; name: string; reason: string }[]; calendars?: number; calendarErrors?: number;
+}
+export type WheelbaseSyncOutcome = WheelbaseSyncResult | { skipped: 'no_dealer' } | { error: 'unreachable' };
+
+export interface WheelbaseListingRow {
+  id: number;
+  name: string;
+  year?: number;
+  make?: string;
+  model?: string;
+  insuranceState?: string;
+  planLabel?: string;
+  minRenterAge?: number;
+}
+
+export interface WheelbaseCarRow {
+  _id: string;
+  name: string;
+  plate?: string;
+  status: string;
+  photoUrl?: string;
+  host: { id: string; name: string } | null;
+  insurance: InsuranceStatus;
+  bookable: boolean;
+  wheelbase: {
+    rentalId: number;
+    name: string;
+    linkedBy: 'auto' | 'admin' | 'import';
+    insuranceState?: string;
+    planLabel?: string;
+    minRenterAge?: number;
+    found: boolean;
+    missingSince?: string;
+    syncedAt: string;
+  } | null;
+  suggestions: number[];
+}
+
+/** A Wheelbase booking or request, read from the Partner API. */
+export interface WheelbaseReservationRow {
+  _id: string;
+  rentalId: number;
+  vehicleId?: string;
+  hostId?: string;
+  status: string;
+  state: 'pending' | 'active' | 'completed' | 'cancelled';
+  period: { start: string; end: string };
+  amountCents?: number;
+  currency: string;
+  renterName?: string;
+  source?: 'api';
+  bookingId?: string;
+  userId?: string;
+  listingName?: string;
+  bookedPeriod?: { start: string; end: string };
+  times?: { start: string; end: string };
+  mileage?: { out: number; in: number; used: number };
+  deposit?: { status: string; amountCents: number; claimedCents: number; outstanding: boolean; overdue: boolean };
+  claim?: { status?: string; deadline?: string; wheelbaseClaimNumber?: string };
+  money?: { subtotalCents: number; taxCents: number; depositCents: number; totalCents: number; paidCents?: number; balanceCents?: number; refundedCents?: number };
+  sourceCreatedAt?: string;
+  updatedAt: string;
+  moneyEntries?: MoneyEntryView[];
+}
+
+export interface WheelbaseOverview {
+  dealerId: string;
+  settings: { bookThroughWheelbase: boolean; requireApproved: boolean; enforceMinAge: boolean; autoLink: boolean; importListings: boolean; instantBook: boolean; syncMinutes: number; calendarDays: number; missingGraceHours: number; staleAlertHours: number };
+  /** True when the server holds a Wheelbase Partner API key. */
+  apiConfigured: boolean;
+  sync: { lastRunAt?: string; lastOkAt?: string; lastError?: 'not_set_up' | 'unreachable'; lastResult?: WheelbaseSyncResult; fleet?: { at: string; total: number; published: number; unpublished: { id: number; name: string; location?: string; days?: number }[] } | null } | null;
+  error?: string;
+  listings: WheelbaseListingRow[];
+  cars: WheelbaseCarRow[];
+}
+
+export type WheelbasePeriod = 'month' | '30d' | 'year' | 'all';
+
+export interface WheelbaseLedger {
+  from: string;
+  to: string;
+  lines: { id: number; date: string; bookingId: string | null; category: string; type: string; status: string; amountCents: number; refundedCents: number; feesCents: number; method: string; depositedAt: string | null }[];
+  totals: Record<string, number>;
+  feesCents: number;
+  capped: boolean;
+}
+
+/** Analytics over CatoDrive's Wheelbase bookings. */
+export interface WheelbaseAnalytics {
+  byState: Partial<Record<'checkout_open' | 'pending' | 'active' | 'completed' | 'cancelled', number>>;
+  period: WheelbasePeriod;
+  totals: { requests: number; booked: number; grossCents: number; paidCents: number; payoutCents: number; refundedCents: number; scheduledCents?: number };
+  deposits: { held: number; heldCents: number; overdue: number; claimedCents: number };
+  claims: { open: number; notFiled: number };
+  byHost: { hostId: string | null; name: string; bookings: number; booked: number; grossCents: number; waiting: number }[];
+  perDay: { day: string; count: number }[];
+}
+
 export const adminApi = {
   nav: () => api.get<AdminNavItem[]>('/admin/nav'),
   metrics: () => api.get<AdminMetrics>('/admin/metrics'),
@@ -580,6 +683,12 @@ export const adminApi = {
 
   // Platform economics - every rate the business runs on, tunable live.
   config: () => api.get<PlatformConfig>('/admin/config'),
+  wheelbaseOverview: () => api.get<WheelbaseOverview>('/admin/insurance/wheelbase'),
+  wheelbaseSync: () => api.post<WheelbaseSyncOutcome>('/admin/insurance/wheelbase/sync'),
+  wheelbaseLink: (vehicleId: string, rentalId: number | null) => api.patch(`/admin/insurance/wheelbase/vehicles/${vehicleId}`, { rentalId }),
+  wheelbaseReservations: (hostId?: string) => api.get<WheelbaseReservationRow[]>('/admin/insurance/wheelbase/reservations', hostId ? { hostId } : undefined),
+  wheelbaseLedger: (from: string, to: string) => api.get<WheelbaseLedger>('/admin/insurance/wheelbase/ledger', { from, to }),
+  wheelbaseAnalytics: (period: WheelbasePeriod = 'all') => api.get<WheelbaseAnalytics>('/admin/insurance/wheelbase/analytics', { period }),
   saveConfig: (patch: Partial<PlatformConfig> & { reason?: string }) =>
     api.raw<PlatformConfig>('/admin/config', { method: 'PUT', body: patch }).then((r) => r.data),
 
@@ -795,6 +904,13 @@ export interface AdminBookingOverview {
   } | null;
   payments: { id: string; type: string; amount: number; currency: string; captured: number; refunded: number; wallet: number; status: string; releasedReason?: string; createdAt: string }[];
   cancellation: { role?: string; at: string; reason?: string; refund: AdminMoney; charged?: AdminMoney } | null;
+  wheelbase: {
+    reservationId: string; status: string | null; state: string | null;
+    money: { paidCents: number; refundedCents: number; balanceCents: number; payoutCents: number; totalCents: number } | null;
+    deposit: { status: string; amountCents: number; claimedCents: number; outstanding: boolean } | null;
+    licenceCleared: boolean | null;
+    claim: { status: string; deadline?: string; wheelbaseClaimNumber?: string } | null;
+  } | null;
   history: { from: string | null; to: string; at: string; reason?: string }[];
   trip: { status: string; startedAt?: string; returnedAt?: string } | null;
   vehicle: { id: string; name: string; plate?: string } | null;

@@ -10,6 +10,7 @@ import { Account } from '../domain/ledger.accounts';
 import { ConflictError, NotFoundError, ValidationError } from '../../../core/errors/app-error';
 import { logger } from '../../../infrastructure/logging/logger';
 import { uuid } from '../../../shared/utils/uuid';
+import { collectedByWheelbase } from './payment-provider';
 import type { Money } from '../../../core/types/money';
 
 /**
@@ -74,7 +75,7 @@ export class DepositService {
     dailyPrice: number;
     currency: string;
   }): Promise<{ placed: boolean; amount: Money } | null> {
-    if (!(await this.isEnabled())) return null;
+    if (!(await this.isEnabled()) || (await collectedByWheelbase(input.bookingId))) return null;
 
     const existing = await this.forBooking(input.bookingId);
     // A hold the guest started on their booking page counts once Stripe has it; an abandoned one gives way to the saved card.
