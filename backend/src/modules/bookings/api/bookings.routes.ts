@@ -94,12 +94,17 @@ router.get(
       rooted: req.device?.rooted,
     });
 
-    const result = await eligibilityService.evaluate(
+    const evaluated = await eligibilityService.evaluate(
       req.principal!.userId,
       tripEnd && !Number.isNaN(tripEnd.getTime()) ? tripEnd : undefined,
     );
+    // While every trip books through Wheelbase, its checkout checks the licence, so guests aren't sent through ours too.
+    const { wheelbaseInsuranceService } = await import('../../insurance/application/wheelbase-insurance.service');
+    const licenceBy = (await wheelbaseInsuranceService.booksThroughWheelbase()) ? 'wheelbase' : 'catodrive';
+    const result = licenceBy === 'wheelbase' ? eligibilityService.withoutLicence(evaluated) : evaluated;
     sendSuccess(res, {
       ...result,
+      licenceBy,
       messages: eligibilityService.describe(result.blockers),
     });
   }),

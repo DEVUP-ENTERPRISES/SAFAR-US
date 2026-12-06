@@ -323,7 +323,7 @@ describe('a trip booked through Wheelbase', () => {
     });
     jest.spyOn(hostTripsService as unknown as { scopeFor: () => Promise<{ hostId: string }> }, 'scopeFor').mockResolvedValue({ hostId: 'host-1' });
     const trip = (await hostTripsService.one(HOST, 'bk-1'))!;
-    expect(trip.wheelbase).toEqual({ reservationId: '9001', licenceCleared: true, claim: null });
+    expect(trip.wheelbase).toEqual({ reservationId: '9001', licenceCleared: true, claim: null, extensionRequest: null });
     expect(trip.guest.verification).toMatchObject({ verified: true, licenceValidThroughTrip: null });
     expect(trip.handover.guestVerified).toBe(true);
   });

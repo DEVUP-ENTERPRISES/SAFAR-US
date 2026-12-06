@@ -436,6 +436,9 @@ export default function HostTripDetailPage() {
             <Row title="Licence plate number" value={t.vehicle.plate ?? '-'} />
           </RowGroup>
 
+          {t.status === 'completed' && !t.tripId && (
+            <div className="mt-6"><ReviewPrompt bookingId={t.bookingId} role="host" subjectName={t.guest.name} /></div>
+          )}
           {/* Post-trip: rate the guest, and file a damage claim if needed */}
           {finished && t.tripId && (
             <div className="mt-6 space-y-4">

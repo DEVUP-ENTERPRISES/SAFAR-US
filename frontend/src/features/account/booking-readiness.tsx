@@ -66,7 +66,7 @@ export function BookingReadiness({ className, hideWhenReady = true }: { classNam
   const steps: { key: string; done: boolean; body: React.ReactNode }[] = [
     { key: 'email', done: !b.includes('email_unverified'), body: <ContactStep channel="email" onDone={refresh} /> },
     { key: 'phone', done: !b.includes('phone_unverified'), body: <ContactStep channel="phone" onDone={refresh} /> },
-    {
+    ...(q.data.licenceBy === 'wheelbase' ? [] : [{
       key: 'identity',
       done: !b.some((x) => x.startsWith('identity_') || x === 'licence_expired'),
       body: (
@@ -75,7 +75,7 @@ export function BookingReadiness({ className, hideWhenReady = true }: { classNam
           <Link href="/account/verify-identity"><Button size="sm">{b.includes('identity_pending') ? 'Check status' : 'Verify now'}</Button></Link>
         </div>
       ),
-    },
+    }]),
   ];
   const other = q.data.messages.filter((_, i) => !['email_unverified', 'phone_unverified'].includes(b[i]) && !b[i].startsWith('identity_') && b[i] !== 'licence_expired');
 
@@ -90,6 +90,9 @@ export function BookingReadiness({ className, hideWhenReady = true }: { classNam
             <div className={cn('min-w-0 flex-1', s.done && 'opacity-60')}>{s.done ? <p className="text-sm font-medium line-through">{s.key === 'identity' ? 'Identity verified' : s.key === 'email' ? 'Email confirmed' : 'Mobile number confirmed'}</p> : s.body}</div>
           </li>
         ))}
+        {q.data.licenceBy === 'wheelbase' && (
+          <li className="flex gap-3 text-sm text-muted-foreground"><IdCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> Your driver’s licence is checked by Wheelbase, our booking partner, when you pay. Nothing to do here.</li>
+        )}
         {other.map((m) => (
           <li key={m} className="flex gap-3 text-sm"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" /> {m}</li>
         ))}

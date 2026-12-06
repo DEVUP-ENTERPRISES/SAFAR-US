@@ -41,6 +41,7 @@ import { enablePush } from '@/features/push/use-push';
 import { BookingReadiness } from '@/features/account/booking-readiness';
 import { PayNow } from '@/features/payments/pay-now';
 import { WheelbaseTripPanel } from '@/features/wheelbase/wheelbase-trip-panel';
+import { ReviewPrompt } from '@/features/reviews/components/review-prompt';
 import { DepositCard } from '@/features/payments/deposit-card';
 import { usePlatformConfig } from '@/features/platform/config';
 import { BOOKING_STATE, CHATTABLE, DETAIL_CANCELLABLE } from '@/features/bookings/status';
@@ -279,6 +280,7 @@ function BookingDetail({ id }: { id: string }) {
       )}
 
       {onWheelbase && b.wheelbaseReservationId && <WheelbaseTripPanel bookingId={id} reservationId={b.wheelbaseReservationId} status={b.status} />}
+      {b.status === 'completed' && !b.tripId && <div id="review" className="scroll-mt-20"><ReviewPrompt bookingId={id} role="guest" /></div>}
 
       <TripCopilot bookingId={id} />
 

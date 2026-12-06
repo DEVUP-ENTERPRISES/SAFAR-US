@@ -15,6 +15,7 @@ import { useVehicle } from '@/features/vehicles/hooks';
 import { vehicleApi } from '@/features/vehicles/api';
 import { PricingPanel, type PricingField } from '~/features/vehicles/components/pricing-panel';
 import { ApiError } from '@/lib/api/types';
+import { WheelbasePriceRules } from '~/features/vehicles/components/wheelbase-price-rules';
 import { PRICING_FIELD_HINT, competitiveness, fieldForDays } from '~/features/vehicles/pricing-form';
 
 export default function PricingDiscountsPage() {
@@ -63,8 +64,20 @@ export default function PricingDiscountsPage() {
     onError: (e) => notify({ tone: 'error', title: 'Could not save pricing', description: e instanceof ApiError ? e.message : 'Please try again.' }),
   });
 
-  if (vPending || pPending) return <Skeleton className="h-96 w-full rounded-lg" />;
+  if (vPending) return <Skeleton className="h-96 w-full rounded-lg" />;
   if (vError || !v) return <ErrorState message="Couldn't load this vehicle." retry={() => refetchV()} />;
+  if (v.wheelbase?.rentalId) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-6 pb-10">
+        <button onClick={() => router.back()} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back
+        </button>
+        <h1 className="display text-2xl">Pricing on Wheelbase</h1>
+        <WheelbasePriceRules vehicleId={id} dailyPrice={v.pricing.dailyPrice} />
+      </div>
+    );
+  }
+  if (pPending) return <Skeleton className="h-96 w-full rounded-lg" />;
   if (pError || !preview) return <ErrorState message="Couldn't load pricing." retry={() => refetchP()} />;
 
   // Where this car's own rate lands against the market for its category/area -

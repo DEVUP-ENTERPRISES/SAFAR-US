@@ -117,7 +117,12 @@ export interface HostTrip {
   };
 
   /** Set on trips booked through Wheelbase: it took the payment and deposit and verifies the licence. */
-  wheelbase?: { reservationId: string; licenceCleared: boolean | null; claim: { status: string; description: string; deadline?: Date; wheelbaseClaimNumber?: string } | null };
+  wheelbase?: {
+    reservationId: string; licenceCleared: boolean | null;
+    claim: { status: string; description: string; deadline?: Date; wheelbaseClaimNumber?: string } | null;
+    /** A guest's ask for more days that Wheelbase couldn't book itself, waiting on the host. */
+    extensionRequest: { end: Date } | null;
+  };
   /** Check-in state — drives the "Start check-in" vs "End trip" CTA. */
   licenseConfirmed: boolean;
   /** The host has checked the guest's pickup code. Hides the check once done. */
@@ -325,8 +330,8 @@ export class HostTripsService {
         : Promise.resolve([] as PayoutDoc[]),
       platformConfigService.get(),
     ]);
-    type WbRow = Pick<WheelbaseReservationDoc, '_id' | 'driverCheck' | 'claim'>;
-    const wbRows = new Map((wbIds.length ? await WheelbaseReservationModel.find({ _id: { $in: wbIds } }).select('driverCheck claim').lean<WbRow[]>() : []).map((r) => [r._id, r]));
+    type WbRow = Pick<WheelbaseReservationDoc, '_id' | 'driverCheck' | 'claim' | 'extension'>;
+    const wbRows = new Map((wbIds.length ? await WheelbaseReservationModel.find({ _id: { $in: wbIds } }).select('driverCheck claim extension').lean<WbRow[]>() : []).map((r) => [r._id, r]));
 
     const vMap = new Map(vehicles.map((v) => [v._id, v]));
     const gMap = new Map(guests.map((g) => [g._id, g]));
@@ -438,7 +443,7 @@ export class HostTripsService {
           drivenKm,
         },
 
-        ...(wbId ? { wheelbase: { reservationId: wbId, licenceCleared, claim: wb?.claim ? { status: wb.claim.status, description: wb.claim.description, deadline: wb.claim.deadline, wheelbaseClaimNumber: wb.claim.wheelbaseClaimNumber } : null } } : {}),
+        ...(wbId ? { wheelbase: { reservationId: wbId, licenceCleared, claim: wb?.claim ? { status: wb.claim.status, description: wb.claim.description, deadline: wb.claim.deadline, wheelbaseClaimNumber: wb.claim.wheelbaseClaimNumber } : null, extensionRequest: wb?.extension?.status === 'requested' ? { end: wb.extension.end } : null } } : {}),
         licenseConfirmed: !!(t?.licenseConfirmed as boolean),
         pickupVerified: !!(t?.pickupVerified as boolean),
         returnAwaitingConfirmation: t?.returnConfirmed === false,

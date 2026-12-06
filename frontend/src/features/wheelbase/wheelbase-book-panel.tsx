@@ -14,6 +14,7 @@ import { usePlatformConfig, leadMinutes, bookingsOpen } from '@/features/platfor
 import { TripDatesField } from '@/features/vehicles/components/trip-dates-field';
 import { accountApi } from '@/features/account/api';
 import { ContactStep } from '@/features/account/booking-readiness';
+import { eligibilityApi } from '@/features/account/eligibility-api';
 import { wheelbaseApi, priceBeforeProtection, openCheckoutTab, goToCheckout, type TripChoice, type WbDeliveryAddress } from './api';
 
 const day = (iso: string) => (iso ? iso.slice(0, 10) : '');
@@ -49,13 +50,15 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
   const qc = useQueryClient();
   // Same query the session uses, so the account is read once.
   const me = useQuery({ queryKey: ['me'], queryFn: () => accountApi.me(), enabled: status === 'authenticated', staleTime: 60_000 });
+  // The server decides whether an email code is needed (admin can switch it off), so the box asks only when it is.
+  const eligibility = useQuery({ queryKey: ['eligibility'], queryFn: () => eligibilityApi.get(), enabled: status === 'authenticated', retry: false });
   const needs = {
     firstName: !!me.data && !me.data.firstName?.trim(),
     lastName: !!me.data && !me.data.lastName?.trim(),
     phone: !!me.data && !me.data.phone?.trim(),
-    email: !!me.data && me.data.emailVerified === false,
+    email: !!eligibility.data?.blockers.includes('email_unverified'),
   };
-  const detailsReady = (!needs.firstName || !!guest.firstName.trim()) && (!needs.lastName || !!guest.lastName.trim());
+  const detailsReady = (!needs.firstName || !!guest.firstName.trim()) && (!needs.lastName || !!guest.lastName.trim()) && !needs.email;
   const platform = usePlatformConfig();
   const open = bookingsOpen(platform.data);
   const terms = platform.data?.legal;
@@ -289,7 +292,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
             </div>
           )}
           {needs.phone && <Input aria-label="Mobile number (optional)" placeholder="Mobile number (optional)" type="tel" autoComplete="tel" maxLength={20} value={guest.phone} onChange={(e) => setGuest((g) => ({ ...g, phone: e.target.value }))} />}
-          {needs.email && <ContactStep channel="email" onDone={() => void qc.invalidateQueries({ queryKey: ['me'] })} />}
+          {needs.email && <ContactStep channel="email" onDone={() => { void qc.invalidateQueries({ queryKey: ['me'] }); void qc.invalidateQueries({ queryKey: ['eligibility'] }); }} />}
         </section>
       )}
       {book.isError && <p role="alert" className="text-sm text-destructive">{err(book.error)}</p>}

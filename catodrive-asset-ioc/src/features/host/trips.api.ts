@@ -3,6 +3,14 @@ import { api } from '@/lib/api/client';
 export type WheelbaseClaimStatus = 'reported' | 'filed' | 'with_guest_insurer' | 'appraised' | 'repaired' | 'closed';
 export interface WheelbaseClaim { status: WheelbaseClaimStatus; description: string; deadline?: string; wheelbaseClaimNumber?: string }
 export interface WheelbaseDoc { type: string; label: string; url: string }
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export interface WheelbasePriceRule {
+  id: string; kind: 'price' | 'min_stay'; from: string | null; to: string | null; days: string[];
+  mode: 'set' | 'amount' | 'percent' | null; amountCents: number | null; percent: number | null; minNights: number | null; active: boolean; label: string;
+}
+export interface WheelbasePriceRuleInput {
+  kind: 'price' | 'min_stay'; from?: string; to?: string; days?: Weekday[]; mode?: 'set' | 'percent'; amountCents?: number; percent?: number; minNights?: number; label?: string;
+}
 export interface WheelbaseDriver { name: string; isRenter: boolean; cleared: boolean; label: string }
 
 export interface HostTrip {
@@ -53,7 +61,7 @@ export interface HostTrip {
   /** Extra drivers who passed the ID check; absent from an older backend. */
   drivers?: string[];
   /** Present when the trip was booked through Wheelbase, which took the payment and deposit and checks the licence. */
-  wheelbase?: { reservationId: string; licenceCleared: boolean | null; claim: WheelbaseClaim | null };
+  wheelbase?: { reservationId: string; licenceCleared: boolean | null; claim: WheelbaseClaim | null; extensionRequest: { end: string } | null };
   licenseConfirmed: boolean;
   pickupVerified: boolean;
   returnAwaitingConfirmation?: boolean;
@@ -103,4 +111,9 @@ export const hostWheelbaseApi = {
   reportClaim: (reservationId: string, description: string) => api.post<WheelbaseClaim>(`/wheelbase/host/bookings/${reservationId}/claim`, { description }),
   updateClaim: (reservationId: string, body: { status?: WheelbaseClaimStatus; wheelbaseClaimNumber?: string; note?: string }) =>
     api.patch<WheelbaseClaim>(`/wheelbase/host/bookings/${reservationId}/claim`, body),
+  decideExtension: (reservationId: string, action: 'done' | 'decline', note?: string) =>
+    api.post(`/wheelbase/host/bookings/${reservationId}/extension/${action}`, note ? { note } : {}),
+  priceRules: (vehicleId: string) => api.get<WheelbasePriceRule[]>(`/wheelbase/host/cars/${vehicleId}/price-rules`),
+  addPriceRule: (vehicleId: string, body: WheelbasePriceRuleInput) => api.post<WheelbasePriceRule[]>(`/wheelbase/host/cars/${vehicleId}/price-rules`, body),
+  removePriceRule: (vehicleId: string, ruleId: string) => api.delete<WheelbasePriceRule[]>(`/wheelbase/host/cars/${vehicleId}/price-rules/${encodeURIComponent(ruleId)}`),
 };

@@ -5,7 +5,7 @@ jest.mock('../infrastructure/wheelbase-api.client', () => {
 });
 
 import { WheelbaseApiError } from '../infrastructure/wheelbase-api.client';
-import { wheelbaseCalendarService } from './wheelbase-calendar.service';
+import { wheelbaseCalendarService, CATO_BLOCK_REASON } from './wheelbase-calendar.service';
 import { CALENDAR_REF } from './wheelbase-insurance.service';
 import { WheelbaseReservationModel } from '../infrastructure/wheelbase-reservation.model';
 import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
@@ -57,5 +57,31 @@ describe('calendar blocks from the host', () => {
     api.deleteCalendarBlock.mockResolvedValue({});
     await wheelbaseCalendarService.remove('hou', 'car-1', 77);
     expect(api.deleteCalendarBlock).toHaveBeenCalledWith(504956, 77);
+  });
+});
+
+describe('a block the host sets on CatoDrive', () => {
+  const day = (d: string) => new Date(`${d}T00:00:00Z`);
+
+  it('is copied to Wheelbase, and an unblock removes only CatoDrive’s own blocks in the range', async () => {
+    const from = ahead(20), to = ahead(22);
+    api.createCalendarBlock.mockResolvedValue({});
+    expect(await wheelbaseCalendarService.mirrorHostBlock('car-1', day(from), day(to), 'block')).toBe('synced');
+    expect(api.createCalendarBlock).toHaveBeenCalledWith(504956, from, to, CATO_BLOCK_REASON);
+
+    api.calendarBlocks.mockResolvedValue([
+      { id: 1, from, to, reason: CATO_BLOCK_REASON },
+      { id: 2, from, to, reason: 'Dealer maintenance' },
+      { id: 3, from: ahead(40), to: ahead(41), reason: CATO_BLOCK_REASON },
+    ]);
+    expect(await wheelbaseCalendarService.mirrorHostBlock('car-1', day(from), day(to), 'unblock')).toBe('synced');
+    expect(api.deleteCalendarBlock.mock.calls).toEqual([[504956, 1]]);
+  });
+
+  it('leaves cars without Wheelbase alone, and reports a Wheelbase failure without throwing', async () => {
+    await VehicleModel.collection.insertOne({ _id: 'car-2' as never, hostId: 'hou', status: 'listed', deletedAt: null });
+    expect(await wheelbaseCalendarService.mirrorHostBlock('car-2', day(ahead(5)), day(ahead(6)), 'block')).toBe('not_linked');
+    api.createCalendarBlock.mockRejectedValue(new Error('timeout'));
+    expect(await wheelbaseCalendarService.mirrorHostBlock('car-1', day(ahead(5)), day(ahead(6)), 'block')).toBe('failed');
   });
 });

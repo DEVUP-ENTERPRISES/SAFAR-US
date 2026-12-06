@@ -106,6 +106,12 @@ describe('trip co-pilot: the next step is always one clear thing', () => {
     expect((await nextStepService.forGuest(b, 'g1')).key).toBe('done');
   });
 
+  it('a trip Wheelbase returned with no handover here is still rated, from its booking page', async () => {
+    const end = new Date(Date.now() - HOUR);
+    const b = await booking({ status: 'completed', paymentProvider: 'wheelbase', period: { start: new Date(end.getTime() - 48 * HOUR), end }, statusHistory: [{ from: 'paid', to: 'completed', at: end, by: 'system' }] });
+    expect(await nextStepService.forGuest(b, 'g1')).toMatchObject({ key: 'review', action: { href: `/bookings/${String(b._id)}#review` } });
+  });
+
   it('a host cancellation offers another car', async () => {
     expect((await step({ status: 'cancelled_host' })).action?.href).toContain('/rebook');
   });

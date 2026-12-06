@@ -70,8 +70,9 @@ export const nextStepService = {
       const reviewed = await ReviewModel.exists({ bookingId: id, direction: 'guest_to_host' });
       const doneAt = [...(b.statusHistory ?? [])].reverse().find((h) => h.to === 'completed')?.at ?? end;
       const reviewClosesAt = new Date(new Date(doneAt).getTime() + cfg.reviews.blindWindowDays * 24 * HOUR);
-      if (!reviewed && reviewClosesAt.getTime() > now && trip) {
-        return { key: 'review', tone: 'action', title: 'How was your trip?', body: 'A quick rating helps the next guest and your host.', dueAt: reviewClosesAt, action: { label: 'Rate your trip', href: `/trips/${trip._id}#review` }, steps: journey(4) };
+      // A trip Wheelbase returned without a handover here has no trip record; its booking page carries the rating.
+      if (!reviewed && reviewClosesAt.getTime() > now) {
+        return { key: 'review', tone: 'action', title: 'How was your trip?', body: 'A quick rating helps the next guest and your host.', dueAt: reviewClosesAt, action: { label: 'Rate your trip', href: trip ? `/trips/${trip._id}#review` : `/bookings/${id}#review` }, steps: journey(4) };
       }
       return { key: 'done', tone: 'success', title: 'Trip complete', body: 'Thanks for driving with CatoDrive. Your receipt is ready.', action: { label: 'View receipt', href: `/bookings/${id}/receipt` }, steps: journey(5) };
     }

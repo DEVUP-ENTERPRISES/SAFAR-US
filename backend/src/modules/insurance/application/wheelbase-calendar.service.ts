@@ -1,12 +1,15 @@
 import { ConflictError, ExternalServiceError, NotFoundError, ValidationError } from '../../../core/errors/app-error';
 import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
-import { wheelbaseApi, WheelbaseApiError } from '../infrastructure/wheelbase-api.client';
+import { wheelbaseApi, wheelbaseApiConfigured, WheelbaseApiError } from '../infrastructure/wheelbase-api.client';
+import { logger } from '../../../infrastructure/logging/logger';
 import { WheelbaseReservationModel } from '../infrastructure/wheelbase-reservation.model';
 import { wheelbaseInsuranceService } from './wheelbase-insurance.service';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_BLOCK_DAYS = 366;
 const today = () => new Date().toISOString().slice(0, 10);
+// Marks the blocks CatoDrive put on Wheelbase, so an unblock here never removes one the dealer set there.
+export const CATO_BLOCK_REASON = 'CatoDrive host block';
 
 /** The host's own car, linked to Wheelbase; anything else reads as not found. */
 export async function hostCar(hostId: string, vehicleId: string): Promise<{ _id: string; rentalId: number }> {
@@ -67,6 +70,30 @@ export const wheelbaseCalendarService = {
     }
     await this.refresh(car);
     return this.list(hostId, vehicleId);
+  },
+
+  /** A host's CatoDrive block on a Wheelbase car is copied there, so other channels selling the car stop taking those days; Wheelbase being down never undoes the block here. */
+  async mirrorHostBlock(vehicleId: string, start: Date, end: Date, action: 'block' | 'unblock'): Promise<'synced' | 'not_linked' | 'failed'> {
+    const v = await VehicleModel.findOne({ _id: vehicleId, 'wheelbase.rentalId': { $exists: true } }).select('_id wheelbase.rentalId').lean<{ _id: string; wheelbase: { rentalId: number } }>();
+    if (!v) return 'not_linked';
+    const car = { _id: v._id, rentalId: v.wheelbase.rentalId };
+    const from = start.toISOString().slice(0, 10);
+    const to = end.toISOString().slice(0, 10);
+    try {
+      if (!wheelbaseApiConfigured()) throw new Error('Wheelbase API not configured');
+      if (action === 'block') {
+        await wheelbaseApi.createCalendarBlock(car.rentalId, from, to, CATO_BLOCK_REASON);
+      } else {
+        const rows = await wheelbaseApi.calendarBlocks(car.rentalId);
+        const ours = rows.filter((b) => b.reason === CATO_BLOCK_REASON && (b.from ?? b.start_date ?? '').slice(0, 10) >= from && (b.to ?? b.end_date ?? '').slice(0, 10) <= to);
+        for (const b of ours) await wheelbaseApi.deleteCalendarBlock(car.rentalId, b.id);
+      }
+      await this.refresh(car);
+      return 'synced';
+    } catch (err) {
+      logger.warn({ vehicleId, action, from, to, err: (err as Error).message }, 'host block not copied to Wheelbase');
+      return 'failed';
+    }
   },
 
   /** The car's taken days are re-read at once, so search and the car page stop offering blocked days straight away. */

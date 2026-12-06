@@ -94,9 +94,11 @@ export default function ManageListingPage() {
   const setAvail = useMutation({
     mutationFn: ({ action, start, end }: { action: 'block' | 'unblock'; start: string; end: string }) =>
       vehicleApi.setAvailability(id, new Date(start).toISOString(), new Date(end).toISOString(), action),
-    onSuccess: (_r, { action }) => {
+    onSuccess: (r, { action }) => {
       invalidateAvail();
-      notify({ tone: 'success', title: action === 'block' ? 'Dates blocked' : 'Dates reopened' });
+      notify(r?.wheelbase === 'failed'
+        ? { tone: 'error', title: action === 'block' ? 'Blocked here, but not on Wheelbase' : 'Reopened here, but not on Wheelbase', description: 'Wheelbase didn’t answer. Try again in a minute so both calendars match.' }
+        : { tone: 'success', title: action === 'block' ? 'Dates blocked' : 'Dates reopened' });
     },
   });
   const blockedRanges = groupRanges(

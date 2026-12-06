@@ -405,7 +405,8 @@ router.put(
     } else {
       await availabilityService.block(req.params.id, req.body.start, req.body.end);
     }
-    sendSuccess(res, { updated: true });
+    const { wheelbaseCalendarService } = await import('../../insurance/application/wheelbase-calendar.service');
+    sendSuccess(res, { updated: true, wheelbase: await wheelbaseCalendarService.mirrorHostBlock(req.params.id, req.body.start, req.body.end, req.body.action) });
   }),
 );
 

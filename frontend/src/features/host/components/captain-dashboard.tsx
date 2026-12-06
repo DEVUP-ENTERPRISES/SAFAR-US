@@ -99,7 +99,12 @@ function BlockDates({ carId, onDone }: { carId: string; onDone: () => void }) {
   const save = useMutation({
     meta: { silentError: true },
     mutationFn: (action: 'block' | 'unblock') => captainApi.blockDates(carId, { start: new Date(`${start}T00:00:00`).toISOString(), end: new Date(`${end}T23:59:59`).toISOString(), action }),
-    onSuccess: (_r, action) => { toast({ tone: 'success', title: action === 'block' ? 'Dates blocked' : 'Dates opened again' }); onDone(); },
+    onSuccess: (r, action) => {
+      toast(r.wheelbase === 'failed'
+        ? { tone: 'error', title: action === 'block' ? 'Blocked here, but not on Wheelbase' : 'Opened here, but not on Wheelbase', description: 'Wheelbase didn’t answer. Try again in a minute so both calendars match.' }
+        : { tone: 'success', title: action === 'block' ? 'Dates blocked' : 'Dates opened again' });
+      onDone();
+    },
     onError: (e) => toast({ tone: 'error', title: e instanceof ApiError ? e.message : 'That didn’t work' }),
   });
   return (

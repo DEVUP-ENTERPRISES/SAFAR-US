@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, IdCard, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ const CLAIM_LABEL: Record<WheelbaseClaimStatus, string> = {
 };
 const NEXT_STATUS: Partial<Record<WheelbaseClaimStatus, WheelbaseClaimStatus>> = { filed: 'with_guest_insurer', with_guest_insurer: 'appraised', appraised: 'repaired', repaired: 'closed' };
 const errText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
-// Wheelbase tools are the owner's; a Captain simply doesn't see these parts.
+// A Captain without the ability for this car simply doesn't see these parts.
 const ownerOnly = (e: unknown) => e instanceof ApiError && e.status === 403;
 
 // The Wheelbase side of a host's trip: licence check, rental papers and damage claims.
@@ -37,6 +38,7 @@ export function WheelbaseTripCard({ trip }: { trip: HostTrip & { wheelbase: NonN
       <p className="mb-2 text-sm text-muted-foreground">
         Wheelbase took the payment and the deposit and checks the guest’s licence. Damage and extra costs go to Wheelbase as a claim.
       </p>
+      {trip.wheelbase.extensionRequest && <ExtensionRequest bookingId={trip.bookingId} reservationId={id} end={trip.wheelbase.extensionRequest.end} />}
       <Drivers reservationId={id} cleared={trip.wheelbase.licenceCleared} />
       <Papers reservationId={id} />
       {wentAhead && <Claim bookingId={trip.bookingId} reservationId={id} claim={trip.wheelbase.claim} />}
@@ -128,6 +130,35 @@ function Claim({ bookingId, reservationId, claim }: { bookingId: string; reserva
       {next && (
         <Button className="mt-3" variant="outline" loading={update.isPending} onClick={() => update.mutate({ status: next })}>Move to: {CLAIM_LABEL[next]}</Button>
       )}
+    </div>
+  );
+}
+
+function ExtensionRequest({ bookingId, reservationId, end }: { bookingId: string; reservationId: string; end: string }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const decide = useMutation({
+    mutationFn: ({ action, note }: { action: 'done' | 'decline'; note?: string }) => hostWheelbaseApi.decideExtension(reservationId, action, note),
+    onSuccess: (_r, { action }) => {
+      void qc.invalidateQueries({ queryKey: ['host-trip', bookingId] });
+      toast({ tone: 'success', title: action === 'done' ? 'Extension confirmed' : 'Extension declined', description: action === 'done' ? 'The new return date is on the trip.' : 'The guest has been told.' });
+    },
+    onError: (e) => toast({ tone: 'error', title: errText(e, 'That didn’t go through. Please try again.') }),
+  });
+  const until = new Date(end).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const onDecline = async () => {
+    const { ok, reason } = await confirm({ title: 'Decline the extension?', description: `The guest keeps their original return date.`, confirmLabel: 'Decline', tone: 'destructive', reason: { label: 'Note for the guest (optional)', placeholder: 'e.g. The car is booked right after' } });
+    if (ok) decide.mutate({ action: 'decline', note: reason || undefined });
+  };
+  return (
+    <div className="mb-3 rounded-lg border border-warning/40 bg-warning/10 p-4">
+      <p className="font-semibold">The guest wants to keep the car until {until}</p>
+      <p className="mt-1 text-sm text-muted-foreground">Change the return date in the Wheelbase dashboard (the guest pays the difference there), then confirm here.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button loading={decide.isPending && decide.variables?.action === 'done'} onClick={() => decide.mutate({ action: 'done' })}>I extended it on Wheelbase</Button>
+        <Button variant="outline" loading={decide.isPending && decide.variables?.action === 'decline'} onClick={() => void onDecline()}>Decline</Button>
+      </div>
     </div>
   );
 }

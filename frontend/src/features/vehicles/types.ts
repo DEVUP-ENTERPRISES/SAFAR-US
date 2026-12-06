@@ -97,6 +97,8 @@ export interface Vehicle {
   bookable?: boolean;
   /** Set while trips book through Wheelbase checkout. */
   wheelbaseBooking?: { rentalId: number | null } | null;
+  /** Owner view only: the car's Wheelbase link. */
+  wheelbase?: { rentalId?: number; insuranceState?: string } | null;
   totalTrips: number;
 }
 

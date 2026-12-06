@@ -29,6 +29,9 @@ export interface Eligibility {
   awaitingReview: boolean;
 }
 
+/** What Wheelbase settles itself on its trips: it checks the driver's licence and identity at checkout. */
+export const LICENCE_BLOCKERS = new Set<EligibilityBlocker>(['identity_not_submitted', 'identity_pending', 'identity_rejected', 'licence_expired']);
+
 /** Human copy for each blocker — one place, so API and UI never drift. */
 export const BLOCKER_COPY: Record<EligibilityBlocker, string> = {
   account_suspended: 'This account is suspended.',
@@ -126,6 +129,12 @@ export class EligibilityService {
   /** Convenience for surfaces that only need the answer. */
   async isEligible(userId: string, tripEnd?: Date): Promise<boolean> {
     return (await this.evaluate(userId, tripEnd)).eligible;
+  }
+
+  /** The same verdict with the licence left to Wheelbase, for its trips. */
+  withoutLicence(e: Eligibility): Eligibility {
+    const blockers = e.blockers.filter((b) => !LICENCE_BLOCKERS.has(b));
+    return { ...e, blockers, eligible: blockers.length === 0, awaitingReview: false };
   }
 
   describe(blockers: EligibilityBlocker[]): string[] {

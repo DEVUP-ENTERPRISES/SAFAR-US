@@ -15,15 +15,12 @@ import { logger } from '../../../infrastructure/logging/logger';
 import { milesToKm } from '../../../shared/utils/distance';
 import { inspectionService, missingAngles, type InspectionPhase, type InspectionState, type PhotoInput } from './inspection.service';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
-import { eligibilityService, type EligibilityBlocker } from '../../bookings/application/eligibility.service';
+import { eligibilityService } from '../../bookings/application/eligibility.service';
 import { wheelbaseInsuranceService } from '../../insurance/application/wheelbase-insurance.service';
 import { payoutService } from '../../payouts/application/payout.service';
 import { ClaimModel } from '../../claims/infrastructure/claim.model';
 import { assertIdentityNotBlocked } from '../../bookings/domain/identity-check';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
-
-// Wheelbase verifies the licence on its own trips; CatoDrive's ID check is not asked of those guests.
-const LICENCE_BLOCKERS = new Set<EligibilityBlocker>(['identity_not_submitted', 'identity_pending', 'identity_rejected', 'licence_expired']);
 
 export class TripService {
   /** Start the trip (handover), in a fixed order: host inspection, guest/licence check, pickup code, odometer. Booking must be paid. */
@@ -56,8 +53,9 @@ export class TripService {
 
     // The guest was eligible when they booked; a suspension or revoked KYC since then must stop the handover.
     if (!isAdmin) {
-      const eligibility = await eligibilityService.evaluate(booking.guestId, booking.period.end);
-      const blockers = viaWheelbase ? eligibility.blockers.filter((b) => !LICENCE_BLOCKERS.has(b)) : eligibility.blockers;
+      const evaluated = await eligibilityService.evaluate(booking.guestId, booking.period.end);
+      // Wheelbase verifies the licence on its own trips, so CatoDrive's ID check is not asked of those guests.
+      const { blockers } = viaWheelbase ? eligibilityService.withoutLicence(evaluated) : evaluated;
       if (blockers.length) {
         throw new ConflictError(eligibilityService.describe(blockers)[0] ?? 'This guest is not eligible to drive.', 'GUEST_NOT_ELIGIBLE');
       }

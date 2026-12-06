@@ -50,6 +50,7 @@ pm2 save && pm2 startup   # survive reboots
 | `PUBLIC_API_URL` | `https://api.yourdomain.com` — used to build media URLs |
 | `ADMIN_SLUG` | your secret console path; must equal the frontend's `NEXT_PUBLIC_ADMIN_SLUG` |
 | `EMAIL_*` / `SMS_*` | **strongly recommended** — without them hosts never hear about booking requests, which then expire. Boot logs an error but does not block. |
+| `WHEELBASE_API_CLIENT_ID` / `WHEELBASE_API_SECRET` | the CatoDrive Wheelbase Partner API key. Without them every trip falls back to card checkout. With them, and "Book every trip through Wheelbase" on in admin, every trip is paid on Wheelbase. `WHEELBASE_DEALER_ID` is optional (the dealer id can be set in admin instead). |
 
 ### 1.4 Nginx (TLS + proxy)
 ```nginx

@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/types';
 import { MoneyTimeline } from '@/features/insurance/money-timeline';
 import { closeCheckoutTab, openCheckoutTab, wheelbaseApi } from './api';
+import { WheelbaseExtend } from './wheelbase-extend';
 
 const WAITING_POLL_MS = 4_000;
 
@@ -100,6 +101,7 @@ export function WheelbaseTripPanel({ bookingId, reservationId, status }: { booki
                 Pay the remaining {new Intl.NumberFormat('en-US', { style: 'currency', currency: trip.currency }).format(balance / 100)}
               </Button>
             )}
+            {['paid', 'confirmed', 'in_progress'].includes(status) && <WheelbaseExtend bookingId={bookingId} trip={trip} />}
             {trip.datesChanged && (
               <p role="alert" className="rounded-sm bg-warning/10 px-3 py-2 text-sm text-warning">The dates on Wheelbase differ from the ones you picked. Check them above, or message us.</p>
             )}

@@ -429,6 +429,7 @@ export const hostStaffService = {
     if (input.action === 'unblock') await availabilityService.unblock(vehicleId, input.start, input.end);
     else await availabilityService.block(vehicleId, input.start, input.end);
     logger.info({ userId, vehicleId, action: input.action }, 'Captain changed a car calendar');
-    return { updated: true };
+    const { wheelbaseCalendarService } = await import('../../insurance/application/wheelbase-calendar.service');
+    return { updated: true, wheelbase: await wheelbaseCalendarService.mirrorHostBlock(vehicleId, input.start, input.end, input.action) };
   },
 };

@@ -1,4 +1,5 @@
 import { api } from '@/lib/api/client';
+import type { WheelbaseBlockSync } from '@/features/vehicles/api';
 
 export type CaptainAbility =
   | 'trip:view'
@@ -105,7 +106,7 @@ export const captainApi = {
   queue: () => api.get<CaptainQueue | null>('/hosts/staff/me/queue'),
   dashboard: () => api.get<CaptainDashboard | null>('/hosts/staff/me/dashboard'),
   blockDates: (vehicleId: string, body: { start: string; end: string; action: 'block' | 'unblock' }) =>
-    api.post<{ updated: boolean }>(`/hosts/staff/me/vehicles/${vehicleId}/availability`, body),
+    api.post<{ updated: boolean; wheelbase?: WheelbaseBlockSync }>(`/hosts/staff/me/vehicles/${vehicleId}/availability`, body),
 };
 
 export interface CaptainJob {
