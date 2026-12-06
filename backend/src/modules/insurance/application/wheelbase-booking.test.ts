@@ -29,7 +29,7 @@ const emitted: { name: string; payload: unknown }[] = [];
 jest.mock('../../../shared/events/event-bus', () => ({ emit: (name: string, _id: string, payload: unknown) => emitted.push({ name, payload }) }));
 
 import { WheelbaseApiError, type WbBooking } from '../infrastructure/wheelbase-api.client';
-import { wheelbaseBookingService, pickupHours, refundedCents, revenueCents, moneyEntries } from './wheelbase-booking.service';
+import { wheelbaseBookingService, pickupHours, refundedCents, revenueCents, moneyEntries, forgetCarOptions } from './wheelbase-booking.service';
 import { WheelbaseSyncStateModel } from '../infrastructure/wheelbase-sync-state.model';
 import { WheelbaseReservationModel } from '../infrastructure/wheelbase-reservation.model';
 import { AvailabilityModel } from '../../availability/infrastructure/availability.model';
@@ -496,6 +496,36 @@ describe('the guest’s and the host’s view of a booking', () => {
 });
 
 describe('what Wheelbase offers on a car', () => {
+  beforeEach(() => forgetCarOptions(504956));
+  const offers = () => {
+    api.insuranceOptions.mockResolvedValue([]);
+    api.addons.mockResolvedValue([]);
+    api.listing.mockResolvedValue({ id: 504956, prices: {}, location: null, delivery: null });
+    api.availability.mockResolvedValue({ unavailable: [] });
+    api.locations.mockResolvedValue([]);
+  };
+
+  it('reads Wheelbase once for many visitors, even arriving together, and again after a booking', async () => {
+    offers();
+    await Promise.all([wheelbaseBookingService.options('car-1'), wheelbaseBookingService.options('car-1')]);
+    await wheelbaseBookingService.options('car-1');
+    expect(api.listing).toHaveBeenCalledTimes(1);
+
+    api.availability.mockResolvedValue({ unavailable: [{ start_date: S, end_date: E }] });
+    api.quote.mockResolvedValue({});
+    await wheelbaseBookingService.book(guestId, trip);
+    expect((await wheelbaseBookingService.options('car-1')).unavailable).toEqual([{ start: S, end: E }]);
+    expect(api.listing).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not keep a failed read', async () => {
+    offers();
+    api.listing.mockRejectedValueOnce(new WheelbaseApiError(503, 'down'));
+    await expect(wheelbaseBookingService.options('car-1')).rejects.toBeDefined();
+    await wheelbaseBookingService.options('car-1');
+    expect(api.listing).toHaveBeenCalledTimes(2);
+  });
+
   it('brings protection, extras, delivery, prices, pickup place and taken days into one answer', async () => {
     api.insuranceOptions.mockResolvedValue([
       { id: 'b2', name: 'Auto Basic', tier: 2, is_default: false, description: '', disclaimer: '', price_per_day: money(4382), deductible: money(250000), features: [] },

@@ -31,6 +31,8 @@ const limiter = (prefix: string, windowMs: number, limit: number) =>
 
 // Every quote is a live Wheelbase call, so prices are capped per visitor to protect the shared API allowance.
 const quoteLimiter = limiter('rl:wbquote:', 60_000, 30);
+// Car options are served from a short cache, so they get a roomier allowance than live quotes.
+const optionsLimiter = limiter('rl:wboptions:', 60_000, 120);
 const bookLimiter = limiter('rl:wbbook:', 60 * 60_000, 20);
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
@@ -67,7 +69,7 @@ const bookingId = z.object({ id: z.string().regex(/^\d{1,20}$/) });
 
 router.get(
   '/vehicles/:id/options',
-  quoteLimiter,
+  optionsLimiter,
   validate({ params: z.object({ id }) }),
   asyncHandler(async (req, res) => {
     sendSuccess(res, await wheelbaseBookingService.options(req.params.id));

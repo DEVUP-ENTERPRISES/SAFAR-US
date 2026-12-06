@@ -6,6 +6,23 @@ Legend: **Implemented** · **Verified** (tests / builds / scans run) · **Measur
 
 ---
 
+## Go-live and scale round — 2026-12-07 (main)
+
+Target given: one clean booking path (Wheelbase) that holds up at 100 bookings a day. At that volume the database is idle (about 4 bookings an hour); the limit is calls to the Wheelbase API.
+
+| # | Finding | Sev | Status |
+|---|---|---|---|
+| 20 | Host-linked cars kept their own price: production showed $500/day on two cars Wheelbase charges $75 and $85 for | P1 (money) | **Implemented** (2bdf67b1), **Verified** (tests, live search shows Wheelbase prices) |
+| 21 | Wheelbase listings with no seat count could never be imported (its partner API has none either) | P2 | **Implemented**: cautious default by body type, CatoDrive correction kept (a722c929); **Verified** |
+| 22 | Account setup gate had been switched off, so renter details were asked mid-booking | P2 (product) | **Implemented** (d9007b8d); typechecked, not browser-tested |
+| 23 | Old card checkout unreachable since Wheelbase booking was switched on, still shipped on the guest site and staff apps | P2 | **Implemented**: removed in two stages (e0111af6, bf6ed35d; about 4,700 lines); tsc in all six apps and production builds **Verified** |
+| 24 | catodrive-asset-ioc carried 31 files that were the same code as the shared copy | P2 | **Implemented**: deleted, shared copy used (bf6ed35d); **Verified** (tsc, build) |
+| 25 | Every car-page view made 5 uncached Wheelbase calls (plans, extras, listing, taken days, fleet locations) | P1 (scale) | **Implemented**: 2-minute shared cache per car with in-flight sharing, cleared on booking; quote and booking stay live; options get their own 120/min allowance; **Verified** (tests) |
+| 26 | Wheelbase reservations had no index for a guest's trips, a car's trips, or the pending/active loops | P2 (scale) | **Implemented**: three indexes matching the query filters; built by Mongoose on start |
+| 27 | Proxy hops checked: Cloudflare → nginx → app with TRUST_PROXY_HOPS=2, so rate limits are per guest, not shared | — | **Checked, sound** |
+
+Remaining, by decision: the backend card engine (booking service card branches, deposits, extra charges, toll billing, per-trip payouts) stays switched off as the fallback; host earnings and admin finance history are built on it. Removing it is a multi-session change awaiting the owner's decision. Single-process limit: the Wheelbase token rotates on each mint, so running more than one API process needs a shared token store first.
+
 ## Wheelbase Partner API booking flow — 2026-12-06 (branch `feature/wheelbase-partner-api`)
 
 Every trip books through Wheelbase checkout while the admin switch is on and the server has a key. Each Wheelbase booking is mirrored as a normal CatoDrive booking, so holds, statuses, emails and trip screens are shared and not duplicated.

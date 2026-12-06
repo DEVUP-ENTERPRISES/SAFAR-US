@@ -199,5 +199,11 @@ const schema = new Schema<WheelbaseReservationDoc>(
 
 schema.index({ hostId: 1, state: 1, 'period.end': 1 });
 schema.index({ rentalId: 1 });
+// A guest's trips list and the repeat-booking check.
+schema.index({ userId: 1, 'period.start': -1 });
+// A car's current and finished trips.
+schema.index({ vehicleId: 1, state: 1, 'period.end': 1 });
+// Instant approval and the watch loops pick pending or active trips by end date.
+schema.index({ state: 1, 'period.end': 1 });
 
 export const WheelbaseReservationModel = model<WheelbaseReservationDoc>('WheelbaseReservation', schema);

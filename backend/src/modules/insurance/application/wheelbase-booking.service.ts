@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { ConflictError, ExternalServiceError, ForbiddenError, NotFoundError, ValidationError } from '../../../core/errors/app-error';
 import { logger } from '../../../infrastructure/logging/logger';
+import { kv } from '../../../infrastructure/cache/kv-store';
 import { VehicleModel, type VehicleDoc } from '../../vehicles/infrastructure/vehicle.model';
 import { availabilityService } from '../../availability/application/availability.service';
 import { UserModel } from '../../users/infrastructure/user.model';
@@ -242,6 +243,59 @@ export interface BookInput {
 
 const deliveryOf = (input: BookInput) => (input.delivery ? { delivery: { ...input.delivery, address: { country: 'US', ...input.delivery.address } } } : {});
 const AVAILABILITY_DAYS = 365;
+// Car pages are read far more than they are booked; the quote and the booking still ask Wheelbase live.
+const OPTIONS_TTL_S = 120;
+const optionsKey = (rentalId: number) => `wb:options:${rentalId}`;
+const optionsInFlight = new Map<number, Promise<CarOptions>>();
+type CarOptions = Awaited<ReturnType<typeof readOptions>>;
+
+async function readOptions(id: number) {
+  const from = new Date().toISOString().slice(0, 10);
+  const to = new Date(Date.now() + AVAILABILITY_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const [insurance, addons, listing, availability, locations] = await Promise.all([
+    wheelbaseApi.insuranceOptions(id),
+    wheelbaseApi.addons(id),
+    wheelbaseApi.listing(id),
+    wheelbaseApi.availability(id, from, to),
+    // Pickup hours are a nicety; the box still works without them.
+    wheelbaseApi.locations().catch(() => []),
+  ]);
+  const place = listing.location?.id ? locations.find((l) => l.id === listing.location!.id) : undefined;
+  return {
+    insurance: insurance
+      .sort((a, b) => a.tier - b.tier)
+      .map((o) => ({ id: o.id, name: o.name, isDefault: o.is_default, description: o.description, disclaimer: o.disclaimer, pricePerDay: o.price_per_day, deductible: o.deductible, features: o.features })),
+    addons: addons.map((a) => ({ id: a.id, name: a.name, description: a.description, price: a.price, daily: a.daily, percent: a.pricing_type === 'percent_of_rental' ? a.percent : 0, maxQuantity: a.max_quantity })),
+    delivery: listing.delivery?.available
+      ? { unit: listing.delivery.unit, included: listing.delivery.included, includedPeriod: listing.delivery.included_period, tiers: listing.delivery.tiers.map((t) => ({ upTo: t.up_to, perUnit: t.per_unit, minimumFee: t.minimum_fee })) }
+      : null,
+    prices: { day: listing.prices?.day ?? null, week: listing.prices?.week ?? null, month: listing.prices?.month ?? null },
+    securityDeposit: listing.security_deposit?.value ? listing.security_deposit : null,
+    instantBook: listing.instant_book === true,
+    rating: listing.rating ?? null,
+    reviewsCount: listing.reviews_count ?? 0,
+    pickup: listing.location ? { name: listing.location.name, city: listing.location.city, state: listing.location.state, hours: pickupHours(place?.hours?.pickup) } : null,
+    unavailable: availability.unavailable.map((u) => ({ start: u.start_date.slice(0, 10), end: u.end_date.slice(0, 10) })),
+  };
+}
+
+/** One Wheelbase read per car per two minutes, shared by every visitor; a cache outage only costs a live read. */
+async function cachedOptions(id: number): Promise<CarOptions> {
+  const hit = await kv().get(optionsKey(id)).catch(() => null);
+  if (hit) return JSON.parse(hit) as CarOptions;
+  const running = optionsInFlight.get(id);
+  if (running) return running;
+  const read = readOptions(id)
+    .then(async (o) => {
+      await kv().set(optionsKey(id), JSON.stringify(o), OPTIONS_TTL_S).catch(() => undefined);
+      return o;
+    })
+    .finally(() => optionsInFlight.delete(id));
+  optionsInFlight.set(id, read);
+  return read;
+}
+
+export const forgetCarOptions = (rentalId: number): Promise<void> => kv().del(optionsKey(rentalId)).catch(() => undefined);
 
 /** Who is booking and from where, for the risk check and the Terms record. */
 export type BookingContext = Omit<RiskContextInput, 'userId' | 'context'>;
@@ -526,38 +580,11 @@ export const wheelbaseBookingService = {
   },
 
   /** Everything Wheelbase offers on this car for the booking box: protection, extras, delivery, prices, pickup place and taken days. */
-  async options(vehicleId: string) {
+  async options(vehicleId: string): Promise<CarOptions> {
     assertConfigured();
     const car = await bookableCar(vehicleId);
-    const id = car.wheelbase.rentalId;
-    const from = new Date().toISOString().slice(0, 10);
-    const to = new Date(Date.now() + AVAILABILITY_DAYS * 86_400_000).toISOString().slice(0, 10);
     try {
-      const [insurance, addons, listing, availability, locations] = await Promise.all([
-        wheelbaseApi.insuranceOptions(id),
-        wheelbaseApi.addons(id),
-        wheelbaseApi.listing(id),
-        wheelbaseApi.availability(id, from, to),
-        // Pickup hours are a nicety; the box still works without them.
-        wheelbaseApi.locations().catch(() => []),
-      ]);
-      const place = listing.location?.id ? locations.find((l) => l.id === listing.location!.id) : undefined;
-      return {
-        insurance: insurance
-          .sort((a, b) => a.tier - b.tier)
-          .map((o) => ({ id: o.id, name: o.name, isDefault: o.is_default, description: o.description, disclaimer: o.disclaimer, pricePerDay: o.price_per_day, deductible: o.deductible, features: o.features })),
-        addons: addons.map((a) => ({ id: a.id, name: a.name, description: a.description, price: a.price, daily: a.daily, percent: a.pricing_type === 'percent_of_rental' ? a.percent : 0, maxQuantity: a.max_quantity })),
-        delivery: listing.delivery?.available
-          ? { unit: listing.delivery.unit, included: listing.delivery.included, includedPeriod: listing.delivery.included_period, tiers: listing.delivery.tiers.map((t) => ({ upTo: t.up_to, perUnit: t.per_unit, minimumFee: t.minimum_fee })) }
-          : null,
-        prices: { day: listing.prices?.day ?? null, week: listing.prices?.week ?? null, month: listing.prices?.month ?? null },
-        securityDeposit: listing.security_deposit?.value ? listing.security_deposit : null,
-        instantBook: listing.instant_book === true,
-        rating: listing.rating ?? null,
-        reviewsCount: listing.reviews_count ?? 0,
-        pickup: listing.location ? { name: listing.location.name, city: listing.location.city, state: listing.location.state, hours: pickupHours(place?.hours?.pickup) } : null,
-        unavailable: availability.unavailable.map((u) => ({ start: u.start_date.slice(0, 10), end: u.end_date.slice(0, 10) })),
-      };
+      return await cachedOptions(car.wheelbase.rentalId);
     } catch (err) {
       return guestError(err, 'This car’s booking details couldn’t be loaded. Please try again.');
     }
@@ -679,6 +706,7 @@ export const wheelbaseBookingService = {
       { ...extra, userId, bookingId, customerId, sourceCreatedAt: new Date(), bookedPeriod: { start, end }, terms },
     );
     const saved = await WheelbaseReservationModel.findById(String(booking.id)).lean<WheelbaseReservationDoc>();
+    await forgetCarOptions(car.wheelbase.rentalId);
     return { reservationId: String(booking.id), bookingId, checkoutUrl: saved ? await this.linkFor(saved) : null };
   },
 
