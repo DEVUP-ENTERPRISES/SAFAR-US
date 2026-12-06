@@ -21,6 +21,10 @@ const titleOf = (l: WheelbaseListing) => (l.name.trim().length >= 3 ? l.name.tri
 
 export type ImportOutcome = { vehicleId: string } | { skip: string };
 
+// Wheelbase often leaves seats blank; the smallest common count for the body never promises a guest more seats than the car has.
+const SEATS_BY_BODY: Record<string, number> = { van: 7, minivan: 7, suv: 5, crossover: 5, sedan: 5, hatchback: 5, wagon: 5 };
+export const seatsOf = (l: WheelbaseListing): number | undefined => (l.details.seats && l.details.seats >= 1 ? Math.round(l.details.seats) : SEATS_BY_BODY[key(l.details.bodyClass)]);
+
 
 /** The CatoDrive house fleet account owns every car in the Wheelbase account; null when it is not set up. */
 export async function houseFleetUserId(): Promise<string | null> {
@@ -43,10 +47,11 @@ export async function importListing(l: WheelbaseListing, link: WheelbaseLink): P
 
   const fuelType = fuelOf(d.fuelType);
   const transmission = transmissionOf(d.transmission);
+  const seats = seatsOf(l);
   const missing = [
     !l.year && 'year', !l.make && 'make', !l.model && 'model', !fuelType && 'fuel type',
     !d.bodyClass && 'vehicle type', !d.pricePerDayCents && 'daily price', !photosOf(l).length && 'photos',
-    !transmission && 'gearbox', !d.seats && 'seat count',
+    !transmission && 'gearbox', !seats && 'seat count',
   ].filter((m): m is string => !!m);
   if (missing.length) return { skip: `The Wheelbase listing has no ${missing.join(', ')}` };
 
@@ -57,7 +62,7 @@ export async function importListing(l: WheelbaseListing, link: WheelbaseLink): P
     bodyType: d.bodyClass,
     transmission,
     fuelType,
-    seats: d.seats || undefined,
+    seats,
     features: d.features,
     location: { lat, lng, address: [d.location?.city, d.location?.state].filter(Boolean).join(', '), city: d.location?.city ?? '' },
     listing: { title: titleOf(l), description: (d.description ?? '').slice(0, 2000) },

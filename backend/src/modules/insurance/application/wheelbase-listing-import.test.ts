@@ -98,7 +98,7 @@ describe('cars come from the Wheelbase account', () => {
   it('says why a listing was not added: no location, details missing, hidden, or no fleet account', async () => {
     listings.mockResolvedValue([
       listing(1, {}, { location: { city: 'Denver', state: 'CO' } }),
-      listing(2, {}, { fuelType: undefined, seats: undefined }),
+      listing(2, {}, { fuelType: undefined, seats: undefined, bodyClass: 'coupe' }),
       listing(4, { live: false }),
     ]);
     const r = await wheelbaseInsuranceService.sync(NOW);
@@ -139,12 +139,25 @@ describe('cars come from the Wheelbase account', () => {
     expect(await carFor(504956)).toMatchObject({ pricing: { dailyPrice: 8500 }, listing: { title: 'Host title' } });
   });
 
-  it('waits for seats and gearbox before adding a car, since guests filter on them', async () => {
-    listings.mockResolvedValue([listing(505012, {}, { seats: 0, transmission: undefined })]);
+  it('waits for a gearbox before adding a car, since guests filter on it', async () => {
+    listings.mockResolvedValue([listing(505012, {}, { transmission: undefined })]);
     expect(await wheelbaseInsuranceService.sync(NOW)).toMatchObject({ imported: 0 });
-    listings.mockResolvedValue([listing(505012, {}, { seats: 5, transmission: 'automatic' })]);
+    listings.mockResolvedValue([listing(505012, {}, { transmission: 'automatic' })]);
     await wheelbaseInsuranceService.sync(NOW);
-    expect(await carFor(505012)).toMatchObject({ seats: 5, transmission: 'automatic', status: 'listed' });
+    expect(await carFor(505012)).toMatchObject({ transmission: 'automatic', status: 'listed' });
+  });
+
+  it('with no seat count from Wheelbase, uses the smallest usual count for the body and keeps a later correction', async () => {
+    listings.mockResolvedValue([listing(504501, {}, { seats: 0, bodyClass: 'suv' }), listing(504759, {}, { seats: 0, bodyClass: 'van' }), listing(9, {}, { seats: 0, bodyClass: 'coupe' })]);
+    const r = await wheelbaseInsuranceService.sync(NOW);
+    expect(r).toMatchObject({ imported: 2 });
+    expect((r as WheelbaseSyncResult).skipped).toEqual([{ rentalId: 9, name: '2024 Buick Envista', reason: 'The Wheelbase listing has no seat count' }]);
+    expect(await carFor(504501)).toMatchObject({ seats: 5, status: 'listed' });
+    expect(await carFor(504759)).toMatchObject({ seats: 7 });
+
+    await VehicleModel.updateOne({ wheelbase: { $exists: true }, 'wheelbase.rentalId': 504501 }, { $set: { seats: 8 } });
+    await wheelbaseInsuranceService.sync(NOW);
+    expect(await carFor(504501)).toMatchObject({ seats: 8 });
   });
 
   it('adds nothing while the switch is off', async () => {
