@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck, Lock, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,29 +16,23 @@ import { accountApi } from '@/features/account/api';
 import { ContactStep } from '@/features/account/booking-readiness';
 import { eligibilityApi } from '@/features/account/eligibility-api';
 import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
-import { wheelbaseApi, priceBeforeProtection, openCheckoutTab, goToCheckout, type TripChoice, type WbDeliveryAddress } from './api';
+import { wheelbaseApi, takenDays, priceBeforeProtection, openCheckoutTab, goToCheckout, type TripChoice, type WbDeliveryAddress } from './api';
 
 const day = (iso: string) => (iso ? iso.slice(0, 10) : '');
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const EMPTY_ADDRESS: WbDeliveryAddress = { line_1: '', line_2: '', city: '', state: '', zip: '' };
 const addressReady = (a: WbDeliveryAddress) => !!a.line_1.trim() && !!a.city.trim() && /^[A-Za-z]{2}$/.test(a.state.trim()) && /^\d{5}$/.test(a.zip.trim());
 
-/** Every calendar day inside Wheelbase's taken ranges, so the picker can grey them out. */
-function takenDays(ranges: { start: string; end: string }[]): Set<string> {
-  const out = new Set<string>();
-  for (const r of ranges) {
-    for (let t = Date.parse(`${r.start}T12:00:00Z`), last = Date.parse(`${r.end}T12:00:00Z`); t <= last; t += 86_400_000) out.add(new Date(t).toISOString().slice(0, 10));
-  }
-  return out;
-}
 
 /** The car page's booking box: Wheelbase prices the trip live; the guest pays, signs and is checked on Wheelbase. */
-export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart, initialEnd, bare = false }: { vehicleId: string; advanceNoticeHours: number; initialStart?: string; initialEnd?: string; bare?: boolean }) {
+/** The trip dates belong to the car page, so its calendar and this box always show the same trip. */
+export interface TripDates { start: string; end: string }
+
+export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDatesChange, bare = false }: { vehicleId: string; advanceNoticeHours: number; dates: TripDates; onDatesChange: (d: TripDates) => void; bare?: boolean }) {
   const router = useRouter();
-  const params = useSearchParams();
   const status = useAuthStore((s) => s.status);
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
+  const start = DAY.test(dates.start) ? `${dates.start}T12:00` : '';
+  const end = DAY.test(dates.end) ? `${dates.end}T12:00` : '';
   const [addons, setAddons] = useState<Record<number, number>>({});
   const [codeDraft, setCodeDraft] = useState('');
   const [code, setCode] = useState('');
@@ -64,17 +58,6 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
   const open = bookingsOpen(platform.data);
   const terms = platform.data?.legal;
   const earliest = new Date(Date.now() + leadMinutes(platform.data, advanceNoticeHours) * 60_000);
-
-  // Dates come back from sign-in in the address; otherwise from the search the guest arrived with.
-  useEffect(() => {
-    const s = params.get('start') ?? initialStart ?? '';
-    const e = params.get('end') ?? initialEnd ?? '';
-    if (DAY.test(s) && DAY.test(e) && e > s) {
-      setStart(`${s}T12:00`);
-      setEnd(`${e}T12:00`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vehicleId]);
 
   const options = useQuery({ queryKey: ['wb-options', vehicleId], queryFn: () => wheelbaseApi.options(vehicleId), staleTime: 10 * 60_000 });
   const blocked = useMemo(() => takenDays(options.data?.unavailable ?? []), [options.data]);
@@ -152,7 +135,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, initialStart
         </p>
       )}
       <div className="rounded-sm border border-border">
-        <TripDatesField dateOnly start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e); }} earliest={earliest} blocked={blocked} />
+        <TripDatesField dateOnly start={start} end={end} onChange={(s, e) => onDatesChange({ start: day(s), end: day(e) })} earliest={earliest} blocked={blocked} />
       </div>
       {blocked.size > 0 && <p className="-mt-3 text-xs text-muted-foreground">Crossed-out days are already booked.</p>}
 

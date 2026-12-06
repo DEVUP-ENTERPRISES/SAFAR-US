@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Users, Gauge, Fuel, Check, DoorOpen, ShieldCheck, Gauge as MileIcon, ClipboardList, Sparkles, LifeBuoy, Headphones, CalendarCheck, Grid2x2, Umbrella, CalendarX2 } from 'lucide-react';
@@ -27,7 +27,8 @@ import { AvailabilityCalendar } from '@/features/vehicles/components/availabilit
 import { PhotoLightbox } from '@/features/vehicles/components/photo-lightbox';
 import { useSearchBar, keepFuture, localStamp } from '@/features/search/search-store';
 import { reviewsApi } from '@/features/reviews/api';
-import { WheelbaseBookPanel } from '@/features/wheelbase/wheelbase-book-panel';
+import { WheelbaseBookPanel, type TripDates } from '@/features/wheelbase/wheelbase-book-panel';
+import { wheelbaseApi, takenDays } from '@/features/wheelbase/api';
 
 
 
@@ -45,8 +46,8 @@ export default function VehicleDetailPage() {
   // read yet (lightbox is not wired up).
   // Which photo the full-screen viewer is showing; null means closed.
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
+  // One trip for the whole page: the calendar and the booking box both read and change it.
+  const [trip, setTrip] = useState<TripDates>({ start: '', end: '' });
   // Mobile only: the booking panel is a bottom sheet rather than a block the
   // guest has to scroll past the reviews to reach.
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -80,11 +81,14 @@ export default function VehicleDetailPage() {
     queryFn: () => reviewsApi.distribution(v!.hostId),
     enabled: !!v?.hostId,
   });
-  const calendar = useQuery({
-    queryKey: ['calendar', id],
-    queryFn: () => vehicleApi.getCalendar(id),
-    enabled: !!id,
+  // Same request the booking box makes, so both show Wheelbase's taken days from one answer.
+  const wbOptions = useQuery({
+    queryKey: ['wb-options', id],
+    queryFn: () => wheelbaseApi.options(id),
+    staleTime: 10 * 60_000,
+    enabled: !!v?.wheelbaseBooking?.rentalId,
   });
+  const taken = useMemo(() => takenDays(wbOptions.data?.unavailable ?? []), [wbOptions.data]);
   // Real market comparison for the "great deal" badge - the local median for
   // this category, so the claim is earned rather than always shown.
   const marketPrice = useQuery({
@@ -99,26 +103,20 @@ export default function VehicleDetailPage() {
     enabled: !!v?.location?.coordinates,
   });
 
-  // A "your dates opened up" alert links here with the dates, so the price is ready on arrival.
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const s = q.get('start');
-    const e = q.get('end');
-    if (!s || !e || isNaN(Date.parse(s)) || isNaN(Date.parse(e))) return;
-    const kept = keepFuture(localStamp(new Date(s)), localStamp(new Date(e)), earliestPickup());
-    setStart(kept.start);
-    setEnd(kept.end);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-
-  // Dates chosen in search carry over, so the price is ready the moment the car opens.
+  // Dates arrive from a "your dates opened up" alert, from sign-in coming back, or from the search; a past pickup moves to the next valid day.
   const searched = useSearchBar();
   useEffect(() => {
-    if (start || end || !searched.fromDate || !searched.untilDate) return;
-    // A pickup time from search that has already passed moves to the next valid slot instead of failing at checkout.
-    const kept = keepFuture(`${searched.fromDate}T${searched.fromTime || '10:00'}`, `${searched.untilDate}T${searched.untilTime || '10:00'}`, earliestPickup());
-    setStart(kept.start);
-    setEnd(kept.end);
+    const q = new URLSearchParams(window.location.search);
+    const asStamp = (x: string) => (/^\d{4}-\d{2}-\d{2}$/.test(x) ? `${x}T10:00` : localStamp(new Date(x)));
+    const s0 = q.get('start') ?? '';
+    const e0 = q.get('end') ?? '';
+    const fromLink = s0 && e0 && !isNaN(Date.parse(s0)) && !isNaN(Date.parse(e0));
+    const pair = fromLink
+      ? [asStamp(s0), asStamp(e0)]
+      : searched.fromDate && searched.untilDate ? [`${searched.fromDate}T${searched.fromTime || '10:00'}`, `${searched.untilDate}T${searched.untilTime || '10:00'}`] : null;
+    if (!pair) return;
+    const kept = keepFuture(pair[0], pair[1], earliestPickup());
+    if (kept.end.slice(0, 10) > kept.start.slice(0, 10)) setTrip({ start: kept.start.slice(0, 10), end: kept.end.slice(0, 10) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -129,8 +127,8 @@ export default function VehicleDetailPage() {
   const photos = v.photos?.length ? v.photos : [];
 
   // Trip length for the similar-cars totals and any length-of-trip messaging.
-  const days = start && end
-    ? Math.max(1, Math.ceil((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000))
+  const days = trip.start && trip.end
+    ? Math.max(1, Math.round((Date.parse(trip.end) - Date.parse(trip.start)) / 86_400_000))
     : undefined;
 
   // Real signals - no hardcoded claims.
@@ -444,9 +442,10 @@ export default function VehicleDetailPage() {
         <div>
           <h2 className="mb-3 font-semibold">Availability</h2>
           <AvailabilityCalendar
-            occupied={calendar.data ?? []}
+            taken={taken}
             vehicle={v}
-            onPick={(from, to) => { setStart(from); setEnd(to); }}
+            value={trip}
+            onPick={(start, end) => setTrip({ start, end })}
           />
         </div>
 
@@ -553,7 +552,7 @@ export default function VehicleDetailPage() {
             />
           </div>
           {v.wheelbaseBooking?.rentalId && v.bookable !== false ? (
-            <WheelbaseBookPanel bare vehicleId={v._id} advanceNoticeHours={v.listing?.advanceNoticeHours ?? 0} initialStart={(start || searched.fromDate).slice(0, 10) || undefined} initialEnd={(end || searched.untilDate).slice(0, 10) || undefined} />
+            <WheelbaseBookPanel bare vehicleId={v._id} advanceNoticeHours={v.listing?.advanceNoticeHours ?? 0} dates={trip} onDatesChange={setTrip} />
           ) : (
             <div role="status" className="space-y-2">
               <p className="flex items-center gap-2 font-semibold"><CalendarX2 className="h-5 w-5 text-muted-foreground" aria-hidden />Not bookable right now</p>
@@ -596,7 +595,7 @@ export default function VehicleDetailPage() {
       </div>
 
       {/* Similar cars - full-width strip under the two-column layout */}
-      <SimilarCars vehicleId={id} start={start || undefined} end={end || undefined} days={days} />
+      <SimilarCars vehicleId={id} start={trip.start ? `${trip.start}T10:00` : undefined} end={trip.end ? `${trip.end}T10:00` : undefined} days={days} />
   </div>
   );
 }

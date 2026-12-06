@@ -94,6 +94,15 @@ export interface WbTrip {
   moneyEntries: MoneyEntryView[];
 }
 
+/** Every calendar day inside Wheelbase's taken ranges, so date pickers can grey them out. */
+export function takenDays(ranges: { start: string; end: string }[]): Set<string> {
+  const out = new Set<string>();
+  for (const r of ranges) {
+    for (let t = Date.parse(`${r.start}T12:00:00Z`), last = Date.parse(`${r.end}T12:00:00Z`); t <= last; t += 86_400_000) out.add(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
 /** The car's own lines and their tax; Wheelbase prices its default plan into a quote, and protection is chosen at checkout. */
 export function priceBeforeProtection(q: WbQuote): number {
   const carLines = q.line_items.filter((l) => l.type !== 'service' && l.amount.value > 0);
