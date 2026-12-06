@@ -10,7 +10,7 @@ import { Field } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils/cn';
 import { ApiError } from '@/lib/api/types';
-import { hostTollsApi, TOLL_AGENCIES, agencyLabel } from '~/features/host/tolls-api';
+import { hostTollsApi, TOLL_AGENCIES, agencyLabel } from '@/features/host/tolls-api';
 
 /** Link a toll account in two steps, like Turo: pick the agency, then log in with that agency's details. */
 export default function LinkTollAccountPage() {

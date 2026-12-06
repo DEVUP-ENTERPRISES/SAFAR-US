@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useHostMe, useUpdateHostProfile } from '~/features/host/hooks';
+import { useHostMe, useUpdateHostProfile } from '@/features/host/hooks';
 import { AvatarUpload } from '@/components/ui/avatar-upload';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { EMPTY_HOST_PROFILE, hostProfileForm, hostProfilePatch, type HostProfileForm } from '~/features/host/profile-form';
+import { EMPTY_HOST_PROFILE, hostProfileForm, hostProfilePatch, type HostProfileForm } from '@/features/host/profile-form';
 
 export default function HostProfilePage() {
   const { data, isLoading } = useHostMe();

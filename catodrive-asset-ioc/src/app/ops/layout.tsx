@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AuthGuard } from '@/components/layout/auth-guard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
-import { useHostMe, isNotAHost } from '~/features/host/hooks';
+import { useHostMe, isNotAHost } from '@/features/host/hooks';
 import { useIsAssetPartner } from '@/features/asset-partners/hooks';
 import { HostSidebar } from '~/features/host/components/host-sidebar';
 import { captainApi } from '~/features/host/team-api';

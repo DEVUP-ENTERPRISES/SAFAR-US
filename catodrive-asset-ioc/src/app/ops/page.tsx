@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils/cn';
 import { formatMoney } from '@/lib/utils/format';
 import { hostApi } from '~/features/host/api';
-import { useHostMe, useEarnings } from '~/features/host/hooks';
+import { useHostMe, useEarnings } from '@/features/host/hooks';
 import { useMyVehicles } from '@/features/vehicles/hooks';
 import { PushPrompt } from '@/features/push/push-prompt';
 import type { Vehicle } from '@/features/vehicles/types';

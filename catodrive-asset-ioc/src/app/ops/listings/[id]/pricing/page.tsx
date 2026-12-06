@@ -13,10 +13,10 @@ import { cn } from '@/lib/utils/cn';
 import { formatMoney } from '@/lib/utils/format';
 import { useVehicle } from '@/features/vehicles/hooks';
 import { vehicleApi } from '@/features/vehicles/api';
-import { PricingPanel, type PricingField } from '~/features/vehicles/components/pricing-panel';
+import { PricingPanel, type PricingField } from '@/features/vehicles/components/pricing-panel';
 import { ApiError } from '@/lib/api/types';
 import { WheelbasePriceRules } from '~/features/vehicles/components/wheelbase-price-rules';
-import { PRICING_FIELD_HINT, competitiveness, fieldForDays } from '~/features/vehicles/pricing-form';
+import { PRICING_FIELD_HINT, competitiveness, fieldForDays } from '@/features/vehicles/pricing-form';
 
 export default function PricingDiscountsPage() {
   const { id } = useParams<{ id: string }>();

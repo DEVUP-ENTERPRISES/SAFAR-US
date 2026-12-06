@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import { AuthGuard } from '@/components/layout/auth-guard';
 import { Logo } from '@/components/layout/logo';
-import { hostTripsApi } from '~/features/host/trips.api';
+import { hostTripsApi } from '@/features/host/trips.api';
 import { formatMoney, formatDateRange, formatDate, kmToMiles, perKmToPerMile } from '@/lib/utils/format';
 
 function Line({ label, value, muted, sign }: { label: string; value: string; muted?: boolean; sign?: '-' | '+' }) {

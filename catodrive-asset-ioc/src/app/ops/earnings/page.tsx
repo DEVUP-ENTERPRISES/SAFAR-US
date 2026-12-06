@@ -9,13 +9,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatTile } from '@/components/ui/stat-tile';
 import { BarChart } from '@/components/ui/charts';
-import { EarningsInsights } from '~/features/host/components/earnings-insights';
+import { EarningsInsights } from '@/features/host/components/earnings-insights';
 import { PayoutConnect } from '~/features/host/components/payout-connect';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { formatMoney, formatDate } from '@/lib/utils/format';
-import { useEarnings, usePayouts, useInstantPayout } from '~/features/host/hooks';
-import { PayoutReadinessCard } from '~/features/host/components/payout-readiness-card';
-import { instantPayoutQuote } from '~/features/host/payouts';
+import { useEarnings, usePayouts, useInstantPayout } from '@/features/host/hooks';
+import { PayoutReadinessCard } from '@/features/host/components/payout-readiness-card';
+import { instantPayoutQuote } from '@/features/host/payouts';
 
 export default function EarningsPage() {
   const { data, isLoading } = useEarnings();

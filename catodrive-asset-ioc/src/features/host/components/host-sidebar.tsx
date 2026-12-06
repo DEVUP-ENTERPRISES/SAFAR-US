@@ -2,7 +2,7 @@
 
 import { LayoutDashboard, Car, TrendingUp, Wrench, User, LayoutGrid, Store, Route, BarChart3, Users, Milestone, Handshake, Inbox } from 'lucide-react';
 import { PanelSidebar } from '@/components/layout/panel-sidebar';
-import { useHostMe } from '~/features/host/hooks';
+import { useHostMe } from '@/features/host/hooks';
 import { useAttention } from '~/features/host/use-attention';
 
 export const ICONS = {

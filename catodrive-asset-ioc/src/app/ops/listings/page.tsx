@@ -13,7 +13,7 @@ import { Select } from '@/components/ui/select';
 import { formatMoney, formatPlate } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 import { useMyVehicles } from '@/features/vehicles/hooks';
-import { hostTripsApi } from '~/features/host/trips.api';
+import { hostTripsApi } from '@/features/host/trips.api';
 import { partnerManageApi } from '@/features/asset-partners/manage-api';
 
 const manage = partnerManageApi('/ioc');

@@ -13,7 +13,7 @@ import { RouteProgress } from '@/components/layout/route-progress';
 import { PageTransition } from '@/components/layout/page-transition';
 import { useAuthStore } from '@/features/auth/store';
 import { useLogout } from '@/features/auth/hooks';
-import { useIsHost } from '~/features/host/hooks';
+import { useIsHost } from '@/features/host/hooks';
 import { captainApi } from '~/features/host/team-api';
 import { cn } from '@/lib/utils/cn';
 

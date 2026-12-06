@@ -10,8 +10,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Tabs } from '@/components/ui/rows';
 import { TripCard } from '~/features/host/components/trip-card';
 import { HostCalendar } from '~/features/host/components/host-calendar';
-import { hostTripsApi } from '~/features/host/trips.api';
-import { groupByDay } from '~/features/host/trip-timing';
+import { hostTripsApi } from '@/features/host/trips.api';
+import { groupByDay } from '@/features/host/trip-timing';
 
 type Tab = 'booked' | 'history' | 'calendar';
 

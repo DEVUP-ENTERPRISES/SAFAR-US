@@ -14,7 +14,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import { SectionLabel, RowGroup, Row, ActionSheet, Tabs } from '@/components/ui/rows';
 import { ReviewPrompt } from '@/features/reviews/components/review-prompt';
-import { FileDamageClaim } from '@/features/claims/components/file-damage-claim';
 import { TrackingPanel } from '@/features/trips/components/tracking-panel';
 import { HandoverPanel } from '@/features/trips/components/handover-panel';
 import { DamageReviewPanel } from '@/features/ai/components/damage-review-panel';
@@ -25,13 +24,12 @@ import { bookingApi } from '@/features/bookings/api';
 import { formatMoney, formatDate, kmToMiles, perKmToPerMile } from '@/lib/utils/format';
 import { hostTripsApi } from '@/features/host/trips.api';
 import { TripMessages } from '@/features/host/components/trip-messages';
-import { IncidentalsForm } from '@/features/host/components/incidentals-form';
 import { VerifyPickup } from '@/features/bookings/components/pickup-code';
 import { InspectionPhotos } from '@/features/trips/components/inspection-photos';
 import { HandoverTimeline } from '@/features/host/components/handover-timeline';
 import { HandoverStep } from '@/features/host/components/handover-step';
 import { usePlatformConfig } from '@/features/platform/config';
-import { DepositCard } from '@/features/payments/deposit-card';
+import { WheelbaseTripCard } from '@/features/host/components/wheelbase-trip-card';
 import { TripDocumentsHistory } from '@/features/host/components/trip-documents-history';
 import { GuestIdentityCard } from '@/features/host/components/guest-identity-card';
 import { START_ERRORS, TRIP_FINISHED, handoverGates, tripHeading } from '@/features/host/trip-handover';
@@ -283,7 +281,6 @@ export default function HostTripDetailPage() {
               <HandoverTimeline timeline={t.timeline} />
             </div>
           )}
-          <div className="mt-4"><DepositCard bookingId={bookingId} isGuest={false} /></div>
           {/* Dates */}
           <div className="mt-6 flex items-center justify-between rounded-lg border border-border bg-card p-5">
             <div>
@@ -301,7 +298,7 @@ export default function HostTripDetailPage() {
             </div>
           </div>
 
-          {!started && <GuestIdentityCard bookingId={bookingId} />}
+          {t.wheelbase ? <WheelbaseTripCard trip={{ ...t, wheelbase: t.wheelbase }} /> : !started && <GuestIdentityCard bookingId={bookingId} />}
 
           {!started && t.tripId && (
             <>
@@ -431,9 +428,7 @@ export default function HostTripDetailPage() {
           {finished && t.tripId && (
             <div className="mt-6 space-y-4">
               <DamageReviewPanel tripId={t.tripId} canRun />
-              <IncidentalsForm bookingId={t.bookingId} />
               <ReviewPrompt bookingId={t.bookingId} role="host" subjectName={t.guest.name} />
-              <FileDamageClaim bookingId={t.bookingId} tripId={t.tripId} currency={cur} />
             </div>
           )}
         </div>
@@ -473,16 +468,6 @@ export default function HostTripDetailPage() {
             />
           </RowGroup>
 
-          <SectionLabel>Report</SectionLabel>
-          <RowGroup>
-            <Row
-              icon={<ShieldCheck className="h-5 w-5" />}
-              title="Report damage"
-              subtitle="Open a claim with photo evidence"
-              danger
-              href={`/claims?booking=${t.bookingId}`}
-            />
-          </RowGroup>
         </div>
       )}
 

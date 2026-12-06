@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ApiError } from '@/lib/api/types';
 import { formatMoney } from '@/lib/utils/format';
 import { hostApi, type WheelbasePreview, type WheelbaseImportResult } from '~/features/host/api';
-import { WHEELBASE_FILL_LABEL as FILL_LABEL } from '../fleet-import';
+import { WHEELBASE_FILL_LABEL as FILL_LABEL } from '@/features/host/fleet-import';
 
 
 /** Brings the host's Wheelbase fleet in: fills and links the cars already here, creates drafts for the rest. */

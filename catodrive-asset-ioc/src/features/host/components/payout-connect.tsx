@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
-import { connectApi, humaniseRequirement as humanise } from '../payouts';
+import { connectApi, humaniseRequirement as humanise } from '@/features/host/payouts';
 import { safeMessage } from '@/lib/utils/safe-message';
 
 /**

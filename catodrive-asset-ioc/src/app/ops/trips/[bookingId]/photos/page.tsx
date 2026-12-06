@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
-import { hostTripsApi } from '~/features/host/trips.api';
+import { hostTripsApi } from '@/features/host/trips.api';
 import { InspectionPhotos } from '@/features/trips/components/inspection-photos';
 
 /**

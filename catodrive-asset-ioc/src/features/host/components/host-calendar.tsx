@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/states';
 import { cn } from '@/lib/utils/cn';
 import { useMyVehicles } from '@/features/vehicles/hooks';
-import { hostTripsApi, type HostTrip } from '~/features/host/trips.api';
+import { hostTripsApi, type HostTrip } from '@/features/host/trips.api';
 import { formatPlate } from '@/lib/utils/format';
 
 const DAYS = 14; // a fortnight fits on screen and covers the booking horizon

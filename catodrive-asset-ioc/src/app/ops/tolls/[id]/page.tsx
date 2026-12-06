@@ -11,10 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api/types';
-import { useHostMe } from '~/features/host/hooks';
+import { useHostMe } from '@/features/host/hooks';
 import { useMyVehicles } from '@/features/vehicles/hooks';
-import { hostTollsApi, agencyLabel, TOLL_CAR_STATUS as STATUS_LABEL } from '~/features/host/tolls-api';
-import { TollStatusPill } from '~/features/host/components/toll-status';
+import { hostTollsApi, agencyLabel, TOLL_CAR_STATUS as STATUS_LABEL } from '@/features/host/tolls-api';
+import { TollStatusPill } from '@/features/host/components/toll-status';
 import { ErrorState } from '@/components/ui/states';
 import { formatPlate } from '@/lib/utils/format';
 

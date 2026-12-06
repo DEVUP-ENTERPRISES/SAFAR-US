@@ -13,22 +13,22 @@ import { cn } from '@/lib/utils/cn';
 import { ApiError } from '@/lib/api/types';
 import { vehicleApi } from '@/features/vehicles/api';
 import { hostApi, type RowPreview } from '~/features/host/api';
-import { uploadVehiclePhotos } from '~/features/host/upload-photos';
+import { uploadVehiclePhotos } from '@/features/host/upload-photos';
 import { usePlatformConfig } from '@/features/platform/config';
 import { useToast } from '@/components/ui/toast';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { LocationSearch } from '@/features/maps/components/location-search';
-import { ColorPicker } from '~/features/vehicles/components/color-picker';
-import { FeaturePicker } from '~/features/vehicles/components/feature-picker';
+import { ColorPicker } from '@/features/vehicles/components/color-picker';
+import { FeaturePicker } from '@/features/vehicles/components/feature-picker';
 import { US_STATES } from '@/lib/data/us-states';
-import { readListingDraft, saveListingDraft, clearListingDraft } from '~/features/vehicles/listing-draft';
+import { readListingDraft, saveListingDraft, clearListingDraft } from '@/features/vehicles/listing-draft';
 import { ShieldCheck } from 'lucide-react';
-import { DeliveryLocationsEditor } from '~/features/vehicles/components/delivery-locations-editor';
+import { DeliveryLocationsEditor } from '@/features/vehicles/components/delivery-locations-editor';
 import {
   ADDON_PRESETS, BODY_TYPE_OPTIONS, CATEGORY_OPTIONS, FUEL_OPTIONS, INITIAL_LISTING_DRAFT, LISTING_STEPS, TRANSMISSION_OPTIONS,
   applyVinDecode, createListingInput, listingBlockers, listingStepErrors, type ListingDraft,
-} from '~/features/vehicles/new-listing';
+} from '@/features/vehicles/new-listing';
 import { safeMessage } from '@/lib/utils/safe-message';
 
 const STEPS = LISTING_STEPS;

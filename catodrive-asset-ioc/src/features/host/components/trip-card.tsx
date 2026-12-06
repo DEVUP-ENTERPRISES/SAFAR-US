@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { User } from 'lucide-react';
 import { StatusPill } from '@/components/ui/rows';
-import type { HostTrip } from '../trips.api';
-import { NextHandoverStep } from './handover-timeline';
-import { TRIP_ACTIVE, flightLine, tripTiming } from '../trip-timing';
+import type { HostTrip } from '@/features/host/trips.api';
+import { NextHandoverStep } from '@/features/host/components/handover-timeline';
+import { TRIP_ACTIVE, flightLine, tripTiming } from '@/features/host/trip-timing';
 
 export function TripCard({ trip }: { trip: HostTrip }) {
   const t = tripTiming(trip);

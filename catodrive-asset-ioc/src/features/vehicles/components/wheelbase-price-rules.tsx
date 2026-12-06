@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api/types';
 import { formatMoney } from '@/lib/utils/format';
-import { hostWheelbaseApi, type Weekday, type WheelbasePriceRule, type WheelbasePriceRuleInput } from '~/features/host/trips.api';
+import { hostWheelbaseApi, type Weekday, type WheelbasePriceRule, type WheelbasePriceRuleInput } from '@/features/host/trips.api';
 
 const DAYS: { key: Weekday; label: string }[] = [
   { key: 'mon', label: 'Mon' }, { key: 'tue', label: 'Tue' }, { key: 'wed', label: 'Wed' }, { key: 'thu', label: 'Thu' },

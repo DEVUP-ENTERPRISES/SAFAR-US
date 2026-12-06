@@ -6,8 +6,8 @@ import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
-import { hostTollsApi, agencyLabel } from '~/features/host/tolls-api';
-import { TollStatusPill } from '~/features/host/components/toll-status';
+import { hostTollsApi, agencyLabel } from '@/features/host/tolls-api';
+import { TollStatusPill } from '@/features/host/components/toll-status';
 
 /** The host's linked toll accounts, like Turo's "Toll accounts". */
 export default function TollAccountsPage() {

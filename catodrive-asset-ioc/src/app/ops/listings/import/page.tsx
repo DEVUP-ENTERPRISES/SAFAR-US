@@ -16,7 +16,7 @@ import { ApiError } from '@/lib/api/types';
 import { LocationSearch } from '@/features/maps/components/location-search';
 import { hostApi, type RowPreview, type ImportResult } from '~/features/host/api';
 import { WheelbaseImport } from '~/features/host/components/wheelbase-import';
-import { DEFAULT_IMPORT_ADDRESS, IMPORT_SAMPLE, importReadiness, parseImport, toImportRows } from '~/features/host/fleet-import';
+import { DEFAULT_IMPORT_ADDRESS, IMPORT_SAMPLE, importReadiness, parseImport, toImportRows } from '@/features/host/fleet-import';
 import { formatPlate } from '@/lib/utils/format';
 
 /**
