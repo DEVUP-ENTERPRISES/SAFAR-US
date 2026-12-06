@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/ui/reveal';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ErrorState } from '@/components/ui/states';
 import { VehicleCard } from '@/features/vehicles/components/vehicle-card';
 import { SearchBarFields } from '@/features/search/search-bar-fields';
 import { useTrending, useFacets } from '@/features/vehicles/hooks';
@@ -160,17 +161,23 @@ export default function HomePage() {
           </div>
 
           {trending.isLoading ? (
-            <div className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:pb-0 lg:grid-cols-4">
+            <div className="-mx-4 flex gap-3 overflow-hidden px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:px-0 xl:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-80 w-[85vw] shrink-0 snap-center rounded-lg sm:w-auto" />
+                <Skeleton key={i} className="h-80 w-[78%] shrink-0 rounded-lg sm:w-auto max-sm:[&:nth-child(n+4)]:hidden" />
               ))}
             </div>
+          ) : trending.isError ? (
+            <ErrorState message="We couldn’t load the cars just now." retry={() => trending.refetch()} />
           ) : trending.data && trending.data.length > 0 ? (
             <>
-              {/* Phones: one car at a time, swiped sideways. Tablet and up: a grid. */}
-              <div className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:pb-0 lg:grid-cols-4">
-                {trending.data.slice(0, 4).map((v) => (
-                  <VehicleCard key={v._id} vehicle={v} className="w-[85vw] shrink-0 snap-center sm:w-auto" />
+              {/* Every live car. Phones: rows of three that each swipe sideways, rows continuing down. Tablets three per row, 1280px and up four. */}
+              <div className="space-y-4 sm:grid sm:grid-cols-3 sm:gap-5 sm:space-y-0 xl:grid-cols-4">
+                {Array.from({ length: Math.ceil(trending.data.length / 3) }, (_, row) => trending.data!.slice(row * 3, row * 3 + 3)).map((three) => (
+                  <div key={three[0]._id} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 hide-scrollbar sm:contents">
+                    {three.map((v) => (
+                      <VehicleCard key={v._id} vehicle={v} className="w-[78%] shrink-0 snap-start sm:w-auto" />
+                    ))}
+                  </div>
                 ))}
               </div>
               <div>
