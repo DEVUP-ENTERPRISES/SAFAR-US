@@ -1055,7 +1055,7 @@ const schema = new Schema<PlatformConfigDoc>(
       partner: { minVersion: String, latestVersion: String, androidUrl: String, iosUrl: String },
     },
     siteNotice: {
-      enabled: { type: Boolean, default: true },
+      enabled: { type: Boolean, default: false },
     },
     booking: {
       hostApprovalHours: { type: Number, default: 24 },

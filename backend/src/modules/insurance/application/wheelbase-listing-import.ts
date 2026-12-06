@@ -75,6 +75,12 @@ export async function importListing(l: WheelbaseListing, link: WheelbaseLink): P
   return { vehicleId: car._id };
 }
 
+// Wheelbase charges the guest, so every linked car shows Wheelbase's daily price, whoever made the listing.
+export function wheelbasePrice(car: Pick<VehicleDoc, 'pricing'>, l: WheelbaseListing): Record<string, number> {
+  const cents = l.details.pricePerDayCents;
+  return cents && Math.round(cents) !== car.pricing?.dailyPrice ? { 'pricing.dailyPrice': Math.round(cents) } : {};
+}
+
 /** Keeps an imported car's photos, price and words the same as its Wheelbase listing. */
 export function importedContent(car: Pick<VehicleDoc, 'photos' | 'pricing' | 'listing' | 'seats' | 'transmission'>, l: WheelbaseListing): Record<string, unknown> {
   const d = l.details;
@@ -84,7 +90,7 @@ export function importedContent(car: Pick<VehicleDoc, 'photos' | 'pricing' | 'li
   if (d.seats && d.seats >= 1 && d.seats <= 60 && d.seats !== car.seats) set.seats = Math.round(d.seats);
   const photos = photosOf(l);
   if (photos.length && photos.map((p) => p.url).join() !== (car.photos ?? []).map((p) => p.url).join()) set.photos = photos;
-  if (d.pricePerDayCents && Math.round(d.pricePerDayCents) !== car.pricing?.dailyPrice) set['pricing.dailyPrice'] = Math.round(d.pricePerDayCents);
+  Object.assign(set, wheelbasePrice(car, l));
   const description = (d.description ?? '').slice(0, 2000);
   if (description && description !== car.listing?.description) set['listing.description'] = description;
   if (titleOf(l).length >= 3 && titleOf(l) !== car.listing?.title) set['listing.title'] = titleOf(l);

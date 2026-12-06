@@ -130,6 +130,15 @@ describe('cars come from the Wheelbase account', () => {
     expect(await VehicleModel.countDocuments({ deletedAt: null })).toBe(0);
   });
 
+  it('gives a host-linked car Wheelbase’s daily price but leaves the host’s photos and words alone', async () => {
+    listings.mockResolvedValue([listing(504956, {}, { pricePerDayCents: 8500 })]);
+    await wheelbaseInsuranceService.sync(NOW);
+    const car = await carFor(504956);
+    await VehicleModel.updateOne({ _id: car!._id }, { $set: { 'wheelbase.linkedBy': 'auto', 'pricing.dailyPrice': 50000, 'listing.title': 'Host title' } });
+    await wheelbaseInsuranceService.sync(NOW);
+    expect(await carFor(504956)).toMatchObject({ pricing: { dailyPrice: 8500 }, listing: { title: 'Host title' } });
+  });
+
   it('waits for seats and gearbox before adding a car, since guests filter on them', async () => {
     listings.mockResolvedValue([listing(505012, {}, { seats: 0, transmission: undefined })]);
     expect(await wheelbaseInsuranceService.sync(NOW)).toMatchObject({ imported: 0 });

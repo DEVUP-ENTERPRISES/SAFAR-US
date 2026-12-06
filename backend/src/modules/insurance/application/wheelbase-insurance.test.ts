@@ -39,9 +39,9 @@ beforeEach(async () => {
 
 // Shaped like the dealer's real listings: two 2023 Traverses make a plain year/make/model match ambiguous.
 const WB = [
-  { id: 504956, name: '2024 Buick Envista', year: 2024, make: 'Buick', model: 'Envista', insuranceState: 'approved', coverage: 'normal', planLabel: 'Wheelbase Auto Driving', minRenterAge: 21 },
-  { id: 504965, name: '2023 Chevrolet Traverse', year: 2023, make: 'Chevrolet', model: 'Traverse', insuranceState: 'approved', coverage: 'custom', minRenterAge: 21 },
-  { id: 504501, name: '2023 Chevrolet Traverse FWD Premier', year: 2023, make: 'Chevrolet', model: 'Traverse FWD Premier', insuranceState: 'approved', coverage: 'normal', minRenterAge: 25 },
+  { id: 504956, name: '2024 Buick Envista', year: 2024, make: 'Buick', model: 'Envista', insuranceState: 'approved', coverage: 'normal', planLabel: 'Wheelbase Auto Driving', minRenterAge: 21, details: {} },
+  { id: 504965, name: '2023 Chevrolet Traverse', year: 2023, make: 'Chevrolet', model: 'Traverse', insuranceState: 'approved', coverage: 'custom', minRenterAge: 21, details: {} },
+  { id: 504501, name: '2023 Chevrolet Traverse FWD Premier', year: 2023, make: 'Chevrolet', model: 'Traverse FWD Premier', insuranceState: 'approved', coverage: 'normal', minRenterAge: 25, details: {} },
 ];
 
 const car = (id: string, year: number, make: string, model: string, hostId = TEST_HOST_ID) =>

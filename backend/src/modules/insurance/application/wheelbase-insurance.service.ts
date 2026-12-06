@@ -13,7 +13,7 @@ import { HostModel } from '../../hosts/infrastructure/host.model';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
 import type { BookingStatus } from '../../bookings/domain/booking-status';
 import { wheelbaseReservationService } from './wheelbase-reservation.service';
-import { importListing, importedContent } from './wheelbase-listing-import';
+import { importListing, importedContent, wheelbasePrice } from './wheelbase-listing-import';
 import { WheelbaseImportModel } from '../infrastructure/wheelbase-import.model';
 import { availabilityService, dayKeys } from '../../availability/application/availability.service';
 import { wheelbaseApi, wheelbaseApiConfigured } from '../infrastructure/wheelbase-api.client';
@@ -148,7 +148,7 @@ export const wheelbaseInsuranceService = {
         if (current.insuranceState === 'approved' && next.insuranceState !== 'approved') {
           emit(EVENTS.INSURANCE_STATUS_CHANGED, car._id, { vehicleId: car._id, from: current.insuranceState, to: next.insuranceState ?? 'unknown', name: l.name });
         }
-        await VehicleModel.updateOne({ _id: car._id }, { $set: { wheelbase: next, ...(current.linkedBy === 'import' ? importedContent(car, l) : {}) } });
+        await VehicleModel.updateOne({ _id: car._id }, { $set: { wheelbase: next, ...(current.linkedBy === 'import' ? importedContent(car, l) : wheelbasePrice(car, l)) } });
         out.updated += 1;
         continue;
       }
