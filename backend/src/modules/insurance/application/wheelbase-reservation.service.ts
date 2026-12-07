@@ -299,6 +299,65 @@ export const wheelbaseReservationService = {
     };
   },
 
+  /** A fleet's money from Wheelbase trips on its own cars: earned on ended trips, booked ahead, and what Wheelbase has paid out. */
+  async hostEarnings(hostId: string, now = new Date(), months = 12) {
+    const monthsFrom = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1), 1));
+    const ended = { state: { $in: ['active', 'completed'] }, 'period.end': { $lt: now } };
+    const [r] = await WheelbaseReservationModel.aggregate<{
+      earned: { cents: number; trips: number }[];
+      ahead: { cents: number; trips: number }[];
+      money: { paidOut: number; refunded: number }[];
+      monthly: { _id: string; cents: number }[];
+      recent: Pick<WheelbaseReservationDoc, '_id' | 'vehicleId' | 'period' | 'state' | 'status' | 'amountCents' | 'money'>[];
+    }>([
+      { $match: { hostId } },
+      {
+        $facet: {
+          earned: [{ $match: ended }, { $group: { _id: null, cents: { $sum: { $ifNull: ['$amountCents', 0] } }, trips: { $sum: 1 } } }],
+          ahead: [{ $match: { state: 'active', 'period.end': { $gte: now } } }, { $group: { _id: null, cents: { $sum: { $ifNull: ['$amountCents', 0] } }, trips: { $sum: 1 } } }],
+          money: [{ $group: { _id: null, paidOut: { $sum: { $ifNull: ['$money.payoutCents', 0] } }, refunded: { $sum: { $ifNull: ['$money.refundedCents', 0] } } } }],
+          monthly: [
+            { $match: { ...ended, 'period.end': { $gte: monthsFrom, $lt: now } } },
+            { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$period.end' } }, cents: { $sum: { $ifNull: ['$amountCents', 0] } } } },
+          ],
+          recent: [
+            { $match: { state: { $in: ['active', 'completed'] } } },
+            { $sort: { 'period.start': -1 } },
+            { $limit: 20 },
+            { $project: { vehicleId: 1, period: 1, state: 1, status: 1, amountCents: 1, money: 1 } },
+          ],
+        },
+      },
+    ]).exec();
+    const cars = new Map(
+      (await VehicleModel.find({ _id: { $in: [...new Set(r.recent.map((t) => t.vehicleId).filter(Boolean))] } }).select('year make model').lean<{ _id: string; year: number; make: string; model: string }[]>())
+        .map((v) => [v._id, `${v.year} ${v.make} ${v.model}`]),
+    );
+    const byMonth = new Map(r.monthly.map((m) => [m._id, m.cents]));
+    return {
+      currency: 'USD',
+      earnedCents: r.earned[0]?.cents ?? 0,
+      completedTrips: r.earned[0]?.trips ?? 0,
+      aheadCents: r.ahead[0]?.cents ?? 0,
+      aheadTrips: r.ahead[0]?.trips ?? 0,
+      paidOutCents: r.money[0]?.paidOut ?? 0,
+      refundedCents: r.money[0]?.refunded ?? 0,
+      monthly: Array.from({ length: months }, (_, i) => {
+        const key = new Date(Date.UTC(monthsFrom.getUTCFullYear(), monthsFrom.getUTCMonth() + i, 1)).toISOString().slice(0, 7);
+        return { month: key, cents: byMonth.get(key) ?? 0 };
+      }),
+      trips: r.recent.map((t) => ({
+        reservationId: t._id,
+        car: (t.vehicleId && cars.get(t.vehicleId)) || 'Car no longer listed',
+        start: t.period.start,
+        end: t.period.end,
+        status: t.period.end < now ? 'completed' : t.period.start <= now ? 'on_trip' : 'upcoming',
+        earnedCents: t.amountCents ?? 0,
+        paidOutCents: t.money?.payoutCents ?? 0,
+      })),
+    };
+  },
+
   /** Counted trips on these cars that ended in [start, end), oldest first: what a partner statement and its PDF list. */
   async endedTrips(vehicleIds: string[], start: Date, end: Date): Promise<WheelbaseTrip[]> {
     if (!vehicleIds.length) return [];

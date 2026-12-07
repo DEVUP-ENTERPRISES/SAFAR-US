@@ -11,6 +11,17 @@ export interface WheelbasePriceRule {
 export interface WheelbasePriceRuleInput {
   kind: 'price' | 'min_stay'; from?: string; to?: string; days?: Weekday[]; mode?: 'set' | 'percent'; amountCents?: number; percent?: number; minNights?: number; label?: string;
 }
+export interface WheelbaseEarnings {
+  currency: string;
+  earnedCents: number;
+  completedTrips: number;
+  aheadCents: number;
+  aheadTrips: number;
+  paidOutCents: number;
+  refundedCents: number;
+  monthly: { month: string; cents: number }[];
+  trips: { reservationId: string; car: string; start: string; end: string; status: 'completed' | 'on_trip' | 'upcoming'; earnedCents: number; paidOutCents: number }[];
+}
 export interface WheelbaseDriver { name: string; isRenter: boolean; cleared: boolean; label: string }
 
 export interface HostTrip {
@@ -106,6 +117,7 @@ export const hostTripsApi = {
 };
 
 export const hostWheelbaseApi = {
+  earnings: () => api.get<WheelbaseEarnings>('/wheelbase/host/earnings'),
   documents: (reservationId: string) => api.get<WheelbaseDoc[]>(`/wheelbase/host/bookings/${reservationId}/documents`),
   drivers: (reservationId: string) => api.get<WheelbaseDriver[]>(`/wheelbase/host/bookings/${reservationId}/drivers`),
   reportClaim: (reservationId: string, description: string) => api.post<WheelbaseClaim>(`/wheelbase/host/bookings/${reservationId}/claim`, { description }),

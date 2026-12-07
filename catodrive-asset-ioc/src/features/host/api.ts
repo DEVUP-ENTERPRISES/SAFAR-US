@@ -43,34 +43,6 @@ export interface HostPublicProfile {
   verifications: { email: boolean; phone: boolean; identity: boolean };
 }
 
-export interface EarningsDashboard {
-  currency: string;
-  lifetimeEarnings: number;
-  currentBalance: number;
-  paidOut: number;
-  pendingPayout: number;
-  completedTrips: number;
-  monthly: { month: string; amount: number }[];
-}
-
-export interface Payout {
-  _id: string;
-  amount: number;
-  currency: string;
-  status: 'scheduled' | 'paid' | 'failed';
-  instant?: boolean;
-  scheduledFor: string;
-  paidAt?: string;
-  createdAt: string;
-}
-
-export interface InstantPayoutResult {
-  paidCount: number;
-  gross: number;
-  fee: number;
-  net: number;
-}
-
 /** Must match the backend's storage.gateway UploadCategory exactly. */
 export type UploadCategory =
   | 'vehicle_photo'
@@ -210,12 +182,6 @@ export const hostApi = {
   wheelbaseAvailable: () => api.get<{ available: boolean }>('/vehicles/import/wheelbase/available'),
   wheelbasePreview: () => api.post<WheelbasePreview>('/vehicles/import/wheelbase/preview'),
   wheelbaseImport: () => api.post<WheelbaseImportResult[]>('/vehicles/import/wheelbase'),
-  earnings: () => api.get<EarningsDashboard>('/earnings/dashboard'),
-
-  payouts: () => api.get<Payout[]>('/payouts/me'),
-  /** Whether this host can actually get paid, and what is blocking it. */
-  payoutReadiness: () => api.get<PayoutReadiness>('/payouts/readiness'),
-  instantPayout: () => api.post<InstantPayoutResult>('/payouts/instant'),
 
   // The byte size of every file is signed into its link, so storage refuses a body of any other length.
   uploadUrls: (category: UploadCategory, files: { size: number }[], contentType = 'image/jpeg') =>
@@ -250,26 +216,3 @@ export interface HostInbox {
   atRiskTotal: number;
 }
 
-export interface PayoutBlocker {
-  key: 'bank_details' | 'identity' | 'insurance';
-  label: string;
-  detail: string;
-  href: string;
-  severity: 'blocking' | 'warning';
-}
-
-export interface PayoutReadiness {
-  ready: boolean;
-  blockers: PayoutBlocker[];
-  balance: { pending: number; scheduled: number; paidLifetime: number; currency: string };
-  nextPayoutAt: string | null;
-  destination: {
-    configured: boolean;
-    verified: boolean;
-    viaStripe: boolean;
-    platformOwned?: boolean;
-    accountHolder?: string;
-    bankName?: string;
-    last4?: string;
-  };
-}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   Plus, Car, TrendingUp, Award, ArrowRight, AlertTriangle, ImageOff,
-  Wallet, ChevronRight, Sparkles,
+  ChevronRight, Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils/cn';
 import { formatMoney } from '@/lib/utils/format';
 import { hostApi } from '~/features/host/api';
-import { useHostMe, useEarnings } from '@/features/host/hooks';
+import { useHostMe } from '@/features/host/hooks';
+import { hostWheelbaseApi } from '@/features/host/trips.api';
 import { useMyVehicles } from '@/features/vehicles/hooks';
 import { PushPrompt } from '@/features/push/push-prompt';
 import type { Vehicle } from '@/features/vehicles/types';
@@ -42,19 +43,18 @@ import type { Vehicle } from '@/features/vehicles/types';
  */
 export default function HostDashboardPage() {
   const host = useHostMe();
-  const earnings = useEarnings();
+  const earnings = useQuery({ queryKey: ['wb-earnings'], queryFn: () => hostWheelbaseApi.earnings() });
   const vehicles = useMyVehicles(true);
 
   const inbox = useQuery({ queryKey: ['host-inbox'], queryFn: () => hostApi.inboxActions(), retry: false });
-  const payout = useQuery({ queryKey: ['payout-readiness'], queryFn: () => hostApi.payoutReadiness(), retry: false });
 
   const cur = earnings.data?.currency ?? 'USD';
   const money = (v: number) => formatMoney({ amount: v, currency: cur });
 
   const cars = vehicles.data ?? [];
   const actions = inbox.data?.items ?? [];
-  const blockers = (payout.data?.blockers ?? []).filter((b) => b.severity === 'blocking');
-  const hasHistory = (earnings.data?.lifetimeEarnings ?? 0) > 0 || (earnings.data?.completedTrips ?? 0) > 0;
+  const e = earnings.data;
+  const hasHistory = !!e && (e.completedTrips > 0 || e.aheadTrips > 0 || e.paidOutCents > 0);
 
   return (
     <div className="space-y-8 pb-8">
@@ -88,7 +88,7 @@ export default function HostDashboardPage() {
       />
 
       {/* 1 - Waiting on you. Rendered only when something actually is. */}
-      {(actions.length > 0 || blockers.length > 0) && (
+      {actions.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-baseline justify-between gap-3 px-1">
             <h2 className="text-xl font-bold tracking-tight">Needs attention</h2>
@@ -99,21 +99,6 @@ export default function HostDashboardPage() {
             )}
           </div>
           <div className="space-y-3">
-            {blockers.map((b) => (
-              <Link key={b.key} href={b.href} className="block group">
-                <div className="flex items-center gap-4 rounded-lg bg-destructive/5 p-5 transition-all group-hover:bg-destructive/10 group-active:scale-[0.98]">
-                  <div className="h-12 w-12 shrink-0 rounded-full bg-destructive/10 flex items-center justify-center text-destructive">
-                    <Wallet className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold text-foreground text-base">{b.label}</p>
-                    <p className="text-sm font-medium text-destructive/80 mt-0.5">{b.detail}</p>
-                  </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            ))}
-
             {actions.slice(0, 4).map((a) => (
               <Link key={a.id} href={a.href} className="block group">
                 <div className="flex items-center gap-4 rounded-lg bg-warning/5 p-5 transition-all group-hover:bg-warning/10 group-active:scale-[0.98]">
@@ -137,7 +122,7 @@ export default function HostDashboardPage() {
 
       {/* 2 - Money. One headline figure, the rest supporting it. */}
       {earnings.isError && !earnings.data ? (
-          <ErrorState message="We couldn’t load earnings." retry={() => void earnings.refetch()} />
+          <ErrorState message="We couldn’t load your Wheelbase earnings." retry={() => void earnings.refetch()} />
         ) : earnings.isLoading ? (
         <Skeleton className="h-40 w-full rounded-lg" />
       ) : hasHistory ? (
@@ -145,14 +130,13 @@ export default function HostDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className="p-8 sm:border-r border-border/40 flex flex-col justify-center">
               <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                <TrendingUp className="h-4 w-4 text-primary" /> Lifetime earnings
+                <TrendingUp className="h-4 w-4 text-primary" /> Earned on Wheelbase
               </p>
               <p className="numeric tracking-tighter mt-4 text-5xl lg:text-6xl font-black text-foreground">
-                {money(earnings.data!.lifetimeEarnings)}
+                {money(e!.earnedCents)}
               </p>
               <p className="mt-3 text-sm font-medium text-muted-foreground">
-                Across {earnings.data!.completedTrips ?? 0} completed trip
-                {earnings.data!.completedTrips === 1 ? '' : 's'}
+                Across {e!.completedTrips} completed trip{e!.completedTrips === 1 ? '' : 's'}
               </p>
               <Link
                 href="/ops/earnings"
@@ -162,13 +146,9 @@ export default function HostDashboardPage() {
               </Link>
             </div>
             <dl className="flex flex-col justify-center p-6 sm:p-8 space-y-6">
-              <Figure label="Available now" value={money(earnings.data!.currentBalance)} />
-              <Figure
-                label="Pending payout"
-                value={money(earnings.data!.pendingPayout)}
-                tone={earnings.data!.pendingPayout > 0 ? 'warning' : undefined}
-              />
-              <Figure label="Paid out" value={money(earnings.data!.paidOut)} />
+              <Figure label={`Booked ahead · ${e!.aheadTrips} trip${e!.aheadTrips === 1 ? '' : 's'}`} value={money(e!.aheadCents)} />
+              <Figure label="Paid out by Wheelbase" value={money(e!.paidOutCents)} />
+              <p className="text-xs text-muted-foreground">Wheelbase charges guests and pays the fleet’s bank directly.</p>
             </dl>
           </div>
         </section>
@@ -181,11 +161,11 @@ export default function HostDashboardPage() {
                 <Sparkles className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xl font-bold text-foreground">No earnings yet</p>
+                <p className="text-xl font-bold text-foreground">No Wheelbase trips yet</p>
                 <p className="mt-1 max-w-prose text-base font-medium text-muted-foreground">
                   {cars.length === 0
                     ? 'List your first car and your earnings will appear here after your first completed trip.'
-                    : 'Your cars are live. Earnings appear here once your first trip completes.'}
+                    : 'Your cars are live. Earnings appear here once a guest pays on Wheelbase and the trip is booked.'}
                 </p>
               </div>
             </div>

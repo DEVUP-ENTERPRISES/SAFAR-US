@@ -16,6 +16,7 @@ import { wheelbaseCalendarService } from '../application/wheelbase-calendar.serv
 import { wheelbasePricingService, WEEKDAYS } from '../application/wheelbase-pricing.service';
 import { wheelbaseExtensionService } from '../application/wheelbase-extension.service';
 import { wheelbaseInsuranceService } from '../application/wheelbase-insurance.service';
+import { wheelbaseReservationService } from '../application/wheelbase-reservation.service';
 import { CLAIM_STATUSES } from '../infrastructure/wheelbase-reservation.model';
 
 // Wheelbase tools for a host's cars, used by the owner or a Captain with the ability; approve, decline and cancel go through the normal booking endpoints.
@@ -54,6 +55,8 @@ const car = z.object({ vehicleId: z.string().trim().min(1).max(64) });
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 router.get('/cars', asyncHandler(async (req, res) => sendSuccess(res, await wheelbaseInsuranceService.forHost(await hostIdOf(req)))));
+
+router.get('/earnings', asyncHandler(async (req, res) => sendSuccess(res, await wheelbaseReservationService.hostEarnings(await hostIdOf(req)))));
 
 router.get(
   '/bookings/:id/documents',
