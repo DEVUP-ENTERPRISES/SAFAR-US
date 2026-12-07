@@ -129,7 +129,7 @@ export default function InsurerPage({ params }: { params: Promise<{ id: string }
         <CardHeader><CardTitle>Application</CardTitle></CardHeader>
         <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
           <p><span className="text-muted-foreground">Company:</span> {insurer.legalName}</p>
-          <p><span className="text-muted-foreground">Licence:</span> {insurer.licenceNumber}</p>
+          <p><span className="text-muted-foreground">License:</span> {insurer.licenceNumber}</p>
           <p><span className="text-muted-foreground">States:</span> {insurer.licensedStates.join(', ')}</p>
           <p><span className="text-muted-foreground">Contact:</span> {insurer.contactName} · {insurer.email}{insurer.phone ? ` · ${insurer.phone}` : ''}</p>
           {insurer.website && <p><span className="text-muted-foreground">Website:</span> {insurer.website}</p>}
@@ -250,13 +250,13 @@ function LicenceLink({ url }: { url: string }) {
       const signed = key ? await api.get<{ url: string }>('/media/download', { key }) : { url };
       window.open(signed.url, '_blank', 'noopener');
     } catch {
-      toast({ tone: 'error', title: 'Couldn’t open the licence' });
+      toast({ tone: 'error', title: 'Couldn’t open the license' });
     }
   };
   return (
     <p>
       <button type="button" onClick={() => void open()} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-        <FileText className="h-4 w-4" /> Licence certificate
+        <FileText className="h-4 w-4" /> License certificate
       </button>
     </p>
   );

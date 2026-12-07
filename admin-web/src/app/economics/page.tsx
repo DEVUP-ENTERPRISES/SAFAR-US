@@ -21,7 +21,7 @@ const TABS = [
   { key: 'fees', label: 'Fees & charges', about: 'What guests pay: the service fee, deposit, cancellations, charges after a trip and protection plans.' },
   { key: 'payouts', label: 'Payouts & rewards', about: 'When hosts are paid, and what guests earn in rewards.' },
   { key: 'rules', label: 'Booking & trip rules', about: 'How long each booking step may wait, trip photos, handovers, extensions and swaps.' },
-  { key: 'checks', label: 'Guest checks', about: 'Who can book: age and licence rules, and when identity and driving checks run.' },
+  { key: 'checks', label: 'Guest checks', about: 'Who can book: age and license rules, and when identity and driving checks run.' },
   { key: 'safety', label: 'Safety & app', about: 'Limits that stop abuse, and the mobile app versions guests and hosts must run.' },
   { key: 'history', label: 'History', about: 'Every saved change, with the option to roll back to an earlier version.' },
 ];

@@ -43,8 +43,8 @@ const STEPS = [
 const RESERVATION_FLOW = [
   { icon: Search,     label: 'Choose',    body: 'The exact vehicle - real photos, real plate. Not a class or a placeholder.' },
   { icon: UserCheck,  label: 'Verify',    body: 'Identity checked in the flow. No separate office visit required.' },
-  { icon: FileCheck2, label: 'Documents', body: 'Licence on file before pickup, not at the curb when it is too late.' },
-  { icon: Lock,       label: 'Hold',      body: 'Card authorised, not charged. The vehicle is locked to you.' },
+  { icon: FileCheck2, label: 'Documents', body: 'License on file before pickup, not at the curb when it is too late.' },
+  { icon: Lock,       label: 'Hold',      body: 'Card authorized, not charged. The vehicle is locked to you.' },
   { icon: CreditCard, label: 'Capture',   body: 'Charged only once the reservation is confirmed and the trip is set.' },
 ] as const;
 

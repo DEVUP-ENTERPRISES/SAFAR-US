@@ -90,7 +90,7 @@ export const photoMatchService = {
     };
 
     if (!aiGateway.isEnabled()) {
-      return save({ status: 'unchecked', checkedAt: new Date(), photosChecked: 0, fields: [], note: 'Automatic photo check is off. Compare the photos with the plate, model and colour by eye.' });
+      return save({ status: 'unchecked', checkedAt: new Date(), photosChecked: 0, fields: [], note: 'Automatic photo check is off. Compare the photos with the plate, model and color by eye.' });
     }
 
     const photos = (v.photos ?? []).filter((p) => READABLE.test((p.key ?? p.url).split('?')[0])).slice(0, MAX_PHOTOS);

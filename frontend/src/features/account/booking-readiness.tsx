@@ -71,7 +71,7 @@ export function BookingReadiness({ className, hideWhenReady = true }: { classNam
       done: !b.some((x) => x.startsWith('identity_') || x === 'licence_expired'),
       body: (
         <div className="space-y-2">
-          <p className="flex items-center gap-2 text-sm font-semibold"><IdCard className="h-4 w-4 text-primary" /> Verify your licence and identity</p>
+          <p className="flex items-center gap-2 text-sm font-semibold"><IdCard className="h-4 w-4 text-primary" /> Verify your license and identity</p>
           <Link href="/account/verify-identity"><Button size="sm">{b.includes('identity_pending') ? 'Check status' : 'Verify now'}</Button></Link>
         </div>
       ),
@@ -91,7 +91,7 @@ export function BookingReadiness({ className, hideWhenReady = true }: { classNam
           </li>
         ))}
         {q.data.licenceBy === 'wheelbase' && (
-          <li className="flex gap-3 text-sm text-muted-foreground"><IdCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> Your driver’s licence is checked by Wheelbase, our booking partner, when you pay. Nothing to do here.</li>
+          <li className="flex gap-3 text-sm text-muted-foreground"><IdCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> Your driver’s license is checked by Wheelbase, our booking partner, when you pay. Nothing to do here.</li>
         )}
         {other.map((m) => (
           <li key={m} className="flex gap-3 text-sm"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" /> {m}</li>

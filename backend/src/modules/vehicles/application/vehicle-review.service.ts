@@ -70,7 +70,7 @@ export const vehicleReviewService = {
         detail: !pm
           ? 'Not checked yet'
           : pm.status === 'match'
-            ? `Plate, model and colour match (${pm.photosChecked} photos checked)`
+            ? `Plate, model and color match (${pm.photosChecked} photos checked)`
             : pm.status === 'mismatch'
               ? `Does not match: ${named('mismatch').join(', ')}${pm.note ? `. ${pm.note}` : ''}`
               : pm.status === 'partial'

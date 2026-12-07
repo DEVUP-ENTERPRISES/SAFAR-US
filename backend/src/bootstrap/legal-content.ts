@@ -12,7 +12,7 @@ This policy explains how **[LEGAL ENTITY NAME]** ("CatoDrive", "we", "us") handl
 
 **You give us**
 - Account details: name, email, phone number, password (stored only as a salted hash), profile photo, date of birth.
-- Identity and driver verification: driver's licence details and images, and a selfie, collected through Stripe Identity or, if that is unavailable, through our camera-only manual review.
+- Identity and driver verification: driver's license details and images, and a selfie, collected through Stripe Identity or, if that is unavailable, through our camera-only manual review.
 - For hosts: vehicle details (make, model, VIN, registration, odometer, photos, listing and pickup information), insurance and ownership documents, and payout details.
 - Bookings, messages between hosts and guests, reviews, support requests, damage reports and evidence you upload.
 - Payment information. Card details are entered directly into Stripe; we receive the brand, last four digits, expiry and a token, never the full card number.
@@ -62,7 +62,7 @@ We use encryption in transit, access controls, hashed passwords, rate limiting, 
 ## Your choices and rights
 You can view and update your profile in Account settings, turn notifications on or off, and download a copy of your data or delete your account from Account settings. Deleting removes your identifiers and identity documents; we keep de-identified financial, safety and claim records where we are required or permitted to, and cannot delete while a claim, dispute or legal hold is open.
 
-Depending on where you live (for example California, Colorado, Connecticut, Texas, Virginia and other states with privacy laws), you may have the right to know, access, correct, delete and obtain a copy of your personal information, to opt out of sale, targeted advertising and profiling, and to appeal a decision on your request. We do not sell or share personal information for advertising. To make a request, use Account settings or email **[PRIVACY EMAIL]**. We may need to verify your identity, and we respond within the time your state's law requires (generally 45 days). We do not discriminate against you for exercising your rights. You may use an authorised agent, or appeal a refusal by replying to our decision.
+Depending on where you live (for example California, Colorado, Connecticut, Texas, Virginia and other states with privacy laws), you may have the right to know, access, correct, delete and obtain a copy of your personal information, to opt out of sale, targeted advertising and profiling, and to appeal a decision on your request. We do not sell or share personal information for advertising. To make a request, use Account settings or email **[PRIVACY EMAIL]**. We may need to verify your identity, and we respond within the time your state's law requires (generally 45 days). We do not discriminate against you for exercising your rights. You may use an authorized agent, or appeal a refusal by replying to our decision.
 
 ## Children
 CatoDrive is for adults aged 21 or older [CONFIRM MINIMUM AGE]. We do not knowingly collect information from children under 13 (or under 16 for sale or sharing), and delete it if we learn we have.
@@ -86,7 +86,7 @@ These terms are an agreement between you and **[LEGAL ENTITY NAME]** ("CatoDrive
 CatoDrive is a marketplace platform. Hosts (owners of vehicles, including fleets and partners) offer vehicles; guests rent them. Unless a listing says the vehicle is operated by CatoDrive, the rental is between the host and the guest, and CatoDrive is not the owner, lessor or insurer of the vehicle.
 
 ## Accounts and eligibility
-You must be at least [MINIMUM AGE] and able to form a binding contract, provide accurate information and keep your credentials secure. Guests must hold a valid driver's licence and pass identity verification; we may require re-verification at any time. We may refuse, suspend or close accounts to protect safety, comply with law or prevent fraud.
+You must be at least [MINIMUM AGE] and able to form a binding contract, provide accurate information and keep your credentials secure. Guests must hold a valid driver's license and pass identity verification; we may require re-verification at any time. We may refuse, suspend or close accounts to protect safety, comply with law or prevent fraud.
 
 ## Hosts
 Hosts must own or be authorised to list each vehicle, keep it safe, registered, insured as required and free of open safety recalls, describe it accurately, keep photos and odometer information current, and hand it over as booked. A host must complete the handover inspection before the trip starts. Hosts may not discriminate unlawfully.

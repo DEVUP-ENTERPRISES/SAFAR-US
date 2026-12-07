@@ -73,14 +73,14 @@ export default function AdminUsersPage() {
       description: (
         <>
           <strong>{label(u)}</strong> will be permanently banned. Upcoming bookings are cancelled with a full refund,
-          their cars are unlisted, and their email, phone, licence and devices are blocked so they can’t sign up again.
+          their cars are unlisted, and their email, phone, license and devices are blocked so they can’t sign up again.
           Use suspension instead if this may be temporary.
         </>
       ),
       confirmLabel: 'Ban user',
       tone: 'destructive',
       requireText: 'BAN',
-      reason: { label: 'Reason (recorded)', placeholder: 'e.g. Fraudulent identity; licence belongs to someone else', required: true },
+      reason: { label: 'Reason (recorded)', placeholder: 'e.g. Fraudulent identity; license belongs to someone else', required: true },
     });
     if (ok) setUserStatus.mutate({ id: u._id, s: 'banned', reason });
   };

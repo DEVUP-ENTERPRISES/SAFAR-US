@@ -151,7 +151,7 @@ function TollRow({ t, cars }: { t: TollTransaction; cars: Map<string, Car> }) {
         </p>
       </div>
       <div className="min-w-[10rem] text-xs text-muted-foreground">
-        <p>{t.vehicleId ? carName(cars.get(t.vehicleId)) : 'Car not recognised'}</p>
+        <p>{t.vehicleId ? carName(cars.get(t.vehicleId)) : 'Car not recognized'}</p>
         {t.bookingId && <p>Booking {t.bookingId.slice(0, 8)}</p>}
         {t.note && <p>{t.note}</p>}
       </div>
@@ -192,7 +192,7 @@ function CarTag({ car }: { car: Car }) {
       <span className="w-24 font-mono text-xs">{car.registrationNumber ?? 'no plate'}</span>
       <Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="TollTag ID (optional)" className="max-w-[13rem]" />
       <Button size="sm" variant="outline" disabled={(car.tollTagId ?? '') === tag.trim()} loading={save.isPending} onClick={() => save.mutate()}>Save</Button>
-      <span className="text-xs text-muted-foreground">{car.tollTagId ? 'Tracked by tag and plate' : 'Tracked by licence plate'}</span>
+      <span className="text-xs text-muted-foreground">{car.tollTagId ? 'Tracked by tag and plate' : 'Tracked by license plate'}</span>
     </div>
   );
 }
@@ -318,7 +318,7 @@ export default function TollsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Cars and TollTags</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">Tolls are matched by licence plate. Add a car’s TollTag ID to match by tag as well.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Tolls are matched by license plate. Add a car’s TollTag ID to match by tag as well.</p>
         </CardHeader>
         <CardContent>
           {carsQ.isLoading && <Skeleton className="h-24 w-full rounded-lg" />}

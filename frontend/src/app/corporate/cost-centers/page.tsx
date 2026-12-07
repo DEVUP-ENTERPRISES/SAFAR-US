@@ -35,7 +35,7 @@ export default function CostCentersPage() {
 
       {centers.isLoading && <Skeleton className="h-40 w-full" />}
 
-      {centers.isError && <ErrorState message="We couldn’t load cost centres." retry={() => void centers.refetch()} />}
+      {centers.isError && <ErrorState message="We couldn’t load cost centers." retry={() => void centers.refetch()} />}
       {centers.data && centers.data.length === 0 && <EmptyState title="No cost centers yet" description="Create budget buckets to track team spend." />}
       {centers.data && centers.data.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

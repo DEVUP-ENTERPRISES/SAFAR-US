@@ -59,7 +59,7 @@ export const PARTNER_DOC_CATEGORIES: { value: PartnerDocCategory; label: string 
   { value: 'registration', label: 'Registration and inspection' },
   { value: 'title', label: 'Title or loan papers' },
   { value: 'w9', label: 'Tax form (W-9 / W-8BEN)' },
-  { value: 'kyc', label: 'Driver’s licence or ID' },
+  { value: 'kyc', label: 'Driver’s license or ID' },
 ];
 
 export const DOC_CATEGORY_LABEL: Record<string, string> = {
@@ -67,7 +67,7 @@ export const DOC_CATEGORY_LABEL: Record<string, string> = {
   registration: 'Registration and inspection',
   title: 'Title or loan papers',
   w9: 'Tax form',
-  kyc: 'Driver’s licence or ID',
+  kyc: 'Driver’s license or ID',
   claim: 'Claim evidence',
   pollution: 'Emissions',
   fitness: 'Fitness',

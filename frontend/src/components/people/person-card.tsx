@@ -52,7 +52,7 @@ export function PersonCard({ person, isLoading, isError, actions, className, tit
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>Email {person.emailVerified ? 'confirmed' : 'not confirmed'}</span>
         <span>Phone {person.phoneVerified ? 'confirmed' : 'not confirmed'}</span>
-        {person.licenceValid === false && <span className="font-medium text-destructive">Licence expired</span>}
+        {person.licenceValid === false && <span className="font-medium text-destructive">License expired</span>}
         {person.age != null && <span>Age {person.age}</span>}
         {t.withThisHost != null && t.withThisHost > 0 && <span>{t.withThisHost} trip{t.withThisHost === 1 ? '' : 's'} with you</span>}
       </p>

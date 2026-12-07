@@ -14,7 +14,7 @@ Full legal name: {{partner_name}}
 Email: {{partner_email}}
 Phone: {{partner_phone}}
 Mailing address: {{partner_address}}
-Driver's licence: {{licence}}
+Driver's license: {{licence}}
 
 VEHICLE
 Vehicle: {{vehicle}}
@@ -35,7 +35,7 @@ Exhibit G - Insurance Waiver (only if the Partner declines CatoDrive's fleet cov
 The separate Non-Disclosure Agreement signed by the Partner also applies.
 
 3. PARTNER DOCUMENTS
-Before the vehicle is activated the Partner provides, through the Partner portal: a government photo ID or driver's licence (or completes the online ID check); the vehicle title or loan papers with the lender's details; current Texas registration in the Partner's name with a passed state inspection; the current personal auto insurance declarations page; and IRS Form W-9 (or W-8BEN for a non-U.S. person). The Partner also hands over two working keys or fobs, any wheel-lock key, and any charging cable and manufacturer accessories.
+Before the vehicle is activated the Partner provides, through the Partner portal: a government photo ID or driver's license (or completes the online ID check); the vehicle title or loan papers with the lender's details; current Texas registration in the Partner's name with a passed state inspection; the current personal auto insurance declarations page; and IRS Form W-9 (or W-8BEN for a non-U.S. person). The Partner also hands over two working keys or fobs, any wheel-lock key, and any charging cable and manufacturer accessories.
 The Partner keeps the registration, inspection and personal insurance current for the whole term and uploads renewals before they expire. A vehicle whose required documents have expired is paused until they are renewed.
 
 4. INTAKE AND CONDITION REPORT (EXHIBIT A)

@@ -100,7 +100,7 @@ function WheelbaseCard({ wb, currency }: { wb: NonNullable<AdminBookingOverview[
         <p className="py-2 text-sm text-muted-foreground">No payment read from Wheelbase yet.</p>
       )}
       <Line label="Deposit" value={wb.deposit ? `${usd(wb.deposit.amountCents)}, ${wb.deposit.status.replace(/_/g, ' ')}${wb.deposit.claimedCents ? ` (${usd(wb.deposit.claimedCents)} claimed)` : ''}` : 'None held'} />
-      <Line label="Licence check" value={wb.licenceCleared === true ? 'Every driver verified' : wb.licenceCleared === false ? 'Not finished' : 'Not read yet'} />
+      <Line label="License check" value={wb.licenceCleared === true ? 'Every driver verified' : wb.licenceCleared === false ? 'Not finished' : 'Not read yet'} />
       {wb.claim && <Line label="Damage claim" value={`${CLAIM_STATUS[wb.claim.status] ?? wb.claim.status}${wb.claim.wheelbaseClaimNumber ? ` · #${wb.claim.wheelbaseClaimNumber}` : ''}`} />}
     </Section>
   );
@@ -274,7 +274,7 @@ export default function AdminBookingDetailPage() {
   const viewId = async () => {
     const { ok, reason } = await confirm({
       title: `View ${g.name}'s ID?`,
-      description: 'The driving licence and selfie open for a few minutes, stamped with your name. Your reason and every view are recorded in the audit log.',
+      description: 'The driver’s license and selfie open for a few minutes, stamped with your name. Your reason and every view are recorded in the audit log.',
       confirmLabel: 'View ID',
       reason: { label: 'Why do you need to see it?', placeholder: 'e.g. Damage claim, police request, host reported a mismatch', required: true },
     });
@@ -287,7 +287,7 @@ export default function AdminBookingDetailPage() {
       description: 'Only clear this after you have checked the guest yourself (for example a video call against their ID). The host can then start the trip.',
       confirmLabel: 'Clear and allow pickup',
       tone: 'destructive',
-      reason: { label: 'How did you confirm it?', placeholder: 'e.g. Video call, matched licence and selfie', required: true },
+      reason: { label: 'How did you confirm it?', placeholder: 'e.g. Video call, matched license and selfie', required: true },
     });
     if (ok) clear.mutate(reason);
   };
@@ -325,7 +325,7 @@ export default function AdminBookingDetailPage() {
             <div className="flex flex-wrap items-start justify-between gap-3 pb-2">
               <div className="min-w-0">
                 <p className="text-xl font-semibold">{g.name}</p>
-                {g.identity.verifiedName && <p className="text-sm text-muted-foreground">Name on licence: {g.identity.verifiedName}</p>}
+                {g.identity.verifiedName && <p className="text-sm text-muted-foreground">Name on license: {g.identity.verifiedName}</p>}
               </div>
               <Badge tone={idStatus.tone}>
                 {g.identity.status === 'approved' && <BadgeCheck className="me-1 h-3.5 w-3.5" aria-hidden />}{idStatus.label}
@@ -341,13 +341,13 @@ export default function AdminBookingDetailPage() {
               <div className="min-w-0">
                 <Line label="Age" value={g.identity.age} />
                 <Line label="Date of birth" value={g.identity.dob ? formatDay(g.identity.dob) : undefined} />
-                <Line label="Licence expires" value={g.identity.licenceExpiry ? formatDay(g.identity.licenceExpiry) : undefined} />
+                <Line label="License expires" value={g.identity.licenceExpiry ? formatDay(g.identity.licenceExpiry) : undefined} />
                 <Line label="ID verified on" value={g.identity.verifiedAt ? formatDate(g.identity.verifiedAt) : undefined} />
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-4">
               {g.identity.photos.length > 0 && g.identity.photosReadable ? (
-                <Button loading={openId.isPending} onClick={viewId}><IdCard className="me-2 h-4 w-4" aria-hidden /> View licence and selfie</Button>
+                <Button loading={openId.isPending} onClick={viewId}><IdCard className="me-2 h-4 w-4" aria-hidden /> View license and selfie</Button>
               ) : (
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Lock className="h-4 w-4" aria-hidden />

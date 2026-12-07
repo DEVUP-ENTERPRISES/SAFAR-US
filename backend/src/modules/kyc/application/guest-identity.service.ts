@@ -5,8 +5,8 @@ import { logger } from '../../../infrastructure/logging/logger';
 
 export const ID_PHOTO_LABEL: Record<IdPhoto, string> = {
   selfie: 'Selfie',
-  licence_front: 'Driving licence (front)',
-  licence_back: 'Driving licence (back)',
+  licence_front: 'Driver’s license (front)',
+  licence_back: 'Driver’s license (back)',
 };
 
 /** The storage key behind an uploaded file's URL (CDN path or /media/view?key=). */

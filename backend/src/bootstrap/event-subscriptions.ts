@@ -94,7 +94,7 @@ async function bookingTerms(bookingId: string): Promise<string[] | undefined> {
       terms.push(`A refundable security deposit hold is placed on your card before pickup${cfg.deposit.requiredAtHandover ? ' and is required to start the trip' : ''}. It is released after the trip once the car is checked.`);
     }
     terms.push(
-      'Only the verified driver on this booking may drive. Bring the driver’s licence you verified.',
+      'Only the verified driver on this booking may drive. Bring the driver’s license you verified.',
       `Shortly before pickup your host sees the photo from your ID check, to confirm it is you at the car. If they cannot, the trip is held until our team confirms your identity.`,
       'The vehicle is tracked for safety and recovery, as set out in the terms and conditions.',
       'Return the car on time and in the condition you received it. Late returns, tolls, tickets, fuel and damage are charged as set out in the terms and conditions, including toll and ticket notices that arrive after your trip.',
@@ -426,7 +426,7 @@ export function registerEventSubscribers(): void {
         priority: 'critical',
         deepLink: '/account/verify-identity',
         templateKey: 'booking.verification_reminder',
-        title: 'Verify your licence to keep your trip',
+        title: 'Verify your license to keep your trip',
         body: `Finish your identity check by ${by} or the booking will be released. You haven’t been charged.`,
         data: { bookingId: p.bookingId },
       });
@@ -438,7 +438,7 @@ export function registerEventSubscribers(): void {
       deepLink: `/bookings/${p.bookingId}`,
       templateKey: 'booking.reminder',
       title: 'Your trip is coming up',
-      body: 'Your CatoDrive trip starts within 24 hours. Bring your driver’s licence, and place your security deposit from your booking page before pickup if you haven’t yet.',
+      body: 'Your CatoDrive trip starts within 24 hours. Bring your driver’s license, and place your security deposit from your booking page before pickup if you haven’t yet.',
       actionLabel: 'View booking',
       data: { bookingId: p.bookingId },
       facts: await tripFacts(p.bookingId, 'guest'),

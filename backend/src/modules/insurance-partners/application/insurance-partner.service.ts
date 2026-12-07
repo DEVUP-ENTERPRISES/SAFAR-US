@@ -31,12 +31,12 @@ function assertOwnLicence(url: string, userId: string): void {
     const u = new URL(url);
     raw = decodeURIComponent(u.searchParams.get('key') ?? u.pathname);
   } catch {
-    throw new ValidationError('Upload the licence through the form');
+    throw new ValidationError('Upload the license through the form');
   }
   const parts = raw.split('/').filter(Boolean);
   const at = parts.indexOf('insurance');
   const parsed = at >= 0 ? parseKey(parts.slice(at).join('/')) : null;
-  if (!parsed || parsed.category !== 'insurance' || parsed.ownerId !== userId) throw new ValidationError('Upload the licence through the form');
+  if (!parsed || parsed.category !== 'insurance' || parsed.ownerId !== userId) throw new ValidationError('Upload the license through the form');
 }
 
 const states = (list: string[]) => [...new Set(list.map((s) => s.trim().toUpperCase()).filter((s) => /^[A-Z]{2}$/.test(s)))];

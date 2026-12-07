@@ -361,7 +361,7 @@ export default function HostTripDetailPage() {
               <Row
                 icon={<IdCard className="h-5 w-5" />}
                 title="Approved extra drivers"
-                subtitle={`${t.drivers.join(', ')}. Only they and the guest may drive. Check their licence at pickup too.`}
+                subtitle={`${t.drivers.join(', ')}. Only they and the guest may drive. Check their license at pickup too.`}
               />
             ) : null}
             <Row
@@ -429,7 +429,7 @@ export default function HostTripDetailPage() {
               title={`${t.vehicle.make} ${t.vehicle.model} ${t.vehicle.year || ''}`}
               action={{ label: 'View listing', href: `/ops/listings/${t.vehicle._id}` }}
             />
-            <Row title="Licence plate number" value={t.vehicle.plate ?? '-'} />
+            <Row title="License plate number" value={t.vehicle.plate ?? '-'} />
           </RowGroup>
 
           {t.status === 'completed' && !t.tripId && (
@@ -453,7 +453,7 @@ export default function HostTripDetailPage() {
         <div className="space-y-1">
           <div className="mt-6 rounded-lg border border-border bg-card p-5">
             <p className="font-semibold">Get help</p>
-            <p className="mt-1 text-sm text-muted-foreground">Help centre and contact support</p>
+            <p className="mt-1 text-sm text-muted-foreground">Help center and contact support</p>
             <Button className="mt-4 w-full" onClick={() => router.push('/support')}>
               <LifeBuoy className="h-4 w-4" /> Get help
             </Button>
@@ -474,7 +474,7 @@ export default function HostTripDetailPage() {
             <Row
               icon={<ShieldCheck className="h-5 w-5" />}
               title="Protection plan"
-              subtitle="Confirm the licence and take pre-trip photos to stay covered"
+              subtitle="Confirm the license and take pre-trip photos to stay covered"
               value={t.licenseConfirmed && t.photoCount > 0 ? 'Covered' : 'Action needed'}
             />
           </RowGroup>
@@ -553,7 +553,7 @@ export default function HostTripDetailPage() {
                 n={2}
                 title="Guest’s pickup code"
                 status={sCode}
-                lockedReason={inspectDone ? (t.wheelbase ? 'The guest hasn’t finished the licence check on Wheelbase yet.' : 'The guest hasn’t finished ID verification yet.') : 'Take the pickup photos first.'}
+                lockedReason={inspectDone ? (t.wheelbase ? 'The guest hasn’t finished the license check on Wheelbase yet.' : 'The guest hasn’t finished ID verification yet.') : 'Take the pickup photos first.'}
               >
                 {codeDone ? (
                   <p className="text-sm font-medium text-success">Guest verified - you can hand over the keys.</p>

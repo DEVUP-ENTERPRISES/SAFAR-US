@@ -58,7 +58,7 @@ export function UserMenu() {
     ...(programs.membership ? [{ href: '/membership', label: 'Membership', icon: Sparkles, inFooter: false }] : []),
     ...(programs.rewards ? [{ href: '/rewards', label: 'Rewards', icon: Gift, inFooter: false }] : []),
     { href: '/account', label: 'Account', icon: User, inFooter: true },
-    { href: '/help', label: 'Help centre', icon: BookOpen, inFooter: false },
+    { href: '/help', label: 'Help center', icon: BookOpen, inFooter: false },
     { href: '/support', label: 'Support', icon: LifeBuoy, inFooter: false },
   ];
 

@@ -376,7 +376,7 @@ const OPEN_STATES = ['pending', 'active'] as const;
 
 // Wheelbase's driver verification states, in words a guest or a host can act on.
 const DRIVER_STATUS: Record<string, string> = {
-  driver_verified: 'Licence verified',
+  driver_verified: 'License verified',
   pending_invitation: 'Not started: the driver has not opened the verification invite yet',
   waiting_on_renter: 'Waiting for the driver to finish verification',
   under_review: 'Being reviewed by Wheelbase',

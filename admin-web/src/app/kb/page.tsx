@@ -104,7 +104,7 @@ export default function AdminKbPage() {
             onClick={async () => {
               const { ok } = await confirm({
                 title: 'Delete this article?',
-                description: 'It will stop appearing in the help centre immediately.',
+                description: 'It will stop appearing in the help center immediately.',
                 confirmLabel: 'Delete',
                 tone: 'destructive',
               });
@@ -123,7 +123,7 @@ export default function AdminKbPage() {
       <PageHeader
         eyebrow="Help & safety"
         title="Help articles"
-        description="The articles guests and hosts read in the help centre. Write and publish them, and see which ones help."
+        description="The articles guests and hosts read in the help center. Write and publish them, and see which ones help."
         actions={<Button onClick={() => { setComposing((v) => !v); setEditingId(null); setDraft({ title: '', summary: '', category: 'general', body: '' }); }}>{composing ? 'Cancel' : 'New article'}</Button>}
       />
 
@@ -163,7 +163,7 @@ export default function AdminKbPage() {
                 onChange={(e) => setDraft({ ...draft, body: e.target.value })}
                 rows={10}
                 className="w-full rounded-lg border border-border bg-background p-3 text-sm"
-                placeholder={'Open your trip and tap **Add driver**.\n\n- They must verify their licence\n- Both drivers are covered'}
+                placeholder={'Open your trip and tap **Add driver**.\n\n- They must verify their license\n- Both drivers are covered'}
               />
             </Field>
             <Button

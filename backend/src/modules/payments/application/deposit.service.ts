@@ -142,7 +142,7 @@ export class DepositService {
       idempotencyKey: `deposit_${input.bookingId}`,
     });
 
-    logger.info({ bookingId: input.bookingId, amount: amount.amount }, 'deposit authorised');
+    logger.info({ bookingId: input.bookingId, amount: amount.amount }, 'deposit authorized');
     return { placed: true, amount };
   }
 

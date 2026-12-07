@@ -30,7 +30,7 @@ export const AGREEMENT_PLACEHOLDERS: { key: string; label: string }[] = [
   { key: 'partner_address', label: 'Mailing address' },
   { key: 'vehicle', label: 'Year / make / model / trim' },
   { key: 'vin', label: 'VIN' },
-  { key: 'plate', label: 'Licence plate & state' },
+  { key: 'plate', label: 'License plate & state' },
   { key: 'licence', label: 'Driver’s license (state and last 4)' },
   { key: 'payout_method', label: 'Payout method' },
   { key: 'zelle_handle', label: 'Zelle phone or email' },

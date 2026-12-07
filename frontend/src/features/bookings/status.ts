@@ -45,7 +45,7 @@ export const statusLabel = (s: BookingStatus | string) => STATUS_LABEL[s as Book
 
 /** What the guest does next, shown under each trip. */
 export const NEXT_STEP: Record<string, string> = {
-  pending_verification: 'Next: verify your licence before pickup - tap to continue',
+  pending_verification: 'Next: verify your license before pickup - tap to continue',
   pending_approval: 'Next: waiting for the host to accept',
   pending_payment: 'Next: finish your payment to lock in the trip',
   paid: 'Next: show your pickup code to the host at the car',
@@ -63,7 +63,7 @@ export const POLICY_LABEL = { flexible: 'Flexible', moderate: 'Moderate', strict
 /** The trip page's headline for each status, and what it means for the guest. */
 export const BOOKING_STATE: Record<string, { tone: StatusTone; label: string; detail: string }> = {
   pending_approval: { tone: 'warning', label: 'Waiting on the host', detail: 'The host has up to 24 hours to accept. Your card is only held, not charged; if they decline or don’t answer, the hold is released.' },
-  pending_verification: { tone: 'warning', label: 'Verifying your identity', detail: 'We’re confirming your licence. Your card is authorised but not charged.' },
+  pending_verification: { tone: 'warning', label: 'Verifying your identity', detail: 'We’re confirming your license. Your card is authorized but not charged.' },
   pending_payment: { tone: 'warning', label: 'Payment incomplete', detail: 'Your dates are held but the payment didn’t finish. This trip isn’t confirmed until it does.' },
   paid: { tone: 'success', label: 'Confirmed', detail: 'You’re booked. The host will meet you at pickup.' },
   confirmed: { tone: 'success', label: 'Confirmed', detail: 'You’re booked. The host will meet you at pickup.' },
@@ -94,8 +94,8 @@ export const TRIP_STAGE: Record<string, number> = {
 };
 
 export const TRIP_STEPS = [
-  { title: 'Trip requested', detail: 'Your dates are held and your card is authorised.' },
-  { title: 'Verify your identity', detail: 'Photograph your licence and take a selfie. Nothing is charged until this passes, and it must be done a few hours before pickup or the booking is released.' },
+  { title: 'Trip requested', detail: 'Your dates are held and your card is authorized.' },
+  { title: 'Verify your identity', detail: 'Photograph your license and take a selfie. Nothing is charged until this passes, and it must be done a few hours before pickup or the booking is released.' },
   { title: 'Host approval', detail: 'The host reviews and accepts your request.' },
   { title: 'Payment confirmed', detail: 'Your card is charged and the trip is locked in.' },
   { title: 'Pickup day', detail: 'We will communicate with you all the required information close to your pickup time.' },

@@ -19,7 +19,7 @@ export function TripCard({ trip }: { trip: HostTrip }) {
             <StatusPill tone={t.tone}>{t.label}</StatusPill>
             {trip.wheelbase && (
               <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-                Wheelbase{trip.wheelbase.licenceCleared === false && TRIP_ACTIVE.includes(trip.status) ? ' · licence check pending' : ''}
+                Wheelbase{trip.wheelbase.licenceCleared === false && TRIP_ACTIVE.includes(trip.status) ? ' · license check pending' : ''}
               </span>
             )}
           </div>

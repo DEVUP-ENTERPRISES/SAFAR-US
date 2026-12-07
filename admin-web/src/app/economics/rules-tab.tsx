@@ -38,7 +38,7 @@ export function RulesTab({ draft, set }: TabProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary" /> Additional drivers</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            Guests invite a driver by email. The driver signs in and passes the same licence, selfie and age check as the guest.
+            Guests invite a driver by email. The driver signs in and passes the same license, selfie and age check as the guest.
             The fee is charged to the guest&apos;s card only after the driver is approved, and refunded if the driver is removed before pickup.
             Turn this on only once your insurance covers extra drivers.
           </p>
@@ -104,7 +104,7 @@ export function RulesTab({ draft, set }: TabProps) {
             <Input type="number" min={1} max={50} value={draft.booking.maxOpenPendingPerGuest}
               onChange={(e) => set((d) => { d.booking.maxOpenPendingPerGuest = Number(e.target.value); })} />
           </Field>
-          <Field label="Licence cutoff (hours before pickup)" hint="Unverified bookings are released this long before pickup.">
+          <Field label="License cutoff (hours before pickup)" hint="Unverified bookings are released this long before pickup.">
             <Input type="number" min={0} max={72} value={draft.booking.verificationCutoffHours}
               onChange={(e) => set((d) => { d.booking.verificationCutoffHours = Number(e.target.value); })} />
           </Field>
@@ -112,7 +112,7 @@ export function RulesTab({ draft, set }: TabProps) {
             <Input type="number" min={0} max={500} step="0.5" value={(draft.booking.verificationLapseFeeCents ?? 0) / 100}
               onChange={(e) => set((d) => { d.booking.verificationLapseFeeCents = Math.round(Number(e.target.value) * 100); })} />
           </Field>
-          <Field label="Licence reminder (hours before pickup)" hint="One nudge to unverified guests.">
+          <Field label="License reminder (hours before pickup)" hint="One nudge to unverified guests.">
             <Input type="number" min={1} max={168} value={draft.booking.verificationReminderHours}
               onChange={(e) => set((d) => { d.booking.verificationReminderHours = Number(e.target.value); })} />
           </Field>
@@ -146,7 +146,7 @@ export function RulesTab({ draft, set }: TabProps) {
                 <Input type="number" min={15} max={600} value={draft.identityViewing.hostViewSeconds}
                   onChange={(e) => set((d) => { d.identityViewing!.hostViewSeconds = Number(e.target.value); })} />
               </Field>
-              <Field label="Staff ID view (seconds)" hint="How long a guest's licence and selfie stay open for staff each time.">
+              <Field label="Staff ID view (seconds)" hint="How long a guest's license and selfie stay open for staff each time.">
                 <Input type="number" min={30} max={1800} value={draft.identityViewing.adminViewSeconds}
                   onChange={(e) => set((d) => { d.identityViewing!.adminViewSeconds = Number(e.target.value); })} />
               </Field>

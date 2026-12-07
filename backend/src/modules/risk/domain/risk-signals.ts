@@ -83,7 +83,7 @@ export const SIGNAL_REASONS: Record<RiskSignal, string> = {
   email_unverified: 'Email not confirmed',
   phone_unverified: 'Phone not confirmed',
   voip_number: 'Virtual (VOIP) phone number',
-  duplicate_licence: 'This licence is already on another account',
+  duplicate_licence: 'This license is already on another account',
   duplicate_phone: 'This phone number is already on another account',
   identity_rejected_before: 'A previous identity check on this account failed',
   name_mismatch: 'Account name does not match the document',

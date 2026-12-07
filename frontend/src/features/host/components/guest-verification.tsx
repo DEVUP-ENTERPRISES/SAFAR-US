@@ -62,7 +62,7 @@ export function GuestVerification({
           <Fact label="Legal name" value={v?.verifiedName || '-'} />
           <Fact label="Age" value={v?.age != null ? String(v.age) : '-'} />
           <Fact
-            label="Licence expires"
+            label="License expires"
             value={v?.licenceExpiry ? formatDay(v.licenceExpiry) : 'Not recorded'}
             tone={v?.licenceValidThroughTrip === true ? 'ok' : expired ? 'bad' : undefined}
           />
@@ -72,16 +72,16 @@ export function GuestVerification({
 
       {confirmed ? (
         <p className="flex items-center gap-2 text-sm font-semibold text-success">
-          <IdCard className="h-4 w-4" /> Licence confirmed
+          <IdCard className="h-4 w-4" /> License confirmed
         </p>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
             {blocked
               ? expired
-                ? 'This licence expires before the trip ends, so the guest can’t drive it. Contact support.'
+                ? 'This license expires before the trip ends, so the guest can’t drive it. Contact support.'
                 : 'This guest hasn’t completed identity verification, so the trip can’t be handed over.'
-              : 'Ask to see the licence. Check the name, photo and expiry match what is shown above, then confirm.'}
+              : 'Ask to see the license. Check the name, photo and expiry match what is shown above, then confirm.'}
           </p>
           <Button
             size="lg"
@@ -91,7 +91,7 @@ export function GuestVerification({
             onClick={onToggle}
           >
             <IdCard className="h-4 w-4" />
-            {checked ? 'Licence confirmed - details match' : 'Details match - confirm licence'}
+            {checked ? 'License confirmed - details match' : 'Details match - confirm license'}
           </Button>
         </>
       )}

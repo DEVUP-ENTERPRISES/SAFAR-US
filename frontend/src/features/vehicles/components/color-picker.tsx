@@ -63,7 +63,7 @@ export function ColorPicker({
         })}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        {selected ? selected.label : 'Pick a colour'}
+        {selected ? selected.label : 'Pick a color'}
       </p>
     </div>
   );

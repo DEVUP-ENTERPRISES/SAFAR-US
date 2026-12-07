@@ -175,8 +175,8 @@ export class RiskService {
         licenceNumberHash: kyc.licenceNumberHash,
         userId: { $ne: input.userId },
       });
-      if (dupes > 0) add('duplicate_licence', `Licence on ${dupes} other account(s)`);
-      if (await DenyEntryModel.exists({ type: 'licence', valueHash: `kyc:${kyc.licenceNumberHash}` })) add('blacklisted', 'Licence belongs to a banned account');
+      if (dupes > 0) add('duplicate_licence', `License on ${dupes} other account(s)`);
+      if (await DenyEntryModel.exists({ type: 'licence', valueHash: `kyc:${kyc.licenceNumberHash}` })) add('blacklisted', 'License belongs to a banned account');
     }
     if (kyc?.status === 'rejected') add('identity_rejected_before');
 

@@ -146,7 +146,7 @@ export const tripEvidenceService = {
     if (booking.identityCheck) w.pair('Face check at handover', `${booking.identityCheck.result} on ${when(booking.identityCheck.at)}`);
     w.pair('Trip started', trip ? when(trip.handover.at) : 'not started');
     w.pair('Odometer / fuel at start', trip ? `${trip.handover.odometerStart ?? '-'} mi / ${trip.handover.fuelStart ?? '-'}%` : '-');
-    if (trip?.licenseCheck) w.pair('Licence checked at handover', `${trip.licenseCheck.verifiedName ?? ''} valid until ${trip.licenseCheck.licenceExpiry ? new Date(trip.licenseCheck.licenceExpiry).toLocaleDateString('en-US') : '-'}`);
+    if (trip?.licenseCheck) w.pair('License checked at handover', `${trip.licenseCheck.verifiedName ?? ''} valid until ${trip.licenseCheck.licenceExpiry ? new Date(trip.licenseCheck.licenceExpiry).toLocaleDateString('en-US') : '-'}`);
 
     w.heading('Changes to the trip');
     if (booking.extensions?.length) {

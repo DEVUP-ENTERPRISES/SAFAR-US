@@ -290,7 +290,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDat
       </Button>
 
       <div className="space-y-2 text-xs text-muted-foreground">
-        <p className="flex gap-2"><Lock className="h-3.5 w-3.5 shrink-0" />Next, on Wheelbase, our booking and insurance partner: choose your protection, pay, sign the rental agreement and confirm your driver’s licence.</p>
+        <p className="flex gap-2"><Lock className="h-3.5 w-3.5 shrink-0" />Next, on Wheelbase, our booking and insurance partner: choose your protection, pay, sign the rental agreement and confirm your driver’s license.</p>
         <p className="flex gap-2"><ShieldCheck className="h-3.5 w-3.5 shrink-0" />Every trip is insured through Wheelbase. Your trip shows in My trips.</p>
       </div>
     </div>

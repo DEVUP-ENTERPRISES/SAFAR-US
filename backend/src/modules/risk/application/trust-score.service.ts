@@ -156,7 +156,7 @@ export class TrustScoreService {
       .sort((a, b) => b.max - b.points - (a.max - a.points));
 
     const copy: Record<string, string> = {
-      verification: 'Finish verifying your email, phone and driver’s licence.',
+      verification: 'Finish verifying your email, phone and driver’s license.',
       trips: 'Complete a few more trips.',
       reviews: 'Trips rated by hosts build this — leave the car as you found it.',
       reliability: 'Avoid cancelling once a trip is confirmed.',

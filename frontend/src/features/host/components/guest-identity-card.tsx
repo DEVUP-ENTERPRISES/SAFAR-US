@@ -83,7 +83,7 @@ export function GuestIdentityCard({ bookingId }: { bookingId: string }) {
               <ScanFace className="mr-2 h-4 w-4" /> See the guest’s photo
             </Button>
           ) : (
-            <p className="text-sm text-muted-foreground">The guest’s photo isn’t available. Compare their name with their driving licence in person.</p>
+            <p className="text-sm text-muted-foreground">The guest’s photo isn’t available. Compare their name with their driver’s license in person.</p>
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button className="sm:flex-1" loading={check.isPending && check.variables === 'match'} onClick={() => check.mutate('match')}>

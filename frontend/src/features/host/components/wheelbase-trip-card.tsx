@@ -36,7 +36,7 @@ export function WheelbaseTripCard({ trip }: { trip: HostTrip & { wheelbase: NonN
     <>
       <SectionLabel>Booked through Wheelbase</SectionLabel>
       <p className="mb-2 text-sm text-muted-foreground">
-        Wheelbase took the payment and the deposit and checks the guest’s licence. Damage and extra costs go to Wheelbase as a claim.
+        Wheelbase took the payment and the deposit and checks the guest’s license. Damage and extra costs go to Wheelbase as a claim.
       </p>
       {trip.wheelbase.extensionRequest && <ExtensionRequest bookingId={trip.bookingId} reservationId={id} end={trip.wheelbase.extensionRequest.end} />}
       <Drivers reservationId={id} cleared={trip.wheelbase.licenceCleared} />
@@ -51,7 +51,7 @@ function Drivers({ reservationId, cleared }: { reservationId: string; cleared: b
   const summary = cleared === true ? 'Every driver is verified by Wheelbase' : 'Not verified yet. Wheelbase emailed the guest a link; the trip can’t start until it’s done.';
   return (
     <RowGroup>
-      <Row icon={<IdCard className={cleared ? 'h-5 w-5 text-success' : 'h-5 w-5 text-warning'} />} title="Driver’s licence" subtitle={summary} value={cleared ? 'Verified' : undefined} />
+      <Row icon={<IdCard className={cleared ? 'h-5 w-5 text-success' : 'h-5 w-5 text-warning'} />} title="Driver’s license" subtitle={summary} value={cleared ? 'Verified' : undefined} />
       {q.isLoading && <div className="p-4"><Skeleton className="h-4 w-1/2" /></div>}
       {q.isError && !ownerOnly(q.error) && <ErrorState message="Driver checks couldn’t load." retry={() => void q.refetch()} />}
       {q.data?.map((d) => (

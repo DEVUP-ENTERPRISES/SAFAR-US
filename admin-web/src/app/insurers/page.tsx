@@ -36,7 +36,7 @@ export default function InsurersPage() {
         </div>
       ),
     },
-    { header: 'Licence', cell: (i) => <span className="font-mono text-xs">{i.licenceNumber}</span> },
+    { header: 'License', cell: (i) => <span className="font-mono text-xs">{i.licenceNumber}</span> },
     { header: 'States', cell: (i) => <span className="text-xs">{i.licensedStates.join(', ')}</span> },
     { header: 'Applied', cell: (i) => <span className="text-xs">{formatDate(i.createdAt)}</span> },
     { header: 'Status', cell: (i) => <Badge tone={INSURER_STATUS[i.status].tone}>{INSURER_STATUS[i.status].label}</Badge> },

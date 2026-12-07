@@ -28,7 +28,7 @@ export function ArticleView({ slug }: { slug: string }) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         <ErrorState message="We couldn’t find that article." />
-        <div className="mt-4"><Link href="/help" className="text-sm font-medium text-primary underline">Back to help centre</Link></div>
+        <div className="mt-4"><Link href="/help" className="text-sm font-medium text-primary underline">Back to help center</Link></div>
       </div>
     );
   }

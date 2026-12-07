@@ -636,7 +636,7 @@ export class BookingService {
         booking.holdId,
       );
       if (!free) {
-        await this.systemCancel(booking._id, 'The dates were taken while we verified your licence');
+        await this.systemCancel(booking._id, 'The dates were taken while we verified your license');
         continue;
       }
 
@@ -665,7 +665,7 @@ export class BookingService {
         try {
           booking.holdId = await this.ensureHold(booking);
         } catch {
-          await this.systemCancel(booking._id, 'The dates were taken while we verified your licence');
+          await this.systemCancel(booking._id, 'The dates were taken while we verified your license');
           continue;
         }
         try {

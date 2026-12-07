@@ -61,7 +61,7 @@ export function WheelbaseTripPanel({ bookingId, reservationId, status }: { booki
         <CardHeader><CardTitle className="flex items-center gap-2 text-xl"><Lock className="h-5 w-5 text-primary" aria-hidden />Finish checkout on Wheelbase</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Your car is held. On Wheelbase, our booking and insurance partner, choose your protection, pay, sign the rental agreement and confirm your licence. This page confirms your trip the moment you finish.
+            Your car is held. On Wheelbase, our booking and insurance partner, choose your protection, pay, sign the rental agreement and confirm your license. This page confirms your trip the moment you finish.
           </p>
           <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm font-medium">
             <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden />
@@ -113,7 +113,7 @@ export function WheelbaseTripPanel({ bookingId, reservationId, status }: { booki
 }
 
 function LicenceLine({ cleared }: { cleared: boolean | null }) {
-  const text = cleared === true ? 'Driver’s licence verified' : cleared === false ? 'Licence check not finished. Wheelbase emailed you a link to finish it before pickup.' : 'Licence check starts once the trip is confirmed.';
+  const text = cleared === true ? 'Driver’s license verified' : cleared === false ? 'License check not finished. Wheelbase emailed you a link to finish it before pickup.' : 'License check starts once the trip is confirmed.';
   return (
     <p className="flex items-start gap-2 text-sm">
       <IdCard className={cleared ? 'mt-0.5 h-4 w-4 shrink-0 text-success' : 'mt-0.5 h-4 w-4 shrink-0 text-warning'} aria-hidden />

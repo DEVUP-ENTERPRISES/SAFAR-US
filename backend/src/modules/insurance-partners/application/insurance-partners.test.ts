@@ -59,10 +59,10 @@ describe('application and review', () => {
   });
 
   it('accepts only a licence file the applicant uploaded', async () => {
-    await expect(insurancePartnerService.apply('u3', { ...APPLICATION, licenceDoc: { url: 'https://evil.example/licence.pdf' } })).rejects.toThrow('Upload the licence');
+    await expect(insurancePartnerService.apply('u3', { ...APPLICATION, licenceDoc: { url: 'https://evil.example/licence.pdf' } })).rejects.toThrow('Upload the license');
     await expect(
       insurancePartnerService.apply('u3', { ...APPLICATION, licenceDoc: { url: 'https://cdn.catodrive.com/insurance/2026/10/someone-else/a.pdf' } }),
-    ).rejects.toThrow('Upload the licence');
+    ).rejects.toThrow('Upload the license');
     const ok = await insurancePartnerService.apply('u3', { ...APPLICATION, licenceDoc: { url: 'https://cdn.catodrive.com/insurance/2026/10/u3/a.pdf' } });
     expect(ok.licenceDoc?.url).toContain('/u3/');
   });

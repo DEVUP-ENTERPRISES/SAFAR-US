@@ -503,7 +503,7 @@ export class TripService {
       throw new ConflictError('This guest has not completed identity verification.', 'GUEST_NOT_VERIFIED');
     }
     if (kyc.licenceExpiry && new Date(kyc.licenceExpiry).getTime() < new Date(tripEnd).getTime()) {
-      throw new ConflictError('This guest’s licence expires before the trip ends.', 'LICENCE_EXPIRES_DURING_TRIP');
+      throw new ConflictError('This guest’s license expires before the trip ends.', 'LICENCE_EXPIRES_DURING_TRIP');
     }
     return {
       licenseConfirmed: true,
@@ -521,7 +521,7 @@ export class TripService {
     const { wheelbaseBookingService } = await import('../../insurance/application/wheelbase-booking.service');
     const { cleared, renterName } = await wheelbaseBookingService.driversCleared(reservationId);
     if (!cleared) {
-      throw new ConflictError('The guest hasn’t finished the licence check on Wheelbase. Ask them to open the link in their Wheelbase email, then start the trip.', 'LICENCE_NOT_CLEARED');
+      throw new ConflictError('The guest hasn’t finished the license check on Wheelbase. Ask them to open the link in their Wheelbase email, then start the trip.', 'LICENCE_NOT_CLEARED');
     }
     return { licenseConfirmed: true, licenseConfirmedAt: new Date(), licenseCheck: { by: byUserId, verifiedName: renterName } };
   }
