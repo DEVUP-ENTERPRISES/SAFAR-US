@@ -18,6 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Field } from '@/components/ui/field';
 import { InstallAppCard } from '@/features/pwa/install-app-card';
 import { BookingReadiness } from '@/features/account/booking-readiness';
+import { eligibilityApi } from '@/features/account/eligibility-api';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { enablePush } from '@/features/push/use-push';
@@ -27,7 +28,8 @@ function Account() {
   const router = useRouter();
   const confirm = useConfirm();
   const me = useQuery({ queryKey: ['me'], queryFn: () => accountApi.me() });
-  const kyc = useQuery({ queryKey: ['kyc-status'], queryFn: () => accountApi.kycStatus() });
+  const licenceBy = useQuery({ queryKey: ['eligibility'], queryFn: () => eligibilityApi.get(), retry: false });
+  const kyc = useQuery({ queryKey: ['kyc-status'], queryFn: () => accountApi.kycStatus(), enabled: !licenceBy.isPending && licenceBy.data?.licenceBy !== 'wheelbase' });
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: () => accountApi.sessions() });
   const refreshMe = () => qc.invalidateQueries({ queryKey: ['me'] });
 
@@ -105,6 +107,11 @@ function Account() {
       {/* Identity verification */}
       <section className="bg-muted/30 rounded-lg p-6 sm:p-8 border border-border/40">
         <h2 className="flex items-center gap-2 text-xl font-bold mb-6"><ShieldCheck className="h-6 w-6 text-primary" /> Identity verification</h2>
+        {licenceBy.data?.licenceBy === 'wheelbase' ? (
+          <p className="text-base font-medium text-muted-foreground">Your driver’s license and selfie are checked by Wheelbase, our booking partner, when you pay for your first trip. Nothing to do here.</p>
+        ) : licenceBy.isPending ? (
+          <Skeleton className="h-12 w-full" />
+        ) : (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
             <Badge tone={kycTone} className="mb-2 uppercase tracking-widest text-xs">{kyc.data?.status ?? '…'}</Badge>
@@ -119,6 +126,7 @@ function Account() {
             </Button>
           )}
         </div>
+        )}
       </section>
 
       {/* Profile */}
