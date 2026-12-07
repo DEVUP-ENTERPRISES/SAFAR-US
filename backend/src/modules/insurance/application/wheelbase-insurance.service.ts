@@ -31,17 +31,19 @@ export const CALENDAR_REF = 'wheelbase:calendar';
 export const MISSING_STATE = 'missing';
 const UPCOMING: BookingStatus[] = ['pending_verification', 'pending_payment', 'pending_approval', 'confirmed', 'paid'];
 
-export type InsuranceStatus = 'approved' | 'not_approved' | 'not_linked' | 'missing';
+export type InsuranceStatus = 'approved' | 'not_approved' | 'not_linked' | 'missing' | 'unlisted';
 
 /** One label for every screen: admin, the host panel and the car checklist read the same rule. */
 export function insuranceStatusOf(wb?: WheelbaseLink | null): InsuranceStatus {
   if (!wb?.rentalId) return 'not_linked';
   if (wb.insuranceState === MISSING_STATE || wb.found === false) return 'missing';
+  if (wb.live === false) return 'unlisted';
   return wb.insuranceState === 'approved' ? 'approved' : 'not_approved';
 }
 
 /** The booking rule, shared by checkout, pickup, search and the car page. */
 export function isInsuredForBooking(wb: WheelbaseLink | null | undefined, requireApproved: boolean): boolean {
+  if (wb?.live === false) return false;
   return !requireApproved || wb?.insuranceState === 'approved';
 }
 
@@ -66,6 +68,7 @@ export function linkFrom(l: WheelbaseListing, linkedBy: WheelbaseLink['linkedBy'
     planLabel: l.planLabel,
     minRenterAge: l.minRenterAge,
     found: true,
+    live: l.live,
     syncedAt: new Date(),
   };
 }
@@ -401,7 +404,7 @@ export const wheelbaseInsuranceService = {
   /** Added to every guest-facing car query so guests only see cars the booking rule would accept. */
   async guestVisibleFilter(): Promise<Record<string, unknown>> {
     const { insurance } = await platformConfigService.get();
-    return insurance?.requireApproved ? { 'wheelbase.insuranceState': 'approved' } : {};
+    return { 'wheelbase.live': { $ne: false }, ...(insurance?.requireApproved ? { 'wheelbase.insuranceState': 'approved' } : {}) };
   },
 
   /** The insurance rules at booking and at handover: the car must be approved (when required) and the driver old enough for its cover, by the verified ID's date of birth or else the profile's, at pickup. */

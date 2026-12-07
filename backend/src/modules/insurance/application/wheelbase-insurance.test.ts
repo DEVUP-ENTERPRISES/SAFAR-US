@@ -114,6 +114,34 @@ describe('wheelbase insurance sync', () => {
     expect(wb.missingSince).toBeUndefined();
   });
 
+  it('a car unlisted in Wheelbase disappears for guests and cannot be booked, and comes back when relisted', async () => {
+    listings.mockResolvedValue(WB.map((l) => ({ ...l, live: true })));
+    await VehicleModel.collection.insertOne({
+      _id: 'buick' as never, year: 2024, make: 'Buick', model: 'Envista', status: 'listed', verificationStatus: 'verified', hostId: TEST_HOST_ID, deletedAt: null,
+      pricing: { dailyPrice: 50 }, location: { type: 'Point', coordinates: [-96.8, 32.78], city: 'Dallas', state: 'TX' },
+    });
+    await wheelbaseInsuranceService.link('buick', 504956);
+    expect((await searchService.recommendFor('nobody')).map((v) => v._id)).toEqual(['buick']);
+
+    listings.mockResolvedValue(WB.map((l) => ({ ...l, live: l.id !== 504956 })));
+    await wheelbaseInsuranceService.sync();
+    const wb = (await VehicleModel.findById('buick').lean())!.wheelbase!;
+    expect(wb).toMatchObject({ live: false, insuranceState: 'approved', found: true });
+    expect(insuranceStatusOf(wb)).toBe('unlisted');
+    expect(await searchService.recommendFor('nobody')).toEqual([]);
+    expect(await vehicleService.getForViewer(undefined, 'buick')).toMatchObject({ bookable: false });
+    await expect(wheelbaseInsuranceService.assertInsurable('buick', 'guest', new Date())).rejects.toThrow('isn’t available to book');
+
+    // Even with the insurance rule off, Wheelbase's own listing switch decides.
+    insuranceCfg = { requireApproved: false };
+    expect(await searchService.recommendFor('nobody')).toEqual([]);
+
+    listings.mockResolvedValue(WB.map((l) => ({ ...l, live: true })));
+    await wheelbaseInsuranceService.sync();
+    expect(insuranceStatusOf((await VehicleModel.findById('buick').lean())!.wheelbase)).toBe('approved');
+    expect((await searchService.recommendFor('nobody')).map((v) => v._id)).toEqual(['buick']);
+  });
+
   it('an outage changes no car, is recorded, and alerts staff once when it lasts too long', async () => {
     insuranceCfg = { staleAlertHours: 24 };
     const emitted = jest.spyOn(eventBus, 'emit');

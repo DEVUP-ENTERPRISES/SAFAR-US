@@ -467,7 +467,7 @@ export interface Violation {
   createdAt: string;
 }
 
-export type InsuranceStatus = 'approved' | 'not_approved' | 'not_linked' | 'missing';
+export type InsuranceStatus = 'approved' | 'not_approved' | 'not_linked' | 'missing' | 'unlisted';
 
 export interface WheelbaseSyncResult {
   listings: number; updated: number; autoLinked: number; unmatched: number; missing: number; lapsed: number;

@@ -30,6 +30,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'not_linked', label: 'Not linked' },
   { key: 'not_approved', label: 'Not approved' },
   { key: 'missing', label: 'Missing' },
+  { key: 'unlisted', label: 'Unlisted' },
   { key: '', label: 'All' },
 ];
 
@@ -110,7 +111,7 @@ export default function CarInsurancePage() {
   }, [data]);
   const scoped = useMemo(() => (data?.cars ?? []).filter((c) => !hostId || c.host?.id === hostId), [data, hostId]);
   const counts = useMemo(() => {
-    const n = { approved: 0, not_approved: 0, not_linked: 0, missing: 0, bookable: 0 };
+    const n = { approved: 0, not_approved: 0, not_linked: 0, missing: 0, unlisted: 0, bookable: 0 };
     for (const c of scoped) {
       n[c.insurance] += 1;
       if (c.bookable) n.bookable += 1;
@@ -197,11 +198,12 @@ export default function CarInsurancePage() {
 
       {data && <SyncStatus data={data} onSync={() => sync.mutate()} syncing={sync.isPending} />}
 
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Cars by insurance">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" aria-label="Cars by insurance">
         <StatTile tone="success" label="Guests can book" value={q.data ? String(counts.bookable) : '–'} sub={`of ${scoped.length} cars`} />
         <StatTile tone={counts.not_linked ? 'warning' : 'default'} label="Not linked" value={q.data ? String(counts.not_linked) : '–'} />
         <StatTile tone={counts.not_approved ? 'destructive' : 'default'} label="Not approved" value={q.data ? String(counts.not_approved) : '–'} />
         <StatTile tone={counts.missing ? 'warning' : 'default'} label="Missing from Wheelbase" value={q.data ? String(counts.missing) : '–'} />
+        <StatTile label="Unlisted in Wheelbase" value={q.data ? String(counts.unlisted) : '–'} />
       </section>
 
       <div className="space-y-3">
