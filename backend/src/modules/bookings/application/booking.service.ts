@@ -2376,9 +2376,15 @@ export class BookingService {
     await BookingModel.updateOne({ _id: bookingId }, { cancellation: { by: 'system', role: 'system', at: new Date(), reason, refund } });
     const payload = { bookingId, guestId: booking.guestId, hostId: booking.hostId, vehicleId: booking.vehicleId };
     if (to === 'declined') emit(EVENTS.BOOKING_DECLINED, bookingId, payload);
-    else if (to === 'expired') emit(EVENTS.BOOKING_EXPIRED, bookingId, payload);
+    else if (to === 'expired') emit(EVENTS.BOOKING_EXPIRED, bookingId, { ...payload, reason: (await this.wheelbasePaid(booking)) ? 'dates_taken' : 'payment' });
     else emit(EVENTS.BOOKING_CANCELLED, bookingId, { ...payload, cancelledBy: 'system', refund, refundBy: 'wheelbase' });
     return true;
+  }
+
+  private async wheelbasePaid(booking: BookingDoc): Promise<boolean> {
+    const { WheelbaseReservationModel } = await import('../../insurance/infrastructure/wheelbase-reservation.model');
+    const r = await WheelbaseReservationModel.findById(booking.wheelbaseReservationId).select('state money').lean<{ state?: string; money?: { paidCents?: number } }>();
+    return (r?.money?.paidCents ?? 0) > 0 || r?.state === 'active';
   }
 
   // Wheelbase holds the money, so it cancels the trip and refunds under the car's own policy; CatoDrive records who cancelled.

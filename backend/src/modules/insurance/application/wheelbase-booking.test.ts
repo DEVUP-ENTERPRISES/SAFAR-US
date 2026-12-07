@@ -424,6 +424,39 @@ describe('the CatoDrive booking follows Wheelbase to the end', () => {
     expect(api.transition).toHaveBeenCalledWith(17000001, 'decline', { reason: 'Payment window closed', notify: true });
   });
 
+  it('an unfinished checkout that runs out of time is not sent to Wheelbase, which refuses to close one', async () => {
+    const r = await wheelbaseBookingService.book(guestId, trip);
+    await WheelbaseReservationModel.updateOne({ _id: '17000001' }, { $set: { status: 'draft' } });
+    await BookingModel.updateOne({ _id: r.bookingId }, { $set: { status: 'expired' } });
+    await wheelbaseMirrorService.closeInWheelbase(r.bookingId!, 'Checkout not finished in time');
+    expect(api.transition).not.toHaveBeenCalled();
+  });
+
+  it('a guest can withdraw an unfinished checkout', async () => {
+    const r = await wheelbaseBookingService.book(guestId, trip);
+    await WheelbaseReservationModel.updateOne({ _id: '17000001' }, { $set: { status: 'draft' } });
+    emitted.length = 0;
+    await wheelbaseBookingService.cancelMine(guestId, '17000001');
+    expect(api.transition).not.toHaveBeenCalled();
+    expect(await bookingOf(r.bookingId!)).toMatchObject({ status: 'cancelled_guest' });
+    expect(events(EVENTS.BOOKING_CANCELLED)).toHaveLength(1);
+  });
+
+  it('Wheelbase closing an unpaid checkout tells the guest it wasn’t finished; a paid trip lost to taken dates says so', async () => {
+    const r = await wheelbaseBookingService.book(guestId, trip);
+    await WheelbaseReservationModel.updateOne({ _id: '17000001' }, { $set: { status: 'renter_withdrew', state: 'cancelled' } });
+    emitted.length = 0;
+    await wheelbaseMirrorService.onReservation((await WheelbaseReservationModel.findById('17000001').lean())!);
+    expect(await bookingOf(r.bookingId!)).toMatchObject({ status: 'expired' });
+    expect(events(EVENTS.BOOKING_EXPIRED)).toEqual([expect.objectContaining({ payload: expect.objectContaining({ reason: 'payment' }) })]);
+
+    await WheelbaseReservationModel.updateOne({ _id: '17000001' }, { $set: { status: 'approved', state: 'active', 'money.paidCents': 409 } });
+    await BookingModel.updateOne({ _id: r.bookingId }, { $set: { status: 'pending_payment' } });
+    emitted.length = 0;
+    await bookingService.settleExternal(r.bookingId!, 'expired', 'The dates were taken before payment arrived');
+    expect(events(EVENTS.BOOKING_EXPIRED)).toEqual([expect.objectContaining({ payload: expect.objectContaining({ reason: 'dates_taken' }) })]);
+  });
+
   it('paid in Wheelbase after CatoDrive let the trip go: cancelled in Wheelbase so the guest gets the money back', async () => {
     const r = await wheelbaseBookingService.book(guestId, trip);
     await BookingModel.updateOne({ _id: r.bookingId }, { $set: { status: 'expired' } });

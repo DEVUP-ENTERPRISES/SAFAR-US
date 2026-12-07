@@ -338,24 +338,31 @@ export function registerEventSubscribers(): void {
     if (!p.guestId) return; // older payloads carried only the id
 
     const verification = p.reason === 'verification';
+    const notice =
+      p.reason === 'payment'
+        ? { title: 'Your booking wasn’t finished', body: 'Checkout wasn’t completed in time, so we released the dates. You haven’t been charged — book again whenever you’re ready.' }
+        : p.reason === 'dates_taken'
+          ? { title: 'We couldn’t confirm your trip', body: 'Someone else booked these dates just before your payment came through, so we cancelled the trip and asked Wheelbase to refund you. Contact us if you don’t see the refund within a few days.' }
+          : verification
+            ? {
+                title: 'Your booking expired — verification incomplete',
+                body: p.feeCents
+                  ? `We couldn’t confirm your identity in time, so the dates were released. A $${(p.feeCents / 100).toFixed(2)} fee was kept from your card hold and the rest was released — finish verifying and book again.`
+                  : 'We couldn’t confirm your identity in time, so the dates were released. You haven’t been charged — finish verifying and book again.',
+              }
+            : { title: 'Your request expired', body: 'The host didn’t respond in time, so we released your request. You haven’t been charged — here are other cars for your dates.' };
     await notificationService.send({
       userId: p.guestId,
       priority: 'critical',
       deepLink: verification ? '/account/verify-identity' : '/search',
       templateKey: 'booking.expired',
-      title: verification ? 'Your booking expired — verification incomplete' : 'Your request expired',
-      body: verification
-        ? p.feeCents
-          ? `We couldn’t confirm your identity in time, so the dates were released. A $${(p.feeCents / 100).toFixed(2)} fee was kept from your card hold and the rest was released — finish verifying and book again.`
-          : 'We couldn’t confirm your identity in time, so the dates were released. You haven’t been charged — finish verifying and book again.'
-        : 'The host didn’t respond in time, so we released your request. You haven’t been charged — here are other cars for your dates.',
+      ...notice,
       data: { bookingId: p.bookingId },
     });
     realtimeEmitter.toUser(p.guestId, RT.BOOKING_UPDATE, { bookingId: p.bookingId, status: 'expired' });
 
-    // A missed request is a host problem too — an unanswered booking is lost
-    // income and counts against their responsiveness.
-    if (p.hostId && !verification) {
+    // Only an unanswered request is the host's miss; an unfinished checkout or unclear identity never reached them.
+    if (p.hostId && (p.reason === 'no_response' || !p.reason)) {
       await notifyHost(
         p.hostId,
         'booking.expired',

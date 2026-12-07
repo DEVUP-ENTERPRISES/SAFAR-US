@@ -956,6 +956,8 @@ export const wheelbaseBookingService = {
       throw new ConflictError(isDraft(r.status) ? 'The guest hasn’t finished checkout yet, so there is nothing to answer.' : 'Only a request waiting for an answer can be approved or declined.', 'NOT_PENDING');
     }
     if (action === 'cancel' && r.state !== 'active' && r.state !== 'pending') throw new ConflictError('This booking is already closed.', 'BOOKING_CLOSED');
+    // Wheelbase refuses both decline and cancel on an unfinished checkout and nothing was charged, so it lapses there on its own.
+    if (action === 'cancel' && isDraft(r.status)) return { reservationId, status: r.status, state: r.state };
     if (action === 'approve' && isZeroHour(r)) {
       // A 0-hour trip is never approved: the guest pays a day but the agreement gives them no time. One fix is tried first.
       const fixed = await this.fixSameDay(reservationId);
