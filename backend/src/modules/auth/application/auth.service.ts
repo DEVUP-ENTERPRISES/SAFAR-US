@@ -51,15 +51,19 @@ export class AuthService {
       const { referralService } = await import('../../referral/application/referral.service');
       await referralService.attach(user._id, dto.referralCode).catch(() => undefined);
     }
-    // Fire-and-forget: the welcome email is a side effect, not part of the
-    // transaction — a slow or failing mail send must never fail signup.
-    emit(EVENTS.USER_REGISTERED, user._id, {
-      userId: user._id,
-      email: user.email,
-      firstName: user.firstName,
-      audience: dto.audience ?? 'guest',
-    });
+    this.welcome(user, dto.audience);
     return this.issueSession(user._id, user.email, user.roles, ctx);
+  }
+
+  // Every new account gets the welcome, however it signed up; a slow or failing send never fails the sign-up.
+  private welcome(user: { _id: string; email?: string; firstName?: string }, audience: RegisterDto['audience'] = 'guest'): void {
+    emit(EVENTS.USER_REGISTERED, user._id, { userId: user._id, email: user.email, firstName: user.firstName, audience });
+  }
+
+  private async createWelcomed(data: Parameters<typeof userRepository.create>[0]) {
+    const user = await userRepository.create(data);
+    this.welcome(user);
+    return user;
   }
 
   async login(dto: LoginDto, ctx?: AuthCtx): Promise<AuthResult> {
@@ -266,7 +270,7 @@ export class AuthService {
   async verifyPhoneOtp(phone: string, code: string, ctx?: AuthCtx, mfaToken?: string): Promise<AuthResult> {
     await otpService.verify('phone', phone, code);
     let user = await userRepository.findByPhone(phone);
-    if (!user) user = await userRepository.create({ phone, phoneVerified: true });
+    if (!user) user = await this.createWelcomed({ phone, phoneVerified: true });
     else await this.adoptVerifiedContact(user, 'phone');
     if (user.status !== 'active') throw new ForbiddenError('Account is not active');
     await this.assertMfa(user, mfaToken);
@@ -280,13 +284,13 @@ export class AuthService {
     }
     const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new UnauthorizedError('Invalid Google token');
-    const info = (await res.json()) as { aud?: string; email?: string; email_verified?: string };
+    const info = (await res.json()) as { aud?: string; email?: string; email_verified?: string; given_name?: string; family_name?: string };
     if (info.aud !== config.google.clientId || !info.email) throw new UnauthorizedError('Google token rejected');
     // An unverified Google email proves nothing, so it must never reach an existing account.
     if (String(info.email_verified) !== 'true') throw new UnauthorizedError('Google email is not verified');
 
     let user = await userRepository.findByEmail(info.email);
-    if (!user) user = await userRepository.create({ email: info.email, emailVerified: true });
+    if (!user) user = await this.createWelcomed({ email: info.email, emailVerified: true, firstName: info.given_name?.slice(0, 60) || undefined, lastName: info.family_name?.slice(0, 60) || undefined });
     else await this.adoptVerifiedContact(user, 'email');
     if (user.status !== 'active') throw new ForbiddenError('Account is not active');
     await this.assertMfa(user, mfaToken);
@@ -321,10 +325,7 @@ export class AuthService {
     }
 
     if (!user) {
-      user = await userRepository.create({
-        email: identity.email,
-        emailVerified: identity.emailVerified,
-      });
+      user = await this.createWelcomed({ email: identity.email, emailVerified: identity.emailVerified });
     }
     // Remember the subject so the next sign-in matches even if Apple withholds
     // the email, or the person later changes it.
@@ -339,7 +340,7 @@ export class AuthService {
   async verifyEmailOtp(email: string, code: string, ctx?: AuthCtx, mfaToken?: string): Promise<AuthResult> {
     await otpService.verify('login', email, code);
     let user = await userRepository.findByEmail(email);
-    if (!user) user = await userRepository.create({ email, emailVerified: true });
+    if (!user) user = await this.createWelcomed({ email, emailVerified: true });
     else await this.adoptVerifiedContact(user, 'email');
     if (user.status !== 'active') throw new ForbiddenError('Account is not active');
     await this.assertMfa(user, mfaToken);

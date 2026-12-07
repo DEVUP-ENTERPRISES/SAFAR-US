@@ -10,6 +10,9 @@ jest.mock('../../../infrastructure/cache/redis.client', () => ({
 }));
 
 import { authService } from './auth.service';
+import { otpService } from './otp.service';
+import { eventBus } from '../../../shared/events/event-bus';
+import { EVENTS } from '../../../core/events/event-names';
 import { tokenService } from './token.service';
 import { SessionModel } from '../infrastructure/session.model';
 import { sessionStore } from '../infrastructure/session.store';
@@ -168,5 +171,17 @@ describe('refresh & logout', () => {
     await expect(authService.revokeSession(a.user.id, bSid)).rejects.toThrow(/not your session/i);
     // b's session is untouched
     expect(await sessionStore.isActive(bSid)).toBe(true);
+  });
+});
+
+describe('welcome on every sign-up path', () => {
+  it('a new account made with an email code gets the welcome once; signing in again does not repeat it', async () => {
+    const welcomed: string[] = [];
+    eventBus.subscribe(EVENTS.USER_REGISTERED, (e) => { welcomed.push((e.payload as { email: string }).email); });
+    jest.spyOn(otpService, 'verify').mockResolvedValue(undefined as never);
+    await authService.verifyEmailOtp('new@x.com', '123456');
+    await authService.verifyEmailOtp('new@x.com', '123456');
+    await reg();
+    expect(welcomed).toEqual(['new@x.com', 'guest@x.com']);
   });
 });
