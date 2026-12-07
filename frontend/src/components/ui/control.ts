@@ -28,11 +28,11 @@ export const CONTROL_PADDING: Record<ControlSize, string> = {
 
 /** Border, fill, focus ring - everything except size. */
 export const CONTROL_SURFACE = cn(
-  'w-full rounded-sm border border-input bg-muted/30 font-medium transition-colors',
-  'placeholder:text-muted-foreground/70',
-  'focus-visible:outline-none focus-visible:border-primary/50 focus-visible:bg-background',
-  'focus-visible:ring-[4px] focus-visible:ring-primary/10',
-  'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted/50',
+  'w-full rounded-sm border border-input bg-card text-foreground transition-[border-color,box-shadow] duration-150',
+  'placeholder:text-muted-foreground/60 hover:border-foreground/30',
+  'focus-visible:outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15',
+  'aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive/15',
+  'disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground disabled:hover:border-input',
 );
 
 export function controlClasses(size: ControlSize = 'lg') {
