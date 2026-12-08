@@ -1,0 +1,19 @@
+# CatoDrive
+
+> CatoDrive is a car rental company in the Dallas–Fort Worth area of Texas. It rents cars from its own managed fleet, booked online, with delivery to a guest's door, hotel, DFW International Airport or Dallas Love Field.
+
+## Key facts
+- Service area: Dallas–Fort Worth, Texas, USA (cars are based in Irving, TX).
+- Fleet: SUVs, minivans and crossovers run by CatoDrive's own team, not individual hosts.
+- Booking: online at https://www.catodrive.com; price, protection and deposit are shown before payment.
+- Pickup: collect the car, or have it delivered to an address, hotel or airport terminal.
+- Drivers: a valid driver's license and identity check are required before pickup.
+- Car owners can join the Asset Partner program to have CatoDrive manage and rent their car.
+
+## Pages
+- [Browse cars](https://www.catodrive.com/search): live fleet, prices and availability
+- [How protection works](https://www.catodrive.com/insurance)
+- [Asset Partner program](https://www.catodrive.com/asset-partners)
+- [Help center](https://www.catodrive.com/help)
+- [About CatoDrive](https://www.catodrive.com/about)
+- [Contact](https://www.catodrive.com/contact)

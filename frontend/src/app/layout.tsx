@@ -5,6 +5,7 @@ import { Providers } from './providers';
 import { ConsentProvider } from '@/features/privacy/consent';
 import { AdTags, CookieConsent } from '@/features/privacy/cookie-consent';
 import { AppChrome } from '@/components/layout/app-chrome';
+import { JsonLd } from '@/components/seo/json-ld';
 
 /*
  * Three voices, not one.
@@ -50,10 +51,27 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.catodrive.com'
 // environment (this is exactly how it once rendered "CATO Drive" in
 // production: the env var was "CATO", and " Drive" got appended onto it).
 const BRAND = 'CatoDrive';
-const TAGLINE = `${BRAND} — rent the perfect car from local hosts`;
+const TAGLINE = `${BRAND} · Car rental in Dallas–Fort Worth, delivered to you`;
 const DESCRIPTION =
-  `${BRAND} is a peer-to-peer car rental marketplace: book a car from a trusted local host, ` +
-  `or earn by sharing yours. Verified hosts, protected trips, no rental counters.`;
+  `Rent a car in Dallas–Fort Worth from ${BRAND}’s own managed fleet. Delivered to your door, hotel, DFW Airport or Dallas Love Field. ` +
+  `Book online in minutes; price, protection and deposit shown before you pay.`;
+
+const ORGANIZATION = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRental',
+  name: BRAND,
+  url: SITE_URL,
+  logo: `${SITE_URL}/logos/cato-logo.png`,
+  image: `${SITE_URL}/logos/cato-logo.png`,
+  description: DESCRIPTION,
+  areaServed: [
+    { '@type': 'City', name: 'Dallas', containedInPlace: { '@type': 'State', name: 'Texas' } },
+    { '@type': 'City', name: 'Fort Worth', containedInPlace: { '@type': 'State', name: 'Texas' } },
+    { '@type': 'City', name: 'Irving', containedInPlace: { '@type': 'State', name: 'Texas' } },
+    { '@type': 'Airport', name: 'Dallas/Fort Worth International Airport', iataCode: 'DFW' },
+    { '@type': 'Airport', name: 'Dallas Love Field', iataCode: 'DAL' },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -69,8 +87,8 @@ export const metadata: Metadata = {
   // Don't announce the generator/build tool.
   generator: null,
   keywords: [
-    'CatoDrive', 'car rental', 'rent a car', 'peer to peer car rental',
-    'car sharing', 'book a car', 'local car rental', 'host your car', 'car hire',
+    'CatoDrive', 'car rental Dallas', 'car rental Fort Worth', 'DFW airport car rental', 'Dallas Love Field car rental',
+    'car rental Irving TX', 'car delivery rental Dallas', 'SUV rental Dallas', 'minivan rental Dallas',
   ],
   category: 'travel',
   referrer: 'strict-origin-when-cross-origin',
@@ -128,6 +146,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable}`}
     >
       <body className="flex min-h-screen flex-col font-sans antialiased overflow-x-clip">
+        <JsonLd data={ORGANIZATION} />
         <LenisProvider>
           <Providers>
             {/* Consumer chrome for the marketplace; the admin console supplies
