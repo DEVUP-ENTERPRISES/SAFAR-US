@@ -9,6 +9,7 @@ import { ValidationError } from '../../../core/errors/app-error';
 import { AssetPartnerApplicationModel } from '../infrastructure/asset-partner-application.model';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { toCsv } from '../../../shared/utils/csv';
+import { partnerGross, PARTNER_GROSS_FIELDS, type GrossTrip } from './partner-gross';
 
 const usd = (cents: number) => `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -99,9 +100,10 @@ export const assetPartnerReportsService = {
       VehicleModel.find({ _id: { $in: ids } }).select('registrationNumber').lean<{ _id: string; registrationNumber?: string }[]>(),
       BookingModel.find({ vehicleId: { $in: ids }, status: 'completed', 'period.end': { $gte: new Date(Date.UTC(y, m - 1, 1)), $lt: new Date(Date.UTC(y, m, 1)) } })
         .sort({ 'period.start': 1 })
-        .select('vehicleId period delivery priceBreakdown.subtotal')
-        .lean<{ vehicleId: string; period: { start: Date; end: Date }; delivery?: { locationName?: string; address?: string }; priceBreakdown: { subtotal?: { amount: number } } }[]>(),
+        .select(`vehicleId period delivery ${PARTNER_GROSS_FIELDS}`)
+        .lean<({ vehicleId: string; period: { start: Date; end: Date }; delivery?: { locationName?: string; address?: string } } & GrossTrip)[]>(),
     ]);
+    const grossOf = await partnerGross(trips);
     const plate = new Map(cars.map((c) => [c._id, c.registrationNumber]));
     return s.lines.map((l) => ({
       vehicleId: l.vehicleId,
@@ -109,7 +111,7 @@ export const assetPartnerReportsService = {
       plate: plate.get(l.vehicleId),
       trips: trips
         .filter((t) => t.vehicleId === l.vehicleId)
-        .map((t) => ({ start: t.period.start, end: t.period.end, where: t.delivery?.locationName || t.delivery?.address || 'Picked up at the CatoDrive base', gross: t.priceBreakdown?.subtotal?.amount ?? 0 })),
+        .map((t) => ({ start: t.period.start, end: t.period.end, where: t.delivery?.locationName || t.delivery?.address || 'Picked up at the CatoDrive base', gross: grossOf(t) })),
     }));
   },
 

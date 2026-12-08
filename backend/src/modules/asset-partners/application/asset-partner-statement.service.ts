@@ -6,6 +6,7 @@ import type { AssetPartnerDoc } from '../infrastructure/asset-partner.model';
 import { AssetPartnerPayoutModel } from '../infrastructure/asset-partner-payout.model';
 import { MaintenanceModel } from '../../maintenance/infrastructure/maintenance.model';
 import { assetPartnerNoticeService } from './asset-partner-notice.service';
+import { partnerGross, PARTNER_GROSS_FIELDS, type GrossTrip } from './partner-gross';
 
 /**
  * What an Asset Partner is actually owed, worked out the way the published
@@ -148,13 +149,14 @@ export class AssetPartnerStatementService {
       status: 'completed',
       'period.end': { $gte: start, $lt: end },
     })
-      .select('vehicleId period.end priceBreakdown.subtotal.amount')
-      .lean<{ vehicleId: string; period: { end: Date }; priceBreakdown: { subtotal?: { amount: number } } }[]>();
+      .select(`vehicleId period.end ${PARTNER_GROSS_FIELDS}`)
+      .lean<({ vehicleId: string; period: { end: Date } } & GrossTrip)[]>();
+    const grossOf = await partnerGross(trips);
 
     const byVehicle = new Map<string, { trips: number; gross: number; fee: number }>();
     const ratesUsed = new Set<number>();
     for (const t of trips) {
-      const gross = t.priceBreakdown.subtotal?.amount ?? 0;
+      const gross = grossOf(t);
       const bps = rateAt(new Date(t.period.end)).managementFeeBps;
       ratesUsed.add(bps);
       const row = byVehicle.get(t.vehicleId) ?? { trips: 0, gross: 0, fee: 0 };

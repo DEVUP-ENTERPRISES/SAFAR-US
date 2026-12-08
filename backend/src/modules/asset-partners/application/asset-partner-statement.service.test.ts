@@ -12,6 +12,7 @@ import { assetPartnerService } from './asset-partner.service';
 import { AssetPartnerModel } from '../infrastructure/asset-partner.model';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
 import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
+import { WheelbaseReservationModel } from '../../insurance/infrastructure/wheelbase-reservation.model';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../../../testing/mongo';
 
 beforeAll(connectTestDb);
@@ -86,6 +87,31 @@ describe('asset partner statement', () => {
     expect(s.totals.insurance).toBe(13_700);
     expect(s.totals.detailing).toBe(5_000);
     expect(s.totals.net).toBe(200_000 - 40_000 - 13_700 - 5_000); // $1,413
+  });
+
+  it('counts what a Wheelbase trip earned the car, not the guest’s protection plan or Wheelbase’s fee', async () => {
+    const partner = await enrolPartner();
+    await addVehicle(partner._id, 'veh-1');
+    // Guest paid a $2,600 subtotal: $2,000 rental, $450 protection plan, $150 Wheelbase fee.
+    const trip = async (reservationId: string, carEarned?: number) => {
+      await BookingModel.create({
+        code: `T-${reservationId}`, guestId: 'guest-1', hostId: 'host-1', vehicleId: 'veh-1', status: 'completed',
+        paymentProvider: 'wheelbase', wheelbaseReservationId: reservationId,
+        period: { start: new Date(Date.UTC(2026, 7, 10)), end: new Date(Date.UTC(2026, 7, 12)) },
+        priceBreakdown: { days: 2, subtotal: { amount: 260_000, currency: 'USD' }, hostEarnings: { amount: 200_000, currency: 'USD' }, total: { amount: 280_000, currency: 'USD' }, currency: 'USD' },
+      });
+      if (carEarned !== undefined) {
+        await WheelbaseReservationModel.collection.insertOne({ _id: reservationId as never, rentalId: 1, status: 'returned', state: 'completed', period: { start: new Date(), end: new Date() }, amountCents: carEarned, currency: 'USD' });
+      }
+    };
+    // A later read added $120 of mileage, so the Wheelbase record wins over the figure saved at booking.
+    await trip('wb-1', 212_000);
+    // Not read back yet: the earnings saved at booking stand in.
+    await trip('wb-2');
+
+    const s = await assetPartnerStatementService.statement(partner, PERIOD);
+    expect(s.totals.gross).toBe(212_000 + 200_000);
+    expect(s.totals.managementFee).toBe(Math.round(212_000 * 0.2) + Math.round(200_000 * 0.2));
   });
 
   /*

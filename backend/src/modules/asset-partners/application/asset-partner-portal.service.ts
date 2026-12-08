@@ -9,6 +9,7 @@ import { NotFoundError, ForbiddenError } from '../../../core/errors/app-error';
 import { ReviewModel } from '../../reviews/infrastructure/review.model';
 import { ClaimModel } from '../../claims/infrastructure/claim.model';
 import type { PartnerVehicleSummary } from './asset-partner-application.service';
+import { partnerGross, PARTNER_GROSS_FIELDS, type GrossTrip } from './partner-gross';
 
 /**
  * The partner PORTAL — everything beyond the dashboard's front page: the
@@ -123,10 +124,8 @@ export class AssetPartnerPortalService {
       BookingModel.find({ vehicleId, status: { $in: COMPLETED } })
         .sort({ 'period.start': -1 })
         .limit(20)
-        .select('_id code status period priceBreakdown.subtotal')
-        .lean<
-          { _id: string; code: string; status: string; period: { start: Date; end: Date }; priceBreakdown: { subtotal: { amount: number } } }[]
-        >(),
+        .select(`_id code status period ${PARTNER_GROSS_FIELDS}`)
+        .lean<({ _id: string; code: string; status: string; period: { start: Date; end: Date } } & GrossTrip)[]>(),
       assetPartnerStatementService.history(partner, 6),
       BookingModel.find({ vehicleId, status: { $in: UPCOMING }, 'period.end': { $gte: now } })
         .sort({ 'period.start': 1 })
@@ -147,6 +146,7 @@ export class AssetPartnerPortalService {
         .select('type status createdAt amountClaimed amountApproved')
         .lean<{ type: string; status: string; createdAt: Date; amountClaimed?: number; amountApproved?: number }[]>(),
     ]);
+    const grossOf = await partnerGross(trips);
     // Overlapping time only, so a trip running into next month counts just its days in this one.
     const bookedMs = inMonth.reduce((sum, b) => sum + Math.max(0, Math.min(+new Date(b.period.end), +monthEnd) - Math.max(+new Date(b.period.start), +monthStart)), 0);
 
@@ -184,7 +184,7 @@ export class AssetPartnerPortalService {
         status: t.status,
         start: t.period.start,
         end: t.period.end,
-        gross: t.priceBreakdown?.subtotal?.amount ?? 0,
+        gross: grossOf(t),
       })),
       monthly,
       upcoming: coming.map((b) => ({ code: b.code, start: b.period.start, end: b.period.end, now: new Date(b.period.start) <= now && now <= new Date(b.period.end) })),
