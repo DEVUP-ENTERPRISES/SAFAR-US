@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  ShieldCheck, Zap, ArrowRight, CarFront, KeyRound, Route, BadgeCheck,
+  ShieldCheck, ArrowRight, CarFront, KeyRound, Route,
   Search, UserCheck, Lock, CreditCard, Ban, ClipboardList,
-  Plane, Star, Sparkles, CalendarCheck,
+  CalendarCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/ui/reveal';
@@ -62,12 +62,10 @@ const RESERVATION_TRUST = [
 export default function HomePage() {
   const facets = useFacets();
   const cities = facets.data?.cities ?? [];
-  const stats = facets.data?.stats;
   const [picked, setCity] = useState('');
   const active = cities.find((c) => c.city === picked) ?? cities[0];
   const city = active?.city ?? '';
   const trending = useTrending(active?.lng, active?.lat);
-  const carsLive = stats?.vehicles ?? 0;
 
   return (
     <div className="-mt-24">
@@ -102,23 +100,6 @@ export default function HomePage() {
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
                   Premium cars, managed by our own team, delivered to your door, hotel or terminal. Book online in minutes.
                 </p>
-              </Reveal>
-              <Reveal delay={200}>
-                <ul className="mt-7 flex flex-wrap gap-2 text-sm text-white/85">
-                  {carsLive > 0 && (
-                    <li className="hero-chip inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                      <CarFront className="h-4 w-4 text-primary" /> <span className="numeric font-semibold text-white">{carsLive}</span> cars ready to book
-                    </li>
-                  )}
-                  {stats && stats.ratingCount > 0 && stats.ratingAvg != null && (
-                    <li className="hero-chip inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                      <Star className="h-4 w-4 fill-current text-primary" /> <span className="numeric font-semibold text-white">{stats.ratingAvg.toFixed(2)}</span> from <span className="numeric">{stats.ratingCount.toLocaleString('en-US')}</span> reviews
-                    </li>
-                  )}
-                  <li className="hero-chip inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                    <Zap className="h-4 w-4 text-primary" /> Instant confirmation
-                  </li>
-                </ul>
               </Reveal>
             </div>
 
@@ -212,66 +193,6 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* ── Why CatoDrive: bento ─────────────────────────────────────────── */}
-        <section className="space-y-10">
-          <Reveal className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Why CatoDrive</p>
-            <h2 className="display mt-2 text-3xl text-foreground sm:text-4xl lg:text-5xl">
-              A rental company that works the way you travel.
-            </h2>
-          </Reveal>
-
-          <div className="grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
-            <Reveal className="lg:col-span-2 lg:row-span-2">
-              <div className="group relative isolate flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-lg bg-ink p-7 sm:p-10 lg:min-h-[520px]">
-                <div className="absolute inset-0 -z-10">
-                  <Image
-                    src="/newsections/business_travels.webp"
-                    alt="A CatoDrive car delivered at the airport"
-                    fill
-                    sizes="(min-width: 1024px) 66vw, 100vw"
-                    className="object-cover object-right transition-transform duration-[1400ms] ease-out group-hover:scale-105"
-                  />
-                  <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--ink))_0%,hsl(var(--ink))_42%,transparent_78%)]" />
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
-                </div>
-                <span className="grid h-12 w-12 place-items-center rounded-lg bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md">
-                  <Plane className="h-6 w-6" />
-                </span>
-                <h3 className="display mt-5 max-w-lg text-3xl text-white sm:text-4xl">Delivered at the airport.</h3>
-                <p className="mt-3 max-w-lg text-base leading-relaxed text-white/80">
-                  We deliver at DFW International and Dallas Love Field where airport rules allow. No shuttle, no satellite lot, no line.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={80}>
-              <BentoTile icon={ShieldCheck} title="Every car is managed by us">
-                Not a marketplace of strangers. Every car is owned by CatoDrive or our Asset Partners, and maintained by our own team.
-              </BentoTile>
-            </Reveal>
-            <Reveal delay={140}>
-              <BentoTile icon={BadgeCheck} title="Protection at checkout">
-                Choose a protection plan when you book. Coverage and deductible are shown before you pay.
-              </BentoTile>
-            </Reveal>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Reveal>
-              <BentoTile icon={Zap} title="Confirmed in minutes" tone="primary">
-                No waiting for someone to say yes. Your car is held for your dates as soon as checkout is done.
-              </BentoTile>
-            </Reveal>
-            <Reveal delay={80}>
-              <BentoTile icon={Sparkles} title="Ready before you arrive">
-                Every car is cleaned and checked by our team before every trip.
-              </BentoTile>
-            </Reveal>
-          </div>
-          <DisclosureNote ids={['airport', 'insurance']} />
-        </section>
-
         {/* ── How it works ───────────────────────────────────────────────── */}
         <section className="space-y-12">
           <Reveal className="max-w-xl">
@@ -306,6 +227,7 @@ export default function HomePage() {
               </Reveal>
             ))}
           </ol>
+          <DisclosureNote ids={['airport']} />
         </section>
 
         {/* ── Reservation scroll section ───────────────────────────────── */}
@@ -354,31 +276,6 @@ export default function HomePage() {
           </div>
         </Reveal>
 
-        {/* ── Closing CTA ────────────────────────────────────────────────── */}
-        <Reveal as="section" className="relative isolate overflow-hidden rounded-lg border border-border bg-card px-6 py-14 text-center sm:px-12 sm:py-20">
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 -z-10 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-          <h2 className="display mx-auto max-w-2xl text-3xl text-foreground sm:text-5xl">
-            Your next car is a few taps away.
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-base text-muted-foreground sm:text-lg">
-            Pick the exact car, choose pickup or delivery, and get your confirmation right away.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/search"
-              className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition-all hover:brightness-110 active:scale-95"
-            >
-              Find a car <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              href="/help"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-border px-7 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
-            >
-              How booking works
-            </Link>
-          </div>
-        </Reveal>
-
       </div>
     </div>
   );
@@ -418,19 +315,6 @@ function FleetShowcase({ cars, loading }: { cars: Vehicle[]; loading: boolean })
           </Link>
         );
       })}
-    </div>
-  );
-}
-
-function BentoTile({ icon: Icon, title, tone, children }: { icon: typeof Zap; title: string; tone?: 'primary'; children: React.ReactNode }) {
-  const primary = tone === 'primary';
-  return (
-    <div className={`group flex h-full flex-col rounded-lg border p-6 transition-all duration-300 hover:-translate-y-1 sm:p-7 ${primary ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-primary/40'}`}>
-      <span className={`grid h-11 w-11 place-items-center rounded-lg transition-transform duration-500 group-hover:scale-110 ${primary ? 'bg-primary-foreground/15 text-primary-foreground' : 'bg-primary/10 text-primary ring-1 ring-primary/20'}`}>
-        <Icon className="h-5 w-5" />
-      </span>
-      <h3 className={`display mt-5 text-xl ${primary ? 'text-primary-foreground' : 'text-foreground'}`}>{title}</h3>
-      <p className={`mt-2 text-sm leading-relaxed ${primary ? 'text-primary-foreground/85' : 'text-muted-foreground'}`}>{children}</p>
     </div>
   );
 }
