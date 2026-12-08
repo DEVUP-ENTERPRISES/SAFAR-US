@@ -12,6 +12,11 @@ process.env.EMAIL_API_KEY = '';
 // Same for paid map lookups: tests use the built-in stub.
 process.env.MAPBOX_TOKEN = '';
 process.env.GOOGLE_MAPS_API_KEY = '';
+// The local .env holds a live Wheelbase key; a test that forgets to mock the client must never read or approve real bookings.
+process.env.WHEELBASE_ACCESS_TOKEN = '';
+process.env.WHEELBASE_API_CLIENT_ID = '';
+process.env.WHEELBASE_API_SECRET = '';
+process.env.WHEELBASE_DEALER_ID = '';
 process.env.MONGO_URI = process.env.MONGO_TEST_URI ?? 'mongodb://127.0.0.1:27017/cato_test';
 process.env.REDIS_URL = 'redis://127.0.0.1:6379';
 process.env.JWT_ACCESS_SECRET = 'test_access_secret_0123456789abcdef';
