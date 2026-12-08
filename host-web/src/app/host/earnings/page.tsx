@@ -74,7 +74,7 @@ export default function EarningsPage() {
                 description: (
                   <>
                     You&apos;ll receive <strong>{money(net)}</strong> now instead of{' '}
-                    <strong>{money(data.pendingPayout)}</strong> after the hold window - a{' '}
+                    <strong>{money(data.pendingPayout)}</strong> after the hold window — a{' '}
                     <strong>{money(fee)}</strong> instant-payout fee. This cannot be undone.
                   </>
                 ),
@@ -99,7 +99,7 @@ export default function EarningsPage() {
       </Card>
 
       <Card className="rounded-lg">
-        <CardHeader><CardTitle>Revenue - last {data.monthly.length} months</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Revenue — last {data.monthly.length} months</CardTitle></CardHeader>
         <CardContent>
           <BarChart
             data={data.monthly.map((mo) => ({ label: mo.month.slice(5), value: mo.amount }))}

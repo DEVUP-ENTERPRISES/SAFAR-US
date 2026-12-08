@@ -63,14 +63,14 @@ export function HostCalendar() {
           <button
             onClick={() => setOffset((o) => o - 1)}
             className="rounded-lg border border-border p-1.5 transition-colors hover:bg-accent"
-            aria-label="Previous fortnight"
+            aria-label="Previous two weeks"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             onClick={() => setOffset((o) => o + 1)}
             className="rounded-lg border border-border p-1.5 transition-colors hover:bg-accent"
-            aria-label="Next fortnight"
+            aria-label="Next two weeks"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

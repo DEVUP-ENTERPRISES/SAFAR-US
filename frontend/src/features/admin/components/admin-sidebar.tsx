@@ -94,7 +94,7 @@ export function AdminSidebar() {
       // work down long tables and the nav has to stay reachable throughout.
       pinned
       top="3.5rem"
-      height="calc(100vh - 3.5rem)"
+      height="calc(100vh — 3.5rem)"
     />
   );
 }

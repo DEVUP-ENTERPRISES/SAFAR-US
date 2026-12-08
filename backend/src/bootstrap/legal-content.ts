@@ -31,15 +31,15 @@ This policy explains how **[LEGAL ENTITY NAME]** ("CatoDrive", "we", "us") handl
 To create and secure accounts; verify identity and driver eligibility; process bookings, deposits, refunds, charges and host payouts; run handover, trip and return workflows; send booking, safety and security messages; detect fraud and abuse; review damage claims and resolve disputes; provide support; improve the service; and meet legal obligations. We may use automated checks (for example fraud signals and AI-assisted comparison of check-in and return photos) to help our staff, and a person reviews outcomes that materially affect you.
 
 ## Who receives it
-- **Hosts and guests** see what is needed for a trip: name, profile photo, verification status, reviews, messages, booking details and the pickup address once a booking is confirmed. Hosts do not receive your licence images or payment details.
-- **Service providers** that act on our behalf: Stripe (payments, identity verification, payouts), Amazon Web Services (file storage), Firebase / Google (push notifications and Google sign-in), Google Maps and Mapbox (maps and address search), email and SMS delivery providers, an AI model provider (photos and text of a claim may be sent to compare trip condition and summarise evidence), a vehicle-history data provider, and error-monitoring tools.
+- **Hosts and guests** see what is needed for a trip: name, profile photo, verification status, reviews, messages, booking details and the pickup address once a booking is confirmed. Hosts do not receive your license images or payment details.
+- **Service providers** that act on our behalf: Stripe (payments, identity verification, payouts), Amazon Web Services (file storage), Firebase / Google (push notifications and Google sign-in), Google Maps and Mapbox (maps and address search), email and SMS delivery providers, an AI model provider (photos and text of a claim may be sent to compare trip condition and summarize evidence), a vehicle-history data provider, and error-monitoring tools.
 - **Legal and safety**: when required by law, to respond to valid legal process, to protect people and property, and to enforce our terms.
 - **Business transfers**: in a merger, sale or financing, subject to this policy.
 
-We do not sell your personal information, and we do not share it for cross-context behavioural advertising. We do not use third-party advertising trackers.
+We do not sell your personal information, and we do not share it for cross-context behavioral advertising. We do not use third-party advertising trackers.
 
 ## Identity verification and biometrics
-Identity checks are run by Stripe Identity, which compares your licence with a selfie. Stripe processes and stores that verification data under its own terms; CatoDrive receives the result and the verified name and date of birth. If we use our manual review instead, we store the licence and selfie images you capture so our staff can review them. You will see a notice before any capture. We do not build our own face-recognition templates.
+Identity checks are run by Stripe Identity, which compares your license with a selfie. Stripe processes and stores that verification data under its own terms; CatoDrive receives the result and the verified name and date of birth. If we use our manual review instead, we store the license and selfie images you capture so our staff can review them. You will see a notice before any capture. We do not build our own face-recognition templates.
 
 ## Location
 Precise location is used only when you allow it: to stamp inspection photos with where they were taken, and to show trip status. During a trip, hosts see the trip's status and, shortly before the return, the location needed to meet you; they do not see your location at other times. You can refuse location permission in your device settings, but some steps (such as stamped inspection photos) may then not be completable.
@@ -89,13 +89,13 @@ CatoDrive is a marketplace platform. Hosts (owners of vehicles, including fleets
 You must be at least [MINIMUM AGE] and able to form a binding contract, provide accurate information and keep your credentials secure. Guests must hold a valid driver's license and pass identity verification; we may require re-verification at any time. We may refuse, suspend or close accounts to protect safety, comply with law or prevent fraud.
 
 ## Hosts
-Hosts must own or be authorised to list each vehicle, keep it safe, registered, insured as required and free of open safety recalls, describe it accurately, keep photos and odometer information current, and hand it over as booked. A host must complete the handover inspection before the trip starts. Hosts may not discriminate unlawfully.
+Hosts must own or be authorized to list each vehicle, keep it safe, registered, insured as required and free of open safety recalls, describe it accurately, keep photos and odometer information current, and hand it over as booked. A host must complete the handover inspection before the trip starts. Hosts may not discriminate unlawfully.
 
 ## Guests
 Guests must be the approved driver (additional drivers only where allowed), drive lawfully and safely, keep to the pickup and return times, mileage, fuel and geographic limits of the booking, and return the vehicle in the condition it was received, allowing for normal wear. No smoking, racing, towing, off-road use, sub-renting, commercial delivery or illegal use unless the listing explicitly allows it.
 
 ## Bookings, payment and deposits
-Prices, fees, taxes, deposits and authorisation holds are shown before you book. Payments are processed by Stripe. We may charge the card or wallet on file for the booking, approved extensions, and post-trip charges such as late return, fuel, cleaning, tolls, tickets and damage, supported by evidence and within the limits shown in the app. A booking is confirmed when the host accepts (or instantly, where instant booking applies) and payment succeeds.
+Prices, fees, taxes, deposits and authorization holds are shown before you book. Payments are processed by Stripe. We may charge the card or wallet on file for the booking, approved extensions, and post-trip charges such as late return, fuel, cleaning, tolls, tickets and damage, supported by evidence and within the limits shown in the app. A booking is confirmed when the host accepts (or instantly, where instant booking applies) and payment succeeds.
 
 ## Handover, condition photos and return
 Each trip uses timestamped inspection photos taken live in the app before and after the trip. These photos are the reference for any later damage claim. Starting the trip may require a pickup code, host inspection and an odometer reading. A return completes when the host confirms it, or automatically after the confirmation window in the app if no issue is raised.

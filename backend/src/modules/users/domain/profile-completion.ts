@@ -32,7 +32,7 @@ export const PROFILE_FIELD_COPY: Record<ProfileField, string> = {
   firstName: 'Legal first name',
   lastName: 'Legal last name',
   dateOfBirth: 'Date of birth',
-  phone: 'Mobile number',
+  phone: 'Phone number',
   address: 'Home address',
   avatar: 'Profile photo',
   emergencyContact: 'Emergency contact',

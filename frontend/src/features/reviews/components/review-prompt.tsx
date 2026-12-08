@@ -62,7 +62,7 @@ export function ReviewPrompt({
           </span>
           <div>
             <p className="text-sm font-semibold">You rated {who} {mine.rating}★</p>
-            <p className="text-xs text-muted-foreground">Thanks - your review helps the community.</p>
+            <p className="text-xs text-muted-foreground">Thanks — your review helps the community.</p>
           </div>
         </CardContent>
       </Card>
@@ -109,7 +109,7 @@ export function ReviewPrompt({
           <Button disabled={rating === 0} loading={submit.isPending} onClick={() => submit.mutate()}>
             Submit review
           </Button>
-          {submit.isError && <span className="text-sm text-destructive">Couldn’t submit - try again.</span>}
+          {submit.isError && <span className="text-sm text-destructive">Couldn’t submit — try again.</span>}
         </div>
       </CardContent>
     </Card>

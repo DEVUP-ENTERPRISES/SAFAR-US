@@ -345,7 +345,7 @@ export default function VehicleDetailPage() {
               ) : (
                 <div>
                   <p className="text-[17px] font-medium">Unlimited distance</p>
-                  <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Drive as far as you like - no mileage cap on this car.</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Drive as far as you like — no mileage cap on this car.</p>
                 </div>
               )}
             </div>
@@ -492,7 +492,7 @@ export default function VehicleDetailPage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No reviews yet - be the first to book.</p>
+            <p className="text-sm text-muted-foreground">No reviews yet — be the first to book.</p>
           )}
         </div>
       </div>

@@ -130,7 +130,7 @@ function NotAppliedYet() {
           <p className="display text-xl">No application yet</p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
             Put the car you already own to work. We list it, price it, deliver it, clean it and
-            service it{fee !== undefined ? ` - you keep ${100 - fee / 100}% of every booking` : ''}.
+            service it{fee !== undefined ? ` — you keep ${100 - fee / 100}% of every booking` : ''}.
           </p>
         </div>
         <Link href="/onboarding">
@@ -376,7 +376,7 @@ function ApplicationCard({ app, isEarning }: { app: PartnerApplication; isEarnin
             </p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               We’ll photograph the car, confirm the agreement and complete the inspection. Your car
-              goes live straight after - nothing more is needed from you until we call.
+              goes live straight after — nothing more is needed from you until we call.
             </p>
           </div>
         )}

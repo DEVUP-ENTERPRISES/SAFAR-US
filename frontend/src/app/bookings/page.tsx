@@ -109,7 +109,7 @@ function BookingsList() {
                       // number, not "it depends on the policy".
                       setPreviewing(b._id);
                       let desc: ReactNode =
-                        'This cannot be undone - you would need to rebook.';
+                        'This cannot be undone — you would need to rebook.';
                       try {
                         const p = await bookingApi.cancellationPreview(b._id);
                         const policyLabel = POLICY_LABEL[p.policy];
@@ -120,7 +120,7 @@ function BookingsList() {
                               {p.isFullRefund ? (
                                 <>You’ll be refunded the <b>full {formatMoney(p.refund)}</b>.</>
                               ) : p.refund.amount > 0 ? (
-                                <>You’ll be refunded <b>{formatMoney(p.refund)}</b> - {formatMoney(p.nonRefundable)} is non-refundable under this host’s {policyLabel.toLowerCase()} policy.</>
+                                <>You’ll be refunded <b>{formatMoney(p.refund)}</b> — {formatMoney(p.nonRefundable)} is non-refundable under this host’s {policyLabel.toLowerCase()} policy.</>
                               ) : (
                                 <>This is <b>non-refundable</b> under this host’s {policyLabel.toLowerCase()} policy.</>
                               )}
@@ -130,7 +130,7 @@ function BookingsList() {
                                 A full refund was available until {new Date(p.fullRefundUntil).toLocaleString()}.
                               </span>
                             )}
-                            <span className="block text-xs text-muted-foreground">This cannot be undone - you would need to rebook.</span>
+                            <span className="block text-xs text-muted-foreground">This cannot be undone — you would need to rebook.</span>
                           </span>
                         );
                       } catch {
@@ -144,7 +144,7 @@ function BookingsList() {
                         description: desc,
                         confirmLabel: 'Cancel trip',
                         tone: 'destructive',
-                        reason: { label: 'Reason for cancelling', placeholder: 'e.g. Plans changed', required: true },
+                        reason: { label: 'Reason for canceling', placeholder: 'e.g. Plans changed', required: true },
                       });
                       if (ok) cancel.mutate({ id: b._id, reason });
                     }}

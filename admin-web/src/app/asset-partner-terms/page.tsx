@@ -73,7 +73,7 @@ export default function AdminAssetPartnerTermsPage() {
 
   const commit = async () => {
     const { ok } = await confirm({
-      title: 'Apply new partner programme terms?',
+      title: 'Apply new partner program terms?',
       description:
         'These figures drive every partner statement from the next one onward. Statements already issued keep the terms they were calculated under. Partners with negotiated overrides are unaffected.',
       confirmLabel: 'Apply live',
@@ -364,7 +364,7 @@ export default function AdminAssetPartnerTermsPage() {
           <CardContent>
             <p className="mb-4 text-sm text-muted-foreground">
               Calculated exactly the way a real statement is, so the effect of a change is visible before it
-              reaches a partner&apos;s cheque.
+              reaches a partner&apos;s check.
             </p>
             <table className="w-full text-sm">
               <tbody>
@@ -393,7 +393,7 @@ export default function AdminAssetPartnerTermsPage() {
             )}
             <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
               <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              These are programme defaults. A partner with negotiated terms on their own record overrides them,
+              These are program defaults. A partner with negotiated terms on their own record overrides them,
               and is not affected by changes here.
             </p>
           </CardContent>

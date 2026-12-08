@@ -14,7 +14,7 @@ export default function DeleteAccountInfoPage() {
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Delete your CatoDrive account</h1>
         <p className="text-muted-foreground">
-          This applies to the CatoDrive app, the CatoDrive Partner app and catodrive.com - it is one account.
+          This applies to the CatoDrive app, the CatoDrive Partner app and catodrive.com — it is one account.
         </p>
       </header>
 
@@ -54,7 +54,7 @@ export default function DeleteAccountInfoPage() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">What we have to keep</h2>
         <p className="text-sm">
-          Records the law requires - payments, receipts, tax and records tied to an insurance claim or a legal dispute - are
+          Records the law requires — payments, receipts, tax and records tied to an insurance claim or a legal dispute — are
           kept without your name attached, for as long as the law requires.
         </p>
       </section>

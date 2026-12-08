@@ -143,7 +143,7 @@ function Receipt() {
           <p className="font-mono">Booking ID · {t.bookingId}</p>
           <p className="mt-1">
             Issued by CatoDrive. Figures are the price locked at booking and never change afterward. Any refundable
-            security deposit is authorised separately and not included here. Scan the QR to confirm this receipt is genuine.
+            security deposit is authorized separately and not included here. Scan the QR to confirm this receipt is genuine.
           </p>
         </div>
       </div>

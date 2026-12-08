@@ -37,7 +37,7 @@ export default function AdminUsersPage() {
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: ['admin-list', '/admin/users'] });
       const parts = [
-        r.cancelledBookings.length ? `${r.cancelledBookings.length} upcoming booking(s) cancelled with a full refund` : '',
+        r.cancelledBookings.length ? `${r.cancelledBookings.length} upcoming booking(s) canceled with a full refund` : '',
         r.flaggedBookings.length ? `${r.flaggedBookings.length} booking(s) sent to ops to check` : '',
         r.inProgress.length ? `${r.inProgress.length} trip(s) still in progress` : '',
         r.carsUnlisted ? `${r.carsUnlisted} car(s) unlisted` : '',
@@ -72,7 +72,7 @@ export default function AdminUsersPage() {
       title: 'Permanently ban this user?',
       description: (
         <>
-          <strong>{label(u)}</strong> will be permanently banned. Upcoming bookings are cancelled with a full refund,
+          <strong>{label(u)}</strong> will be permanently banned. Upcoming bookings are canceled with a full refund,
           their cars are unlisted, and their email, phone, license and devices are blocked so they can’t sign up again.
           Use suspension instead if this may be temporary.
         </>

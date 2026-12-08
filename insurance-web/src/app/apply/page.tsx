@@ -23,7 +23,7 @@ import { ErrorState } from '@/components/ui/states';
 import { safeMessage } from '@/lib/utils/safe-message';
 
 const STEPS = [
-  { icon: FileCheck2, title: 'Your company', body: 'Tell us who you are and where you are licensed, and upload your licence.' },
+  { icon: FileCheck2, title: 'Your company', body: 'Tell us who you are and where you are licensed, and upload your license.' },
   { icon: ShieldCheck, title: 'Your plans', body: 'Set your own prices, deductibles, limits and where each plan applies. CatoDrive reviews each plan before guests see it.' },
   { icon: Wallet, title: 'Get paid', body: 'Guests buy your plans at checkout. Your premiums, less CatoDrive’s commission, build up in your own account and are paid out to your bank.' },
 ];
@@ -137,7 +137,7 @@ export default function ApplyPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Registered company name"><Input value={form.legalName} onChange={(e) => set('legalName', e.target.value)} /></Field>
               <Field label="Name guests see" hint="Shown next to your plans at checkout"><Input value={form.displayName} onChange={(e) => set('displayName', e.target.value)} /></Field>
-              <Field label="Licence or NAIC number"><Input value={form.licenceNumber} onChange={(e) => set('licenceNumber', e.target.value)} /></Field>
+              <Field label="License or NAIC number"><Input value={form.licenceNumber} onChange={(e) => set('licenceNumber', e.target.value)} /></Field>
               <Field label="Contact name"><Input value={form.contactName} onChange={(e) => set('contactName', e.target.value)} /></Field>
               <Field label="Contact email"><Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} /></Field>
               <Field label="Phone" hint="Optional"><Input type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} /></Field>
@@ -152,7 +152,7 @@ export default function ApplyPage() {
                 ))}
               </div>
             </Field>
-            <Field label="Licence certificate" hint="PDF or photo. Kept private; only CatoDrive staff see it.">
+            <Field label="License certificate" hint="PDF or photo. Kept private; only CatoDrive staff see it.">
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:border-primary/40">
                 <input type="file" accept={DOC_ACCEPT} className="hidden" disabled={uploading} onChange={(e) => { void uploadLicence(e.target.files?.[0]); e.target.value = ''; }} />
                 <Upload className="h-4 w-4" /> {uploading ? 'Uploading…' : form.licenceDoc ? 'Replace file' : 'Upload'}

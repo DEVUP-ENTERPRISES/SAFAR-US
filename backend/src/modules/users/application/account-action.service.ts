@@ -30,7 +30,7 @@ const USER_COPY: Partial<Record<AccountAction, { title: string; body: string }>>
   restricted: { title: 'Your CatoDrive account is limited', body: 'Some features are paused on your account while we look into something. Contact support if you have questions.' },
   under_review: { title: 'Your CatoDrive account is under review', body: 'We’re reviewing your account. You can still sign in, but new bookings are paused until we finish, usually within a day.' },
   suspended: { title: 'Your CatoDrive account is suspended', body: 'Your account is suspended for a safety or policy reason, so you can’t book or hand over cars. Contact support if you think this is a mistake.' },
-  banned: { title: 'Your CatoDrive account has been closed', body: 'Your account was closed for a serious safety or policy violation, and upcoming bookings were cancelled with a full refund. Contact support if you think this is a mistake.' },
+  banned: { title: 'Your CatoDrive account has been closed', body: 'Your account was closed for a serious safety or policy violation, and upcoming bookings were canceled with a full refund. Contact support if you think this is a mistake.' },
   active: { title: 'Your CatoDrive account is active again', body: 'Your account is back to normal. Thanks for your patience.' },
 };
 
@@ -102,7 +102,7 @@ export const accountActionService = {
         title: `Account ${status}: bookings need a look`,
         body: [
           `Reason: ${reason}`,
-          result.cancelledBookings.length ? `Cancelled with full refund: ${result.cancelledBookings.join(', ')}` : '',
+          result.cancelledBookings.length ? `Canceled with full refund: ${result.cancelledBookings.join(', ')}` : '',
           result.flaggedBookings.length ? `Check these upcoming bookings: ${result.flaggedBookings.join(', ')}` : '',
           result.inProgress.length ? `Trips in progress (car still out): ${result.inProgress.join(', ')}` : '',
           result.carsUnlisted ? `${result.carsUnlisted} listed car(s) unlisted.` : '',

@@ -36,7 +36,7 @@ export const LICENCE_BLOCKERS = new Set<EligibilityBlocker>(['identity_not_submi
 export const BLOCKER_COPY: Record<EligibilityBlocker, string> = {
   account_suspended: 'This account is suspended.',
   email_unverified: 'Confirm your email address.',
-  phone_unverified: 'Confirm your mobile number.',
+  phone_unverified: 'Confirm your phone number.',
   identity_not_submitted: 'Add your driver’s license and a selfie.',
   identity_pending: 'We’re reviewing your license — usually under 2 hours.',
   identity_rejected: 'Your license could not be verified. Please resubmit.',

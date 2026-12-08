@@ -3,7 +3,7 @@ import { BadgeCheck, FileCheck2, ShieldCheck, Wallet } from 'lucide-react';
 import { Logo } from '@/components/layout/logo';
 
 const POINTS = [
-  { icon: FileCheck2, text: 'Tell us about your company and your licence' },
+  { icon: FileCheck2, text: 'Tell us about your company and your license' },
   { icon: ShieldCheck, text: 'Set up your plans: prices, deductibles, limits, states' },
   { icon: BadgeCheck, text: 'CatoDrive reviews each plan before guests see it' },
   { icon: Wallet, text: 'Premiums build up in your own account and are paid out to your bank' },

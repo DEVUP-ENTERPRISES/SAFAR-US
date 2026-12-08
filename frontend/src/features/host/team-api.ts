@@ -14,7 +14,7 @@ export const ABILITY_LABELS: Record<CaptainAbility, { label: string; detail: str
   'trip:handover': { label: 'Do handovers', detail: 'Check-in and checkout, odometer, fuel, photos' },
   'trip:message': { label: 'Message guests', detail: 'Reply in the chat for their cars' },
   'calendar:manage': { label: 'Block dates', detail: 'Take a car off the calendar for servicing' },
-  'incident:report': { label: 'Report damage', detail: 'Raise damage and citations - cannot charge for them' },
+  'incident:report': { label: 'Report damage', detail: 'Raise damage and citations — cannot charge for them' },
 };
 
 export const CAPTAIN_ABILITIES: CaptainAbility[] = ['trip:view', 'trip:handover', 'trip:message', 'calendar:manage', 'incident:report'];

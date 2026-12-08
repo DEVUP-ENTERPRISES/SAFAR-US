@@ -253,13 +253,13 @@ function Profile({ insurer }: { insurer: Insurer }) {
       <Card>
         <CardHeader><CardTitle>Company and contact</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">{insurer.legalName} · Licence {insurer.licenceNumber} · {insurer.licensedStates.join(', ')}</p>
+          <p className="text-sm text-muted-foreground">{insurer.legalName} · License {insurer.licenceNumber} · {insurer.licensedStates.join(', ')}</p>
           <Field label="Name guests see"><Input value={contact.displayName} onChange={(e) => setContact({ ...contact, displayName: e.target.value })} /></Field>
           <Field label="Contact name"><Input value={contact.contactName} onChange={(e) => setContact({ ...contact, contactName: e.target.value })} /></Field>
           <Field label="Contact email"><Input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></Field>
           <Field label="Phone"><Input type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></Field>
           <Field label="Website"><Input type="url" value={contact.website} onChange={(e) => setContact({ ...contact, website: e.target.value })} /></Field>
-          <p className="text-xs text-muted-foreground">To change your licence or states, contact CatoDrive - they go through review again.</p>
+          <p className="text-xs text-muted-foreground">To change your license or states, contact CatoDrive — they go through review again.</p>
           <Button loading={saveContact.isPending} onClick={() => saveContact.mutate()}>Save details</Button>
         </CardContent>
       </Card>

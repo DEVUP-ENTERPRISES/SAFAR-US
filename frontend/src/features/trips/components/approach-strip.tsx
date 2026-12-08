@@ -97,7 +97,7 @@ export function ApproachStrip({ bookingId, role }: { bookingId: string; role: 'g
                 ? `Arrived at ${clock(theirs.arrivedAt)}.`
                 : theirs.onWayAt
                   ? theirs.etaAt
-                    ? `Expected around ${clock(theirs.etaAt)}. You will be told if that changes - no need to check.`
+                    ? `Expected around ${clock(theirs.etaAt)}. You will be told if that changes — no need to check.`
                     : 'Working out their arrival time.'
                   : 'You will be notified the moment they set off.'}
             </p>

@@ -27,9 +27,9 @@ describe('cancellationNotice', () => {
   it('explains a late guest cancellation: the rule, the fee, what comes back and where', () => {
     const explained = explainRefund('flexible', total, start, rules, at(10), 250);
     const n = cancellationNotice({ cancelledBy: 'guest', currency: 'USD', refunded: 10_000, kept: 10_250, explained, toCard: 8_000, toWallet: 2_000 });
-    expect(n.title).toBe('Booking cancelled · $100.00 refunded');
-    expect(n.body).toContain('You cancelled 10 hours before pickup');
-    expect(n.body).toContain('Flexible policy, cancelling less than 24 hours ahead refunds 50% of the trip');
+    expect(n.title).toBe('Booking canceled · $100.00 refunded');
+    expect(n.body).toContain('You canceled 10 hours before pickup');
+    expect(n.body).toContain('Flexible policy, canceling less than 24 hours ahead refunds 50% of the trip');
     expect(n.body).toContain('The $2.50 service fee isn’t refunded');
     expect(n.body).toContain('refunding $100.00 and keeping $102.50');
     expect(n.body).toContain('$80.00 goes back to your card');
@@ -45,23 +45,23 @@ describe('cancellationNotice', () => {
   it('confirms a full refund for an early guest cancellation', () => {
     const explained = explainRefund('moderate', total, start, rules, at(72), 250);
     const n = cancellationNotice({ cancelledBy: 'guest', currency: 'USD', refunded: 20_250, kept: 0, explained, toCard: 20_250 });
-    expect(n.title).toBe('Booking cancelled · $202.50 refunded');
-    expect(n.body).toContain('You cancelled 3 days before pickup, at least 2 days ahead');
+    expect(n.title).toBe('Booking canceled · $202.50 refunded');
+    expect(n.body).toContain('You canceled 3 days before pickup, at least 2 days ahead');
     expect(n.facts?.map((f) => f.label)).toEqual(['Refunded', 'To your card']);
   });
 
   it('says plainly when nothing comes back', () => {
     const explained = explainRefund('strict', total, start, rules, at(30), 250);
     const n = cancellationNotice({ cancelledBy: 'guest', currency: 'USD', refunded: 0, kept: 20_250, explained });
-    expect(n.title).toBe('Booking cancelled · no refund');
-    expect(n.body).toContain('Strict policy, cancelling less than 7 days ahead isn’t refundable, so we’ve kept $202.50');
+    expect(n.title).toBe('Booking canceled · no refund');
+    expect(n.body).toContain('Strict policy, canceling less than 7 days ahead isn’t refundable, so we’ve kept $202.50');
   });
 
   it('gives a full refund when the host or CatoDrive cancels, even without a kept figure', () => {
-    expect(cancellationNotice({ cancelledBy: 'host', currency: 'USD', refunded: 20_250, kept: 0, toCard: 20_250 }).body).toMatch(/^Your host cancelled your booking, so you get a full refund of \$202\.50/);
+    expect(cancellationNotice({ cancelledBy: 'host', currency: 'USD', refunded: 20_250, kept: 0, toCard: 20_250 }).body).toMatch(/^Your host canceled your booking, so you get a full refund of \$202\.50/);
     const system = cancellationNotice({ cancelledBy: 'system', currency: 'USD', refunded: 20_250 });
-    expect(system.title).toBe('Booking cancelled · $202.50 refunded');
-    expect(system.body).toContain('CatoDrive cancelled your booking');
+    expect(system.title).toBe('Booking canceled · $202.50 refunded');
+    expect(system.body).toContain('CatoDrive canceled your booking');
     expect(system.body).not.toContain('haven’t been charged');
   });
 

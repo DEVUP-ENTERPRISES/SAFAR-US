@@ -29,14 +29,14 @@ const PILLARS = [
   { n: '01', icon: PlaneTakeoff, title: 'Airport Delivery', body: 'Your car meets you at DFW International and Love Field where airport rules allow, with exact pickup instructions for your trip. No shuttles. No satellite lots.' },
   { n: '02', icon: Car, title: 'The Exact Car You Book', body: 'Book the precise vehicle you want. Real photos, real car. No bait-and-switch. Every vehicle SOP-maintained, spotless, and road-ready.' },
   { n: '03', icon: Banknote, title: 'Example Owner Net {NET}/mo', body: `Most of every booking goes to the owner. Example cars netted {NET} a month in ${EXAMPLES_PERIOD} after our fee, insurance and detailing. Results vary and aren’t guaranteed.` },
-  { n: '04', icon: Settings2, title: 'Full Fleet Management', body: 'We list, price, deliver, clean, and service - a 24/7 operations team based in DFW. Owners approve larger repairs.' },
+  { n: '04', icon: Settings2, title: 'Full Fleet Management', body: 'We list, price, deliver, clean, and service — a 24/7 operations team based in DFW. Owners approve larger repairs.' },
 ] as const;
 
 const STEPS = [
-  { n: '01', icon: Car, title: 'List the Car You Own', body: 'You already own an eligible vehicle - no purchase required. We take it from there.', tag: 'Use the car you already own' },
+  { n: '01', icon: Car, title: 'List the Car You Own', body: 'You already own an eligible vehicle — no purchase required. We take it from there.', tag: 'Use the car you already own' },
   { n: '02', icon: Camera, title: `${BRAND} Lists It`, body: 'We photograph it, list it, and price it dynamically. You do nothing.', tag: '$0 additional effort from you' },
   { n: '03', icon: ClipboardCheck, title: 'Guest Books Online', body: 'A vetted traveler books online. We screen every trip. You’re never involved.', tag: 'Full vetting on every reservation' },
-  { n: '04', icon: Settings2, title: 'We Manage Everything', body: 'Delivery and collection, airport handoffs where permitted, cleaning and maintenance coordination - full white-glove service.', tag: 'Day-to-day operations handled' },
+  { n: '04', icon: Settings2, title: 'We Manage Everything', body: 'Delivery and collection, airport handoffs where permitted, cleaning and maintenance coordination — full white-glove service.', tag: 'Day-to-day operations handled' },
   { n: '05', icon: Wallet, title: 'You Get Paid', body: 'Your share of every booking hits your account monthly. No invoices. No chasing.', tag: `${EXAMPLES_PERIOD} examples: net {NET} / month` },
 ] as const;
 
@@ -75,7 +75,7 @@ export default function AboutPage() {
           <Reveal delay={160}>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:mt-7 sm:text-xl">
               Every rental company makes you take a shuttle bus to a satellite lot. {BRAND} delivers your
-              car <span className="font-semibold text-white">at the airport</span> - DFW and Love Field.
+              car <span className="font-semibold text-white">at the airport</span> — DFW and Love Field.
               Keys in hand.
             </p>
             <DisclosureNote ids={['airport']} onDark className="mt-4 max-w-2xl" />
@@ -128,7 +128,7 @@ export default function AboutPage() {
               <span className="text-primary">Passive income for owners.</span>
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-              {BRAND} built what Enterprise, Hertz and Avis never would - delivery at both Dallas airports - and
+              {BRAND} built what Enterprise, Hertz and Avis never would — delivery at both Dallas airports — and
               turned it into an income source for vehicle owners.
             </p>
           </Reveal>
@@ -148,7 +148,7 @@ export default function AboutPage() {
             <SectionEyebrow>How it works</SectionEyebrow>
             <h2 className="display mt-4 text-3xl sm:text-4xl lg:text-5xl">Five steps. Zero headaches. Income in 30 days.</h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-              From vehicle to passive income - {BRAND} handles 100% of operations, from listing to payout.
+              From vehicle to passive income — {BRAND} handles 100% of operations, from listing to payout.
             </p>
           </Reveal>
           <ol className="mt-12 space-y-3">

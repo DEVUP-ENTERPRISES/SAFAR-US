@@ -490,7 +490,7 @@ export class PaymentService implements IPaymentContract {
         const intent = await paymentGateway.retrieveIntent(payment.intentId);
         if (intent.status !== 'succeeded') throw err;
         await this.recordIntentSucceeded(payment.intentId);
-        await this.refundBooking(bookingId, { amount: payment.amount, currency: payment.currency }, 'Booking cancelled while payment was completing');
+        await this.refundBooking(bookingId, { amount: payment.amount, currency: payment.currency }, 'Booking canceled while payment was completing');
         return;
       }
       payment.status = 'cancelled';

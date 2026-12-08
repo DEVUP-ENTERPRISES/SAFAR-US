@@ -116,7 +116,7 @@ export function VerifyPickup({
       <Card className="border-success/40 bg-success/5">
         <CardContent className="flex items-center gap-3 py-4">
           <ShieldCheck className="h-5 w-5 shrink-0 text-success" />
-          <p className="text-sm font-medium">Guest verified - you can hand over the keys.</p>
+          <p className="text-sm font-medium">Guest verified — you can hand over the keys.</p>
         </CardContent>
       </Card>
     );

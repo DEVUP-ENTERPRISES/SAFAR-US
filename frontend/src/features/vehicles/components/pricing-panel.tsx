@@ -70,7 +70,7 @@ export function PricingPanel({
           <button onClick={addRule} className="text-sm font-semibold text-primary hover:underline">+ Add rule</button>
         </div>
         <p className="text-xs text-muted-foreground">
-          A multiplier for a date range - 150% charges half again as much (peak), 80% takes a fifth off (low season).
+          A multiplier for a date range — 150% charges half again as much (peak), 80% takes a fifth off (low season).
         </p>
         {rules.length === 0 && <p className="text-xs text-muted-foreground">No seasonal rules yet.</p>}
         {rules.map((r, i) => (

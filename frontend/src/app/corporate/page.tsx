@@ -38,7 +38,7 @@ export default function CorporateDashboard() {
       <PageHeader
         eyebrow={data.role.replace('_', ' ')}
         title={data.org.name}
-        description="Corporate mobility - manage members, budgets, policy and invoices."
+        description="Corporate mobility — manage members, budgets, policy and invoices."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -65,7 +65,7 @@ export default function CorporateDashboard() {
       {/* Spend analytics - real data from billable bookings. */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="rounded-lg">
-          <CardHeader><CardTitle>Spend - last 6 months</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Spend — last 6 months</CardTitle></CardHeader>
           <CardContent>
             <BarChart
               data={(data.spendByMonth ?? []).map((d) => ({ label: monthShort(d.month), value: d.amount }))}

@@ -444,7 +444,7 @@ export function ApplicationForm({ mode, initial, reviewNote, changeRequest, draf
               <Section title="About you" hint="We use this for your agreement and payouts." />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Full legal name" htmlFor="fullName" error={errors.fullName}><Input id="fullName" autoComplete="name" value={d.fullName} onChange={(e) => set('fullName', e.target.value)} /></Field>
-                <Field label="Mobile number" htmlFor="phone" error={errors.phone}><PhoneInput id="phone" value={d.phone} onChange={(v) => set('phone', v)} /></Field>
+                <Field label="Phone number" htmlFor="phone" error={errors.phone}><PhoneInput id="phone" value={d.phone} onChange={(v) => set('phone', v)} /></Field>
               </div>
               <Field label="Joining as" error={errors.partnerType}>
                 <Choice value={d.partnerType} onChange={(v) => set('partnerType', v)} options={[{ value: 'individual', label: 'Myself' }, { value: 'business', label: 'A business' }, { value: 'fleet', label: 'A small fleet' }]} />

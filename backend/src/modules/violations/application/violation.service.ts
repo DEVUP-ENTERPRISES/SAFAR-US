@@ -83,7 +83,7 @@ export class ViolationService {
     const start = new Date(trip.handover.at).getTime();
     const end = trip.return?.at ? new Date(trip.return.at).getTime() : Math.max(Date.now(), new Date(booking.period.end).getTime());
     if (occurred < start || occurred > end) {
-      throw new ValidationError('The offence date falls outside the time the guest had the car');
+      throw new ValidationError('The offense date falls outside the time the guest had the car');
     }
 
     // Citations take weeks to arrive, so this window is long — but not open-ended.

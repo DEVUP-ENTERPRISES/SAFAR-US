@@ -176,7 +176,7 @@ export default function InsurerPage({ params }: { params: Promise<{ id: string }
             {insurer.payoutDetails?.accountLast4 ? (
               <p className="text-sm">Pays to {insurer.payoutDetails.accountHolder} · {insurer.payoutDetails.bankName} · routing {insurer.payoutDetails.routingNumber} · ••{insurer.payoutDetails.accountLast4}</p>
             ) : (
-              <p className="text-sm text-warning">No bank details yet - the insurer adds them in their portal.</p>
+              <p className="text-sm text-warning">No bank details yet — the insurer adds them in their portal.</p>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Amount ($)"><Input type="number" min={0} step="0.01" value={payout.amount} onChange={(e) => setPayout({ ...payout, amount: e.target.value })} /></Field>

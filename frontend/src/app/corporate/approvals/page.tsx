@@ -49,7 +49,7 @@ export default function ApprovalsPage() {
       tone: approving && !flagged ? 'default' : 'destructive',
       reason: {
         label: 'Note to the employee',
-        placeholder: approving ? 'e.g. Approved - keep receipts' : 'e.g. Over budget for this quarter',
+        placeholder: approving ? 'e.g. Approved — keep receipts' : 'e.g. Over budget for this quarter',
         required: !approving,
       },
     });

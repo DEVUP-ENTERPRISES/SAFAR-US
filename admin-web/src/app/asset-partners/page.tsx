@@ -47,7 +47,7 @@ export default function AssetPartnersOverviewPage() {
             </div>
           </section>
           <Card>
-            <CardContent className="p-4 text-sm text-muted-foreground">Programme terms (management fee, insurance, detailing, payout day) are still set here under Programme Terms.</CardContent>
+            <CardContent className="p-4 text-sm text-muted-foreground">Program terms (management fee, insurance, detailing, payout day) are still set here under Program Terms.</CardContent>
           </Card>
         </>
       )}

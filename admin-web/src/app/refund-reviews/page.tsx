@@ -57,7 +57,7 @@ export default function RefundReviewsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Help & safety" title="Refund reviews" description="Guests who cancelled late because of a cancelled flight, bad weather or an emergency, with their proof. Decide within a day." />
+      <PageHeader eyebrow="Help & safety" title="Refund reviews" description="Guests who canceled late because of a canceled flight, bad weather or an emergency, with their proof. Decide within a day." />
       <TabBar tabs={[...TABS]} active={tab} onChange={(k) => { setTab(k as 'pending' | 'decided'); setOpenId(null); }} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <DataTable
@@ -102,7 +102,7 @@ function ReviewPanel({ booking: b, onClose }: { booking: Booking; onClose: () =>
     const amount = decision === 'approved' ? keptMoney.amount : decision === 'partial' ? partialCents : 0;
     const { ok } = await confirm({
       title: decision === 'rejected' ? 'Decline this request?' : `Refund ${formatMoney({ amount, currency: keptMoney.currency })}?`,
-      description: decision === 'rejected' ? 'Nothing more is refunded. The guest gets your note.' : 'The money goes back to the guest’s card now and the host’s share of it is cancelled.',
+      description: decision === 'rejected' ? 'Nothing more is refunded. The guest gets your note.' : 'The money goes back to the guest’s card now and the host’s share of it is canceled.',
       confirmLabel: decision === 'rejected' ? 'Decline' : 'Refund',
       tone: decision === 'rejected' ? 'destructive' : 'default',
     });
@@ -125,7 +125,7 @@ function ReviewPanel({ booking: b, onClose }: { booking: Booking; onClose: () =>
           <dt className="text-muted-foreground">Already refunded</dt><dd className="text-right tabular-nums">{formatMoney(b.cancellation?.refund)}</dd>
           <dt className="text-muted-foreground">Kept</dt><dd className="text-right font-semibold tabular-nums">{formatMoney(keptMoney)}</dd>
           <dt className="text-muted-foreground">Pickup was</dt><dd className="text-right">{formatDateTime(b.period.start)}</dd>
-          <dt className="text-muted-foreground">Cancelled</dt><dd className="text-right">{b.cancellation ? formatDateTime(b.cancellation.at) : '—'}</dd>
+          <dt className="text-muted-foreground">Canceled</dt><dd className="text-right">{b.cancellation ? formatDateTime(b.cancellation.at) : '—'}</dd>
         </dl>
         {ex.note && <blockquote className="border-l-2 border-border pl-3 text-muted-foreground">{ex.note}</blockquote>}
         <div className="space-y-2">

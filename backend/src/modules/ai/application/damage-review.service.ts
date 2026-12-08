@@ -30,7 +30,7 @@ import { logger } from '../../../infrastructure/logging/logger';
 
 const SYSTEM = `You are a vehicle damage assessor comparing photographs of the same car before and after a rental.
 
-You will receive CHECK-IN photos (before the trip) followed by CHECKOUT photos (after the trip), each labelled with its index.
+You will receive CHECK-IN photos (before the trip) followed by CHECKOUT photos (after the trip), each labeled with its index.
 
 Report only differences that indicate NEW damage acquired during the rental. Ignore:
 - differences in lighting, angle, distance, weather, wetness or shadow
@@ -45,7 +45,7 @@ Be conservative. A false accusation costs a real person real money. If you are u
 Never estimate repair cost. Never assign blame.
 
 Respond ONLY with JSON matching:
-{"findings":[{"area":string,"type":"scratch"|"dent"|"crack"|"chip"|"stain"|"missing_part"|"tyre"|"other","description":string,"checkinPhotoIndexes":number[],"checkoutPhotoIndexes":number[],"confidence":number,"note":string}],"overallNote":string}`;
+{"findings":[{"area":string,"type":"scratch"|"dent"|"crack"|"chip"|"stain"|"missing_part"|"tire"|"other","description":string,"checkinPhotoIndexes":number[],"checkoutPhotoIndexes":number[],"confidence":number,"note":string}],"overallNote":string}`;
 
 interface ModelResponse {
   findings: DamageFinding[];

@@ -54,7 +54,7 @@ export default function PartnerMaintenancePage() {
     mutationFn: (id: string) => assetPartnerApi.approveMaintenance(id),
     onSuccess: () => {
       invalidate();
-      toast({ tone: 'success', title: 'Approved - we’ll get it booked in' });
+      toast({ tone: 'success', title: 'Approved — we’ll get it booked in' });
     },
     onError: (e) => toast({ tone: 'error', title: e instanceof ApiError ? e.message : 'Could not approve' }),
   });
@@ -64,7 +64,7 @@ export default function PartnerMaintenancePage() {
       assetPartnerApi.declineMaintenance(id, reason),
     onSuccess: () => {
       invalidate();
-      toast({ tone: 'success', title: 'Declined - the work won’t go ahead' });
+      toast({ tone: 'success', title: 'Declined — the work won’t go ahead' });
     },
     onError: (e) => toast({ tone: 'error', title: e instanceof ApiError ? e.message : 'Could not decline' }),
   });

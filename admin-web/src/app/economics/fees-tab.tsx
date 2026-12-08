@@ -94,7 +94,7 @@ export function FeesTab({ draft, set }: TabProps) {
             <p className="mt-1 text-sm text-muted-foreground">
               Each car uses one of three policies, chosen by its host. A guest who cancels early enough gets everything back;
               later, they get the partial refund. The host earns their share of whatever is kept. A host or CatoDrive
-              cancelling always refunds the guest in full.
+              canceling always refunds the guest in full.
             </p>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -114,7 +114,7 @@ export function FeesTab({ draft, set }: TabProps) {
                 <div key={p} className="rounded-lg border border-border p-4">
                   <p className="font-semibold capitalize">{p}</p>
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                    <Field label="Full refund if cancelled at least (hours before pickup)">
+                    <Field label="Full refund if canceled at least (hours before pickup)">
                       <Input type="number" min={0} max={2160} value={hrs}
                         onChange={(e) => set((d) => { d.cancellation![p].fullBeforeHours = Math.max(0, Math.round(Number(e.target.value))); })} />
                     </Field>
@@ -124,7 +124,7 @@ export function FeesTab({ draft, set }: TabProps) {
                     </Field>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Guests see: full refund if cancelled {when} or more before pickup; after that,{' '}
+                    Guests see: full refund if canceled {when} or more before pickup; after that,{' '}
                     {r.partialBps > 0 ? `${toPct(r.partialBps)}% of the trip back; the service fee is kept` : 'no refund'}.
                   </p>
                 </div>

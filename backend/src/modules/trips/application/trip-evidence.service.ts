@@ -136,7 +136,7 @@ export const tripEvidenceService = {
     w.pair('Email', guest?.email ?? '-');
     w.pair('Phone', guest?.phone ? `ending ${guest.phone.slice(-4)}` : '-');
     w.pair('Identity check', kyc ? `${kyc.status}${kyc.decisionAt ? ` on ${when(kyc.decisionAt)}` : ''} (document + live selfie)` : 'none');
-    w.pair("Driver's licence valid until", kyc?.licenceExpiry ? new Date(kyc.licenceExpiry).toLocaleDateString('en-US') : '-');
+    w.pair("Driver's license valid until", kyc?.licenceExpiry ? new Date(kyc.licenceExpiry).toLocaleDateString('en-US') : '-');
     const dob = kyc?.verifiedDob ?? guest?.dateOfBirth;
     if (dob) w.pair('Age at pickup', String(Math.floor((+new Date(booking.period.start) - +new Date(dob)) / (365.25 * 86_400_000))));
     if (booking.additionalDrivers?.length) w.pair('Approved extra drivers', booking.additionalDrivers.map((d) => d.name).join(', '));

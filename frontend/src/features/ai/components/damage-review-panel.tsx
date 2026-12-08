@@ -105,7 +105,7 @@ export function DamageReviewPanel({
             {/* What this is and is not. Stated on the card, not buried. */}
             <p className="border-t border-border pt-3 text-xs text-muted-foreground">
               Compared {d.photosCompared.pre} check-in and {d.photosCompared.post} checkout photos. This is a
-              comparison of photographs, not a charge and not a decision - any claim is opened and settled by a
+              comparison of photographs, not a charge and not a decision — any claim is opened and settled by a
               person. Repair costs are never estimated here.
             </p>
           </div>
@@ -170,7 +170,7 @@ function Finding({ f }: { f: DamageFinding }) {
     <li className={cn('rounded-lg border p-3', strong ? 'border-border' : 'border-dashed border-border/70')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
-          <span className="capitalize">{f.type.replace(/_/g, ' ')}</span> - {f.area}
+          <span className="capitalize">{f.type.replace(/_/g, ' ')}</span> — {f.area}
         </p>
         <span
           className={cn(
@@ -188,7 +188,7 @@ function Finding({ f }: { f: DamageFinding }) {
         {' · '}checkout photo{f.checkoutPhotoIndexes.length === 1 ? '' : 's'} {f.checkoutPhotoIndexes.join(', ') || '-'}
       </p>
       {!strong && (
-        <p className="mt-1 text-xs text-warning">Low confidence - treated as advisory only.</p>
+        <p className="mt-1 text-xs text-warning">Low confidence — treated as advisory only.</p>
       )}
     </li>
   );

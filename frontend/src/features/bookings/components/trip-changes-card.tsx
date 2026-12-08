@@ -65,7 +65,7 @@ export function TripChangesCard({ booking: b }: { booking: Booking }) {
         )}
         {canAsk && (
           <div className="space-y-2 border-t border-border pt-3 first:border-0 first:pt-0">
-            <p className="text-muted-foreground">Cancelled because of a cancelled flight, bad weather or an emergency? Send proof and we’ll review it.</p>
+            <p className="text-muted-foreground">Canceled because of a canceled flight, bad weather or an emergency? Send proof and we’ll review it.</p>
             <Button size="sm" variant="outline" onClick={() => setAsking(true)}>Ask for a review</Button>
           </div>
         )}

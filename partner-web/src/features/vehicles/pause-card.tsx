@@ -35,7 +35,7 @@ export function PauseCard({ vehicleId, status }: { vehicleId: string; status: st
   const cancel = useMutation({
     meta: { silentError: true },
     mutationFn: (id: string) => partnerPauseApi.cancel(id),
-    onSuccess: () => { toast({ tone: 'success', title: 'Pause cancelled' }); refresh(); },
+    onSuccess: () => { toast({ tone: 'success', title: 'Pause canceled' }); refresh(); },
   });
   const error = (send.error ?? cancel.error) as unknown;
 

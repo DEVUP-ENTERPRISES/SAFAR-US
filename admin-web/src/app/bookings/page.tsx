@@ -66,14 +66,14 @@ export default function AdminBookingsPage() {
         </>
       ) : (
         <>
-          This booking was never paid. Cancelling releases the hold on the guest&apos;s card and frees
+          This booking was never paid. Canceling releases the hold on the guest&apos;s card and frees
           the vehicle&apos;s dates. <strong>Cannot be undone.</strong>
         </>
       ),
       confirmLabel: refunds ? 'Cancel + refund' : 'Cancel booking',
       tone: 'destructive',
       requireText: b.code,
-      reason: { label: 'Reason (recorded in the audit log)', placeholder: 'e.g. Host cancelled — vehicle unavailable', required: true },
+      reason: { label: 'Reason (recorded in the audit log)', placeholder: 'e.g. Host canceled — vehicle unavailable', required: true },
     });
     if (ok) cancel.mutate({ id: b._id, reason });
   };

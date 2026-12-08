@@ -14,7 +14,7 @@ Full legal name: {{partner_name}}
 Email: {{partner_email}}
 Phone: {{partner_phone}}
 Mailing address: {{partner_address}}
-Driver's license: {{licence}}
+Driver's license: {{license}}
 
 VEHICLE
 Vehicle: {{vehicle}}
@@ -26,12 +26,12 @@ The Partner places the vehicle with CatoDrive, which lists, prices, delivers, cl
 
 2. DOCUMENTS AND EXHIBITS
 The following form part of this Agreement once completed in the Partner portal or at intake:
-Exhibit A - Vehicle Addendum and Intake Condition Report
-Exhibit B - Payment Method Election
-Exhibit C - Personal Use Request procedure
-Exhibit E - Onboarding Checklist
-Exhibit F - Insurance Coverage Election
-Exhibit G - Insurance Waiver (only if the Partner declines CatoDrive's fleet coverage)
+Exhibit A — Vehicle Addendum and Intake Condition Report
+Exhibit B — Payment Method Election
+Exhibit C — Personal Use Request procedure
+Exhibit E — Onboarding Checklist
+Exhibit F — Insurance Coverage Election
+Exhibit G — Insurance Waiver (only if the Partner declines CatoDrive's fleet coverage)
 The separate Non-Disclosure Agreement signed by the Partner also applies.
 
 3. PARTNER DOCUMENTS
@@ -45,26 +45,26 @@ CatoDrive aims to list the vehicle within three to five business days after inta
 5. EARNINGS
 5.1 Gross Earnings means the rental price guests pay for completed trips in the vehicle, before sales and rental taxes, protection plans, deposits, and fees that belong to CatoDrive or third parties.
 5.2 CatoDrive keeps a management fee of {{management_fee}} of Gross Earnings. The Partner's share is the rest.
-5.3 A trip counts in the calendar month it is completed. Cancelled and refunded trips are not counted; a refund or chargeback after a month is closed is adjusted in the next statement.
+5.3 A trip counts in the calendar month it is completed. Canceled and refunded trips are not counted; a refund or chargeback after a month is closed is adjusted in the next statement.
 5.4 Net Partner Earnings for a month = the Partner's share, less the monthly service fees in section 7, less repairs under section 10, plus any toll or ticket amounts the Partner paid and CatoDrive accepted under section 11.
 5.5 The Partner can see a live statement for every month in the Partner portal and download it as a PDF, with every completed trip listed. Questions about a statement must be raised in writing within 30 days of it becoming final.
 
 6. PAYMENT OF EARNINGS (EXHIBIT B)
 CatoDrive pays Net Partner Earnings once a month, on {{payout_day}}, for the previous month, by the method the Partner elects in Exhibit B:
-Option A - Zelle to {{zelle_handle}}, an account in the name {{zelle_name}} held in the Partner's own name at a U.S. bank.
-Option B - Mailed check payable to {{check_payable_to}} at {{check_address}}. A check is on time when mailed on the payout day; postal time is outside CatoDrive's control.
+Option A — Zelle to {{zelle_handle}}, an account in the name {{zelle_name}} held in the Partner's own name at a U.S. bank.
+Option B — Mailed check payable to {{check_payable_to}} at {{check_address}}. A check is on time when mailed on the payout day; postal time is outside CatoDrive's control.
 Payout method chosen: {{payout_method}}.
 No payout is made for a month whose costs are more than its earnings.
 
 7. MONTHLY SERVICE FEES
 7.1 Car wash and detailing: {{detailing_monthly}} per vehicle per month.
 7.2 CatoDrive fleet insurance (Roamly), only if elected in Exhibit F: {{insurance_monthly}} per vehicle per month.
-7.3 These fees apply for every month the vehicle is in the programme, whether or not it is booked, and are deducted from that month's earnings. If a month's earnings do not cover them, the balance is carried to the next statement.
+7.3 These fees apply for every month the vehicle is in the program, whether or not it is booked, and are deducted from that month's earnings. If a month's earnings do not cover them, the balance is carried to the next statement.
 
 8. INSURANCE (EXHIBITS F AND G)
 The Partner elects one option in Exhibit F through the Partner portal:
-Option A - CatoDrive fleet coverage (Roamly) at {{insurance_monthly}} per month, covering the vehicle while in CatoDrive's custody between bookings, including valet transport, staging, cleaning and storage. For damage while the vehicle is with CatoDrive or a guest, the Partner's share of any unrecovered repair cost is capped at {{deductible_cap}} per incident; CatoDrive absorbs the rest.
-Option B - The Partner's own insurance. The fleet fee does not apply, the damage cap does not apply, and the Partner must sign the Insurance Waiver (Exhibit G) before activation. The Partner should obtain written confirmation from their insurer that the policy permits commercial or peer-to-peer rental and use by CatoDrive personnel.
+Option A — CatoDrive fleet coverage (Roamly) at {{insurance_monthly}} per month, covering the vehicle while in CatoDrive's custody between bookings, including valet transport, staging, cleaning and storage. For damage while the vehicle is with CatoDrive or a guest, the Partner's share of any unrecovered repair cost is capped at {{deductible_cap}} per incident; CatoDrive absorbs the rest.
+Option B — The Partner's own insurance. The fleet fee does not apply, the damage cap does not apply, and the Partner must sign the Insurance Waiver (Exhibit G) before activation. The Partner should obtain written confirmation from their insurer that the policy permits commercial or peer-to-peer rental and use by CatoDrive personnel.
 Under either option the Partner keeps their personal auto insurance current; fleet coverage does not replace it.
 
 9. TOLL TAGS
@@ -92,10 +92,10 @@ The vehicle is listed only after: required documents are received; this Agreemen
 14.2 The Partner may end it for any vehicle by asking for the vehicle back in the Partner portal with thirty (30) days' notice. CatoDrive completes trips already booked inside the notice period.
 14.3 CatoDrive may end it with thirty (30) days' written notice, or immediately for a material breach not cured within ten (10) days of notice.
 14.4 On return CatoDrive removes its toll transponder, tracker and fleet coverage, returns all keys and accessories, records the vehicle's condition, and pays the final statement on the next payout day.
-14.5 If CatoDrive cannot reach the Partner, the vehicle stays in the programme and its earnings are held until contact is restored. If the Partner dies, earnings are held for their estate and the vehicle continues earning until the estate's representative gives instructions.
+14.5 If CatoDrive cannot reach the Partner, the vehicle stays in the program and its earnings are held until contact is restored. If the Partner dies, earnings are held for their estate and the vehicle continues earning until the estate's representative gives instructions.
 
 15. PARTNER WARRANTIES
-The Partner confirms that they own the vehicle or are authorised by its owner and any lender to enter this Agreement, that the information they give is accurate, and that they will tell CatoDrive promptly of any change in ownership, lien, registration or insurance.
+The Partner confirms that they own the vehicle or are authorized by its owner and any lender to enter this Agreement, that the information they give is accurate, and that they will tell CatoDrive promptly of any change in ownership, lien, registration or insurance.
 
 16. LIABILITY
 Except for its own gross negligence or wilful misconduct, CatoDrive's total liability under this Agreement in any twelve-month period is limited to the management fees it received for the vehicle in that period. Neither party is liable for indirect or consequential losses. The Partner indemnifies CatoDrive against claims arising from inaccurate ownership or insurance information the Partner supplied.
@@ -117,6 +117,6 @@ Signature: {{signed_name}}
 Date: {{effective_date}}
 
 CATODRIVE, INC.
-Authorised representative: Syed Ali Iqbal, CEO and Co-Founder
+Authorized representative: Syed Ali Iqbal, CEO and Co-Founder
 `,
 };

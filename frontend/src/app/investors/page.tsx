@@ -77,7 +77,7 @@ const VISION = [
   {
     icon: Wrench,
     title: "Auto Repair Shops",
-    body: "Loaner-vehicle partnerships. Flat daily rates - zero-CAC recurring revenue.",
+    body: "Loaner-vehicle partnerships. Flat daily rates — zero-CAC recurring revenue.",
   },
   {
     icon: Plane,
@@ -87,7 +87,7 @@ const VISION = [
   {
     icon: Globe2,
     title: "National Expansion",
-    body: "Beta live at ORD Chicago O’Hare with 3 vehicles - the same DFW playbook.",
+    body: "Beta live at ORD Chicago O’Hare with 3 vehicles — the same DFW playbook.",
   },
 ] as const;
 
@@ -162,7 +162,7 @@ const RIGHTS = [
   {
     icon: Scale,
     title: "MFN Clause",
-    body: "Most-favored-nation terms - you get the best terms offered in this round.",
+    body: "Most-favored-nation terms — you get the best terms offered in this round.",
   },
 ] as const;
 
@@ -174,11 +174,11 @@ const RIGHTS = [
 const FAQ_ITEMS = [
   {
     q: "What exactly am I investing in?",
-    a: "A SAFE (Simple Agreement for Future Equity) - Late Seed stage, converting at a $16.8M pre-money valuation cap at the next priced round. CatoDrive is targeting a Series A in Q4 2026.",
+    a: "A SAFE (Simple Agreement for Future Equity) — Late Seed stage, converting at a $16.8M pre-money valuation cap at the next priced round. CatoDrive is targeting a Series A in Q4 2026.",
   },
   {
     q: "Do I have to be an accredited investor?",
-    a: "Certain investments are restricted to accredited investors. This page is an expression of interest only - not an offer or sale of securities. Eligibility is confirmed as part of the formal subscription process; request the full deck and speak with CatoDrive’s Investor Relations team to confirm your status before committing.",
+    a: "Certain investments are restricted to accredited investors. This page is an expression of interest only — not an offer or sale of securities. Eligibility is confirmed as part of the formal subscription process; request the full deck and speak with CatoDrive’s Investor Relations team to confirm your status before committing.",
   },
   {
     q: "What’s the minimum investment and what equity does it represent?",
@@ -212,7 +212,7 @@ export default function InvestorsPage() {
       {/* Compliance strip */}
       <div className="full-bleed flex items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2.5 text-center text-xs font-bold uppercase tracking-[0.15em] text-warning">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-        Expression of interest only - not an offer of securities
+        Expression of interest only — not an offer of securities
       </div>
 
       {/* ── HERO ─────────────────────────────────────────────────────── */}
@@ -230,15 +230,15 @@ export default function InvestorsPage() {
           </Reveal>
           <Reveal delay={160}>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:mt-7 sm:text-xl">
-              {BRAND} is bootstrapped, profitable, and operating -{fleet}
-              at DFW International and Love Field{earned ? `, ${earned}` : ""} with $0
-              outside capital. We’re raising a{" "}
+              {BRAND} is bootstrapped, profitable, and operating{fleet ? ` —${fleet}` : ""}{" "}
+              at DFW International and Dallas Love Field{earned ? `, with ${earned}` : ""} and $0
+              in outside capital. We’re raising a{" "}
               <span className="font-semibold text-white">$504,000 SAFE</span>{" "}
               (Late Seed) at a{" "}
               <span className="font-semibold text-white">
                 $16.8M pre-money valuation
               </span>{" "}
-              to build a direct Turo competitor and a white-label fleet SaaS.
+              to build CatoDrive’s own car-rental marketplace and a white-label fleet software platform.
             </p>
           </Reveal>
           <Reveal delay={240}>
@@ -340,11 +340,11 @@ export default function InvestorsPage() {
           <Reveal className="max-w-3xl">
             <SectionEyebrow>Step 01 · Company overview</SectionEyebrow>
             <h2 className="display mt-4 text-3xl sm:text-4xl lg:text-5xl">
-              195× revenue growth - zero outside capital.
+              195× revenue growth — zero outside capital.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
               {BRAND} is a bootstrapped, profitable fleet-management company
-              operating{fleet} at DFW International and Love Field{earned ? ` - ${earned}` : ""} with zero outside capital. Four years of
+              operating{fleet} at DFW International and Love Field{earned ? ` — ${earned}` : ""} with zero outside capital. Four years of
               operations. Institutional-grade fleet management, All-Star Host
               status on Turo{has("trips") ? `, ${c.trips.display} trips completed` : ""}.
             </p>
@@ -365,7 +365,7 @@ export default function InvestorsPage() {
           <Reveal delay={160}>
             <p className="mt-6 text-lg text-muted-foreground">
               That’s <span className="font-bold text-primary">195× growth</span>{" "}
-              from 2023 to 2025 revenue - built entirely on operating cash flow.
+              from 2023 to 2025 revenue — built entirely on operating cash flow.
             </p>
           </Reveal>
         </section>
@@ -378,16 +378,15 @@ export default function InvestorsPage() {
               From fleet operator to platform company.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              Building a direct Turo competitor. This investment accelerates the{" "}
-              {BRAND} consumer marketplace - a fully independent P2P rental
-              platform that captures full booking margin and owns every customer
-              relationship. The same platform, licensed to independent fleet
+              This investment accelerates the {BRAND} marketplace — our own
+              car-rental platform, where we keep the full booking margin and own
+              every customer relationship. The same platform, licensed to independent fleet
               operators nationwide, transforms {BRAND} into a platform company
               with recurring B2B revenue.
             </p>
             <p className="mt-3 text-lg text-muted-foreground">
               Revenue target (goal):{" "}
-              <span className="font-bold text-primary">$10.08M</span> - 700
+              <span className="font-bold text-primary">$10.08M</span> — 700
               vehicles × $1,200/mo × 12.
             </p>
           </Reveal>
@@ -501,7 +500,7 @@ export default function InvestorsPage() {
                       <span className="font-semibold text-foreground">
                         {f.pct}%
                       </span>{" "}
-                      - {f.label}
+                      — {f.label}
                     </span>
                   </div>
                 ))}
@@ -710,7 +709,7 @@ function RegDNotice() {
       </p>
       <p className="mt-2 text-[15px] leading-relaxed text-foreground">
         Certain investments are restricted to accredited investors. Expression
-        of interest only - not an offer or sale of securities.
+        of interest only — not an offer or sale of securities.
       </p>
     </div>
   );

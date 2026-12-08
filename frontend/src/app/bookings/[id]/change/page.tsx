@@ -89,7 +89,7 @@ function ChangeTrip({ id }: { id: string }) {
     const initial = reason && (o.exception.reasons as string[]).includes(reason) ? (reason as ExceptionReasonCode) : undefined;
     return (
       <div className="mx-auto max-w-3xl space-y-6 py-6">
-        <PageHeader title="Trip cancelled" description="Your refund is on its way. If something outside your control caused this, tell us below." />
+        <PageHeader title="Trip canceled" description="Your refund is on its way. If something outside your control caused this, tell us below." />
         <ExceptionForm
           bookingId={id}
           reasons={o.exception.reasons}
@@ -109,7 +109,7 @@ function ChangeTrip({ id }: { id: string }) {
     return (
       <div className="mx-auto max-w-3xl space-y-6 py-6">
         {back}
-        <EmptyState title="This trip can’t be changed" description="It has already started, ended or been cancelled. Message support if you need help." action={<Button variant="outline" onClick={() => router.push(`/support?bookingId=${id}`)}>Get help</Button>} />
+        <EmptyState title="This trip can’t be changed" description="It has already started, ended or been canceled. Message support if you need help." action={<Button variant="outline" onClick={() => router.push(`/support?bookingId=${id}`)}>Get help</Button>} />
       </div>
     );
   }
@@ -155,7 +155,7 @@ function ChangeTrip({ id }: { id: string }) {
                 {
                   onSuccess: () => {
                     if (exceptionNext && !o.cancel.isFullRefund && o.cancel.nonRefundable.amount > 0) setStep('exception');
-                    else finished('Trip cancelled.');
+                    else finished('Trip canceled.');
                   },
                 },
               )

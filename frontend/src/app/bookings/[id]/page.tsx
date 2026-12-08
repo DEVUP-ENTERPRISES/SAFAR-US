@@ -142,7 +142,7 @@ function BookingDetail({ id }: { id: string }) {
   const onNoShow = async () => {
     const { ok } = await confirm({
       title: 'Report that the host didn’t show up?',
-      description: `You’ll be refunded the full ${formatMoney(b.priceBreakdown.total)}, this trip will be cancelled, and we’ll offer you a replacement car. Only report this if you were at the pickup point and the host never arrived.`,
+      description: `You’ll be refunded the full ${formatMoney(b.priceBreakdown.total)}, this trip will be canceled, and we’ll offer you a replacement car. Only report this if you were at the pickup point and the host never arrived.`,
       confirmLabel: 'Report no-show',
       tone: 'destructive',
     });
@@ -243,7 +243,7 @@ function BookingDetail({ id }: { id: string }) {
           <CardContent className="flex items-start gap-3 py-4">
             <Shuffle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <div className="text-sm">
-              <p className="font-semibold">Your trip moved to a similar car - same dates, same price</p>
+              <p className="font-semibold">Your trip moved to a similar car — same dates, same price</p>
               <p className="mt-0.5 text-muted-foreground">
                 Another guest extended their trip on your original car, so we moved you to {v ? `${v.year} ${v.make} ${v.model}` : 'a comparable car'}.
                 Your booking code, dates and total are unchanged.

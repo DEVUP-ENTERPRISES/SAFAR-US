@@ -77,7 +77,7 @@ export default function ImportPage() {
             <p className="mt-0.5 text-muted-foreground">
               Year, make, model, trim, body type, fuel, transmission and seats are read from the VIN, and a
               starting price is suggested from comparable listings. Every new car also gets your standard
-              delivery setup (both airports, the hotel, and a 20-mile custom radius) - adjust per car on the
+              delivery setup (both airports, the hotel, and a 20-mile custom radius) — adjust per car on the
               listing page. Set the real price, add photos and publish from there too. Re-pasting a VIN already
               in your fleet updates its plate, title or status instead of creating a duplicate.
             </p>
@@ -165,7 +165,7 @@ export default function ImportPage() {
                 {blocked.length > 0 && (
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {blocked.length} need{blocked.length === 1 ? 's' : ''} attention, but every car is still
-                    attempted - you&apos;ll see the exact reason for each one below.
+                    attempted — you&apos;ll see the exact reason for each one below.
                   </p>
                 )}
               </div>
@@ -201,7 +201,7 @@ export default function ImportPage() {
                     <div className="shrink-0">
                       {p.duplicate ? (
                         <Badge tone={row?.registrationNumber || row?.title || row?.status ? 'default' : 'muted'}>
-                          {row?.registrationNumber || row?.title || row?.status ? 'Already yours - will update' : 'Already yours'}
+                          {row?.registrationNumber || row?.title || row?.status ? 'Already yours — will update' : 'Already yours'}
                         </Badge>
                       ) : !p.ok ? (
                         <Badge tone="destructive">{p.error ?? 'Could not decode'}</Badge>
@@ -228,7 +228,7 @@ export default function ImportPage() {
               {results.filter((r) => r.status === 'updated').length} updated
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              New cars land as drafts - add photos, set a real price, then publish. A car without photos will
+              New cars land as drafts — add photos, set a real price, then publish. A car without photos will
               not attract bookings.
             </p>
             <ul className="mt-4 divide-y divide-border text-sm">

@@ -67,7 +67,7 @@ export class SubscriptionService {
     const existing = await this.activeFor(userId);
     if (existing) {
       throw new ConflictError(
-        existing.status === 'cancelled' ? 'Your membership is cancelled but still running until the end of the period you paid for.' : 'You already have an active membership',
+        existing.status === 'cancelled' ? 'Your membership is canceled but still running until the end of the period you paid for.' : 'You already have an active membership',
         'ALREADY_SUBSCRIBED',
       );
     }

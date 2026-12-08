@@ -200,7 +200,7 @@ export default function HostDashboardPage() {
             </span>
             <p className="mt-6 text-xl font-bold">No cars listed yet</p>
             <p className="mt-2 text-base font-medium text-muted-foreground max-w-sm mx-auto">
-              Adding a car takes a few minutes - we read most of the details from the VIN.
+              Adding a car takes a few minutes — we read most of the details from the VIN.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
               <Link href="/ops/listings/new"><Button size="lg" className="w-full sm:w-auto rounded-full font-bold"><Plus className="h-5 w-5 mr-2" /> Add a car</Button></Link>

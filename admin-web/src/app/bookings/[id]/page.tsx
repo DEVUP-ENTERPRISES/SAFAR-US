@@ -114,7 +114,7 @@ function PaymentsCard({ o }: { o: AdminBookingOverview }) {
     meta: { silentError: true },
     mutationFn: (reason: string) => adminApi.releaseDeposit(o.booking.id, reason),
     onSuccess: (r) => {
-      toast(r.released ? { tone: 'success', title: 'Deposit released', description: 'The hold is cancelled; the guest’s bank frees it in a few days.' } : { tone: 'error', title: 'Nothing to release', description: 'The deposit was already released or taken.' });
+      toast(r.released ? { tone: 'success', title: 'Deposit released', description: 'The hold is canceled; the guest’s bank frees it in a few days.' } : { tone: 'error', title: 'Nothing to release', description: 'The deposit was already released or taken.' });
       void qc.invalidateQueries();
     },
     onError: (e) => toast({ tone: 'error', title: e instanceof ApiError ? (e.status === 403 ? 'Your role can’t release deposits.' : e.message) : 'That didn’t go through. Try again.' }),
@@ -208,7 +208,7 @@ function CancellationCard({ o }: { o: AdminBookingOverview }) {
   if (!c) return null;
   return (
     <Section icon={<AlertTriangle className="h-4 w-4 text-warning" aria-hidden />} title="Cancellation">
-      <Line label="Cancelled by" value={CANCELLED_BY[c.role ?? ''] ?? c.role} />
+      <Line label="Canceled by" value={CANCELLED_BY[c.role ?? ''] ?? c.role} />
       <Line label="When" value={formatDateTime(c.at)} />
       {c.reason && <Line label="Reason" value={c.reason} />}
       <Line label="Refunded" value={formatMoney(c.refund)} />

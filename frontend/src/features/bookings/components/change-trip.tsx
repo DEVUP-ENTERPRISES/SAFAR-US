@@ -276,7 +276,7 @@ export function CancelOption({
         )}
         {exceptionNext && (
           <p className="rounded-sm bg-muted px-4 py-3 text-sm text-muted-foreground">
-            After cancelling you can send us proof (like an airline email or a doctor’s note) and we’ll review whether more can be refunded.
+            After canceling you can send us proof (like an airline email or a doctor’s note) and we’ll review whether more can be refunded.
           </p>
         )}
         {!!error && <p role="alert" className="text-sm text-destructive">{errorText(error, 'We couldn’t cancel your trip. Try again.')}</p>}

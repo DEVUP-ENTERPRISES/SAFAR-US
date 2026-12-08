@@ -31,13 +31,13 @@ export function ContactStep({ channel, onDone }: { channel: 'email' | 'phone'; o
   });
   const confirm = useMutation({
     mutationFn: () => eligibilityApi.confirm(channel, code),
-    onSuccess: () => { toast({ tone: 'success', title: channel === 'email' ? 'Email confirmed' : 'Mobile number confirmed' }); onDone(); },
+    onSuccess: () => { toast({ tone: 'success', title: channel === 'email' ? 'Email confirmed' : 'Phone number confirmed' }); onDone(); },
     onError: fail,
   });
   const Icon = channel === 'email' ? Mail : Phone;
   return (
     <div className="space-y-2">
-      <p className="flex items-center gap-2 text-sm font-semibold"><Icon className="h-4 w-4 text-primary" /> Confirm your {channel === 'email' ? 'email address' : 'mobile number'}</p>
+      <p className="flex items-center gap-2 text-sm font-semibold"><Icon className="h-4 w-4 text-primary" /> Confirm your {channel === 'email' ? 'email address' : 'phone number'}</p>
       {!sentTo ? (
         <Button size="sm" loading={send.isPending} onClick={() => send.mutate()}>Send me a code</Button>
       ) : (
@@ -87,7 +87,7 @@ export function BookingReadiness({ className, hideWhenReady = true }: { classNam
         {steps.map((s) => (
           <li key={s.key} className="flex gap-3">
             {s.done ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" /> : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />}
-            <div className={cn('min-w-0 flex-1', s.done && 'opacity-60')}>{s.done ? <p className="text-sm font-medium line-through">{s.key === 'identity' ? 'Identity verified' : s.key === 'email' ? 'Email confirmed' : 'Mobile number confirmed'}</p> : s.body}</div>
+            <div className={cn('min-w-0 flex-1', s.done && 'opacity-60')}>{s.done ? <p className="text-sm font-medium line-through">{s.key === 'identity' ? 'Identity verified' : s.key === 'email' ? 'Email confirmed' : 'Phone number confirmed'}</p> : s.body}</div>
           </li>
         ))}
         {q.data.licenceBy === 'wheelbase' && (

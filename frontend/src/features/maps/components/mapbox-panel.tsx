@@ -331,11 +331,11 @@ function pinEl(
 ): HTMLButtonElement {
   const el = document.createElement('button');
   el.type = 'button';
-  el.setAttribute('aria-label', `${p.name ?? 'Car'} - $${p.price} per day`);
+  el.setAttribute('aria-label', `${p.name ?? 'Car'} — $${p.price} per day`);
   // Raising only the hovered marker keeps it above its neighbours without
   // needing to reorder anything.
   el.className = 'group relative block cursor-pointer transition-transform duration-150 hover:z-10 hover:scale-[1.06]';
-  el.title = `${p.name ?? ''}${p.rating ? ` · ${p.rating}★` : ''} - $${p.price}/day`;
+  el.title = `${p.name ?? ''}${p.rating ? ` · ${p.rating}★` : ''} — $${p.price}/day`;
 
   const bolt = p.instant
     ? '<span class="absolute -end-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[#0c7979] text-xs text-white ring-2 ring-white">\u26A1</span>'

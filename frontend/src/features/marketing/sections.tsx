@@ -72,7 +72,7 @@ export function TractionStats({
       <Reveal className="mx-auto max-w-2xl text-center">
         <SectionEyebrow>Proven traction · Zero outside capital</SectionEyebrow>
         <h2 className="display mt-4 text-3xl sm:text-4xl lg:text-5xl">{heading}</h2>
-        <p className="mt-4 text-base text-muted-foreground sm:text-lg">Figures from our own fleet records - 100% bootstrapped.</p>
+        <p className="mt-4 text-base text-muted-foreground sm:text-lg">Figures from our own fleet records — 100% bootstrapped.</p>
       </Reveal>
       <div className={`mt-12 grid gap-8 sm:grid-cols-2 ${stats.length === 4 ? 'lg:grid-cols-4 lg:gap-8' : 'lg:grid-cols-2 max-w-4xl mx-auto lg:gap-16'}`}>
         {stats.map((s, i) => (
@@ -114,7 +114,7 @@ function StatCard({ prefix = '', value, suffix = '', decimals = 0, comma, label,
 const AUDIENCES = [
   // Was pointed at /host - the self-serve flow, not this program. A visitor
   // clicking "Become a partner" landed on the wrong pitch entirely.
-  { icon: TrendingUp, image: '/newsections/asset_partners.webp', title: 'Asset Partners', body: 'List a vehicle you already own - we run everything, you get paid.', href: '/asset-partners', cta: 'Become a partner' },
+  { icon: TrendingUp, image: '/newsections/asset_partners.webp', title: 'Asset Partners', body: 'List a vehicle you already own — we run everything, you get paid.', href: '/asset-partners', cta: 'Become a partner' },
   { icon: Briefcase, image: '/newsections/business_travels.webp', title: 'Business Travelers', body: 'Car delivered at DFW or Love Field where airport rules allow. Paperless end-to-end. Zero friction.', href: '/search', cta: 'Book a car' },
   { icon: Building2, image: '/newsections/corporate_accounts.webp', title: 'Corporate Accounts', body: 'B2B fleet accounts for enterprises and staffing agencies, auto-repair loaner programs, and white-glove SUV delivery to private terminals.', href: '/corporate', cta: 'Talk to us' },
   { icon: Users, image: '/newsections/enterprise_volume.webp', title: 'Enterprise & Volume', body: 'Volume pricing, dedicated account management, consolidated billing, and priority terminal delivery for regular DFW travel.', href: '/corporate', cta: 'Corporate portal' },

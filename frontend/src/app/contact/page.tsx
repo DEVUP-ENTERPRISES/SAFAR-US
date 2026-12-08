@@ -130,7 +130,7 @@ function ContactForm() {
                   </span>
                   <h3 className="display mt-5 text-2xl">Message sent</h3>
                   <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                    Thanks for reaching out - we’ll get back to you within 24 hours.
+                    Thanks for reaching out — we’ll get back to you within 24 hours.
                   </p>
                 </div>
               ) : (
@@ -194,7 +194,7 @@ function ContactForm() {
             </p>
           </Reveal>
           <Reveal delay={80}>
-            <LocationMap lat={DFW_AIRPORT.lat} lng={DFW_AIRPORT.lng} label="CatoDrive - Dallas/Fort Worth" zoom={9.5} className="mt-8 h-80 w-full sm:h-96" />
+            <LocationMap lat={DFW_AIRPORT.lat} lng={DFW_AIRPORT.lng} label="CatoDrive — Dallas/Fort Worth" zoom={9.5} className="mt-8 h-80 w-full sm:h-96" />
           </Reveal>
         </section>
       </div>

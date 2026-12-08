@@ -27,7 +27,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 const EMPTY: Record<Filter, { title: string; description: string }> = {
   pending: { title: 'Nothing to review', description: 'When a partner asks to pause a car, it shows up here and you get an alert.' },
   open: { title: 'No cars paused', description: 'Approved and active pauses show up here.' },
-  closed: { title: 'No past pauses', description: 'Ended, declined and cancelled pauses show up here.' },
+  closed: { title: 'No past pauses', description: 'Ended, declined and canceled pauses show up here.' },
 };
 
 export default function CarPausesPage() {

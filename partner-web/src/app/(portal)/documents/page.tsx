@@ -130,7 +130,7 @@ export default function PartnerDocumentsPage() {
                 {expiring.length} document{expiring.length === 1 ? '' : 's'} expiring soon
               </p>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                Upload the renewal before it lapses - a car can’t stay on the road with expired
+                Upload the renewal before it lapses — a car can’t stay on the road with expired
                 cover.
               </p>
             </div>

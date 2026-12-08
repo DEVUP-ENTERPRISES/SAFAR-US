@@ -50,7 +50,7 @@ export interface ListingDraft {
 export const ADDON_PRESETS: Record<string, { label: string; priceType: 'per_trip' | 'per_day'; amount: number; note?: string }> = {
   child_seat: { label: 'Child seat', priceType: 'per_trip', amount: 15 },
   // $8/gallon on a typical 15-gallon refill, plus a $20 service fee.
-  fuel_surcharge: { label: 'Fuel surcharge', priceType: 'per_trip', amount: 140, note: '$8/gallon + $20 service fee - guest returns it unfuelled' },
+  fuel_surcharge: { label: 'Fuel surcharge', priceType: 'per_trip', amount: 140, note: '$8/gallon + $20 service fee — guest returns it unfuelled' },
 };
 
 export const INITIAL_LISTING_DRAFT: ListingDraft = {
@@ -80,7 +80,7 @@ export const HOST_STANDARDS = [
   { title: 'Maintenance', body: 'Keep your car well maintained so your guests stay safe on the road. You will be required to pass an inspection for every car you list.' },
   { title: 'Cleaning', body: 'Clean and refuel your car before every trip so your guests have a good experience.' },
   { title: 'Accurate details', body: 'The photos, features and condition you list must match the car a guest actually picks up.' },
-  { title: 'Availability', body: 'Honor every confirmed booking. Cancelling on a guest after they’ve booked affects your standing as a host.' },
+  { title: 'Availability', body: 'Honor every confirmed booking. Canceling on a guest after they’ve booked affects your standing as a host.' },
 ];
 
 /** What each step requires, named per field, so a mistake is caught on the step that owns it. */
@@ -96,7 +96,7 @@ export function listingStepErrors(d: ListingDraft, step: number, minPhotos: numb
   if (step === 1) {
     // A listing with no coordinates cannot be searched.
     if (d.lng === null || d.lat === null) e.location = 'Pick a pickup location from the suggestions';
-    else if (!d.city.trim()) e.location = 'That address has no city - pick a more specific one';
+    else if (!d.city.trim()) e.location = 'That address has no city — pick a more specific one';
   }
   if (step === 2 && d.photos.length < minPhotos) {
     e.photos = `Add ${minPhotos - d.photos.length} more photo${minPhotos - d.photos.length === 1 ? '' : 's'}`;
@@ -153,7 +153,7 @@ export function createListingInput(d: ListingDraft, dailyMiles: number): CreateV
     location: {
       lng: d.lng!,
       lat: d.lat!,
-      address: [d.address, d.pickupNotes].filter(Boolean).join(' - '),
+      address: [d.address, d.pickupNotes].filter(Boolean).join(' — '),
       city: d.city,
     },
     listing: {

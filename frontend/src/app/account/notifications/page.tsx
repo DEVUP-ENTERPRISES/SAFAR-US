@@ -94,7 +94,7 @@ function NotificationSettings() {
           <Row
             icon={<ShieldCheck className="h-5 w-5 text-success" />}
             label="Security & account"
-            detail="Login alerts, verification, and safety notices - always on."
+            detail="Login alerts, verification, and safety notices — always on."
           >
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Always on</span>
           </Row>

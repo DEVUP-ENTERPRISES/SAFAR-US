@@ -77,7 +77,7 @@ export const guestIdentityCheckService = {
       actorId: viewer.userId, actorRoles: viewer.roles, action: 'guest.selfie.served', resourceType: 'booking', resourceId: bookingId,
       ip: viewer.ip, userAgent: viewer.userAgent, after: { shown: !!stamped }, status: stamped ? 200 : 422,
     });
-    if (!stamped) throw new AppError({ code: 'GUEST_PHOTO_UNAVAILABLE', message: 'The guest\'s photo is not available. Check their name and licence in person, then enter the pickup code.', httpStatus: 409 });
+    if (!stamped) throw new AppError({ code: 'GUEST_PHOTO_UNAVAILABLE', message: 'The guest\'s photo is not available. Check their name and license in person, then enter the pickup code.', httpStatus: 409 });
     return stamped;
   },
 

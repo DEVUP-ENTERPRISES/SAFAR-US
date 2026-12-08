@@ -139,12 +139,12 @@ function Receipt() {
           ) : null}
           {pb.memberSavings && pb.memberSavings.amount > 0 && <p>CatoDrive Plus saved you {formatMoney(pb.memberSavings)} on this trip.</p>}
           {b.delivery && <p>Delivered to {b.delivery.address} ({b.delivery.mode}).</p>}
-          <p className="mt-1">Prices shown are what you were quoted and charged - CatoDrive does not change a price after booking.</p>
+          <p className="mt-1">Prices shown are what you were quoted and charged — CatoDrive does not change a price after booking.</p>
         </div>
       )}
 
       <p className="px-2 text-xs text-muted-foreground">
-        Issued by {config.appName}. Any refundable security deposit is authorised separately and is not included in these totals.
+        Issued by {config.appName}. Any refundable security deposit is authorized separately and is not included in these totals.
       </p>
     </div>
   );

@@ -61,7 +61,7 @@ const tripBody = z.object({
     .object({
       firstName: z.string().trim().min(1).max(60).optional(),
       lastName: z.string().trim().min(1).max(60).optional(),
-      phone: z.string().trim().regex(/^\+?[\d\s()-]{7,20}$/, 'Enter a valid mobile number').optional(),
+      phone: z.string().trim().regex(/^\+?[\d\s()-]{7,20}$/, 'Enter a valid phone number').optional(),
     })
     .optional(),
 });

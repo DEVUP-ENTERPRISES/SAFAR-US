@@ -791,7 +791,7 @@ export class BookingService {
     const cancelled: { bookingId: string; start: Date }[] = [];
     for (const b of upcoming) {
       try {
-        await this.systemCancel(b._id, `Your ${checkLabel} check was not successful, so this trip was cancelled with a full refund.`);
+        await this.systemCancel(b._id, `Your ${checkLabel} check was not successful, so this trip was canceled with a full refund.`);
         cancelled.push({ bookingId: b._id, start: b.period.start });
       } catch (err) {
         logger.error({ err, bookingId: b._id, guestId }, 'could not cancel trip after a failed check');
@@ -892,7 +892,7 @@ export class BookingService {
     if (!isGuest && !isHost && !isAdmin) throw new ForbiddenError('Cannot cancel this booking');
 
     if (!['pending_verification', 'pending_approval', 'pending_payment', 'confirmed', 'paid'].includes(booking.status)) {
-      throw new ConflictError('Booking cannot be cancelled in its current state', 'INVALID_STATE');
+      throw new ConflictError('Booking cannot be canceled in its current state', 'INVALID_STATE');
     }
 
     // Who ended it decides the refund, the host penalty, and whether Trust &
@@ -955,7 +955,7 @@ export class BookingService {
 
     await availabilityService.releaseBooking(bookingId);
     if (booking.holdId) await availabilityService.releaseHold(booking.holdId);
-    await depositService.release(bookingId, 'Trip cancelled').catch(() => undefined);
+    await depositService.release(bookingId, 'Trip canceled').catch(() => undefined);
 
     await BookingModel.updateOne(
       { _id: bookingId },
@@ -1303,7 +1303,7 @@ export class BookingService {
     const booking = await this.getDoc(bookingId);
     if (booking.guestId !== principal.userId) throw new ForbiddenError('Not your booking');
     if (booking.status !== 'cancelled_host' || onWheelbase(booking)) {
-      throw new ConflictError('Rebooking is offered only when the host cancelled or no-showed', 'NOT_REBOOKABLE');
+      throw new ConflictError('Rebooking is offered only when the host canceled or no-showed', 'NOT_REBOOKABLE');
     }
     if (vehicleId === booking.vehicleId) {
       throw new ValidationError('Pick a different car to rebook');
@@ -1445,7 +1445,7 @@ export class BookingService {
         priority: 'high',
         templateKey: 'booking.host_cancellation_penalty',
         title: 'Cancellation fee applied',
-        body: `Cancelling ${code} left your guest without a car, so a ${formatMinor(penalty, currency)} fee was deducted from your next payout. Cancellations also affect your All-Star status.`,
+        body: `Canceling ${code} left your guest without a car, so a ${formatMinor(penalty, currency)} fee was deducted from your next payout. Cancellations also affect your All-Star status.`,
         data: { hostId, penalty },
       });
     } catch (err) {
@@ -1524,7 +1524,7 @@ export class BookingService {
         isHost && ['confirmed', 'paid'].includes(booking.status)
           ? {
               affectsStanding: true,
-              note: 'Cancelling a confirmed trip lowers your acceptance rate and can cost your All-Star status. Repeated host cancellations lead to review.',
+              note: 'Canceling a confirmed trip lowers your acceptance rate and can cost your All-Star status. Repeated host cancellations lead to review.',
             }
           : undefined,
     };
@@ -2486,7 +2486,7 @@ export class BookingService {
       'paid',
     ];
     if (!CANCELLABLE.includes(booking.status)) {
-      throw new ConflictError('Booking cannot be cancelled in its current state', 'INVALID_STATE');
+      throw new ConflictError('Booking cannot be canceled in its current state', 'INVALID_STATE');
     }
     const total = booking.priceBreakdown.total;
     let refund = { amount: 0, currency: total.currency };

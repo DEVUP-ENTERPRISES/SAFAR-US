@@ -33,7 +33,7 @@ describe('contact inquiry', () => {
     await contactInquiryService.create(baseDto({ interest: 'website_info', message: 'Your trips number differs between pages.' }), {});
     await new Promise((r) => setTimeout(r, 20));
     const ack = send.mock.calls.find((c) => c[0].templateKey === 'contact.website_info_ack');
-    expect(ack?.[0]).toMatchObject({ target: { email: 'jordan@example.com' }, title: 'Acknowledgement of Website Information Inquiry' });
+    expect(ack?.[0]).toMatchObject({ target: { email: 'jordan@example.com' }, title: 'Acknowledgment of Website Information Inquiry' });
     expect(websiteInfoAck('Jordan Ramirez', 'ops@example.com')).toContain('referred your inquiry to the appropriate department');
     send.mockRestore();
   });

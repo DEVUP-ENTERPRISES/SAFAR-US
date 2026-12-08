@@ -16,11 +16,11 @@ export type InspectionPhase = 'pre' | 'post';
  * served to clients so the list lives in one place. `shots` is how many photos a card takes; 0 means as many as needed.
  */
 export const INSPECTION_ANGLES = [
-  { id: 'front', label: 'Front', group: 'walkaround', shots: 1, hint: 'Bumper, grille, number plate readable. Stand 3–4 m (10–13 ft) back.' },
+  { id: 'front', label: 'Front', group: 'walkaround', shots: 1, hint: 'Bumper, grille, license plate readable. Stand 10–13 ft back.' },
   { id: 'front_left', label: 'Front left', group: 'walkaround', shots: 1, hint: '45° from the corner: bumper, fender, hood.' },
   { id: 'driver_side', label: 'Driver side', group: 'walkaround', shots: 1, hint: 'Left side square-on, bumper to bumper, both tires in frame.' },
   { id: 'rear_left', label: 'Rear left', group: 'walkaround', shots: 1, hint: '45° from the corner: bumper, rear quarter panel.' },
-  { id: 'rear', label: 'Rear', group: 'walkaround', shots: 1, hint: 'Bumper, both taillights, number plate readable.' },
+  { id: 'rear', label: 'Rear', group: 'walkaround', shots: 1, hint: 'Bumper, both taillights, license plate readable.' },
   { id: 'rear_right', label: 'Rear right', group: 'walkaround', shots: 1, hint: '45° from the corner: bumper, rear quarter panel.' },
   { id: 'passenger_side', label: 'Passenger side', group: 'walkaround', shots: 1, hint: 'Right side square-on, bumper to bumper, both tires in frame.' },
   { id: 'front_right', label: 'Front right', group: 'walkaround', shots: 1, hint: '45° from the corner: bumper, fender, hood.' },

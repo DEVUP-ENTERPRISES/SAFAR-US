@@ -33,7 +33,7 @@ export const contactVerificationService = {
     const user = await UserModel.findOne({ _id: userId, deletedAt: null }).lean();
     if (!user) throw new NotFoundError('User');
     const target = channel === 'email' ? user.email : user.phone;
-    if (!target) throw new ValidationError(channel === 'email' ? 'Add an email address first.' : 'Add your mobile number first.');
+    if (!target) throw new ValidationError(channel === 'email' ? 'Add an email address first.' : 'Add your phone number first.');
     if (channel === 'email' ? user.emailVerified : user.phoneVerified) throw new ConflictError('Already confirmed.', 'ALREADY_VERIFIED');
 
     const code = await otpService.request(PURPOSE[channel], target);
@@ -41,7 +41,7 @@ export const contactVerificationService = {
       target: { userId, email: user.email, phone: user.phone },
       templateKey: `account.verify_${channel}`,
       title: `${config.app.name} confirmation code`,
-      body: `${code} is your ${config.app.name} code to confirm your ${channel === 'email' ? 'email address' : 'mobile number'}. It expires in 5 minutes.`,
+      body: `${code} is your ${config.app.name} code to confirm your ${channel === 'email' ? 'email address' : 'phone number'}. It expires in 5 minutes.`,
     };
     const mask = (c: ContactChannel, t: string) => (c === 'email' ? t.replace(/^(.).*(@.*)$/, '$1***$2') : `•••${t.slice(-4)}`);
     const devCode = config.isProd ? undefined : code;

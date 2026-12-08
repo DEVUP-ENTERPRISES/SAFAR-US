@@ -129,7 +129,7 @@ export default function NewListingPage() {
         notify({
           tone: 'error',
           title: `${duplicates} photo${duplicates === 1 ? ' was' : 's were'} already added`,
-          description: 'Skipped the duplicates - pick different shots of the car.',
+          description: 'Skipped the duplicates — pick different shots of the car.',
         });
       }
       if (!list.length) return;
@@ -224,7 +224,7 @@ export default function NewListingPage() {
           {step === 0 && (
             <div className="space-y-4">
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                <Field label="VIN" hint="Enter it first - we'll fill in make, model, year and the rest from it.">
+                <Field label="VIN" hint="Enter it first — we'll fill in make, model, year and the rest from it.">
                   <div className="flex gap-2">
                     <Input
                       value={d.vin}
@@ -247,15 +247,15 @@ export default function NewListingPage() {
                 {vinResult?.ok && (
                   <p className="mt-2 flex items-center gap-1.5 text-sm text-success">
                     <Check className="h-4 w-4" /> {vinResult.year} {vinResult.make} {vinResult.model}
-                    {vinResult.trim ? ` ${vinResult.trim}` : ''} - details filled in below.
-                    {vinResult.missing.length > 0 && ` Check ${vinResult.missing.join(', ')} - the VIN didn't include it.`}
+                    {vinResult.trim ? ` ${vinResult.trim}` : ''} — details filled in below.
+                    {vinResult.missing.length > 0 && ` Check ${vinResult.missing.join(', ')} — the VIN didn't include it.`}
                   </p>
                 )}
                 {vinResult?.duplicate && (
                   <p className="mt-2 text-sm text-destructive">This VIN is already on one of your listings.</p>
                 )}
                 {vinResult && !vinResult.ok && (
-                  <p className="mt-2 text-sm text-destructive">{vinResult.error ?? "Couldn't decode that VIN - enter the details below manually."}</p>
+                  <p className="mt-2 text-sm text-destructive">{vinResult.error ?? "Couldn't decode that VIN — enter the details below manually."}</p>
                 )}
               </div>
 
@@ -296,7 +296,7 @@ export default function NewListingPage() {
                 label="Where guests pick it up *"
                 className="sm:col-span-2"
                 error={errors.location}
-                hint={d.city ? `Listed in ${d.city}` : 'Search any address - you are not limited to a fixed list of cities.'}
+                hint={d.city ? `Listed in ${d.city}` : 'Search any address — you are not limited to a fixed list of cities.'}
               >
                 <LocationSearch
                   placeholder="Start typing an address or city"
@@ -311,7 +311,7 @@ export default function NewListingPage() {
                   }}
                 />
               </Field>
-              <Field label="Pickup notes" className="sm:col-span-2" hint="Optional - where exactly to meet, parking, gate codes">
+              <Field label="Pickup notes" className="sm:col-span-2" hint="Optional — where exactly to meet, parking, gate codes">
                 <Input value={d.pickupNotes} onChange={(e) => set('pickupNotes', e.target.value)} placeholder="Garage level 2, spot 14" />
               </Field>
               <Field label="Color" hint="Guests filter by this, so pick the closest match">
@@ -321,7 +321,7 @@ export default function NewListingPage() {
               <Field label="Description" className="sm:col-span-2">
                 <Textarea value={d.description} onChange={(e) => set('description', e.target.value)} rows={3} />
               </Field>
-              <Field label="Features" className="sm:col-span-2" hint="Guests filter by these - pick everything that applies">
+              <Field label="Features" className="sm:col-span-2" hint="Guests filter by these — pick everything that applies">
                 <FeaturePicker value={d.features} onChange={(v) => set('features', v)} />
               </Field>
             </div>
@@ -337,7 +337,7 @@ export default function NewListingPage() {
                 <p className={`mt-1 text-sm font-medium ${d.photos.length >= minPhotos ? 'text-success' : 'text-destructive'}`}>
                   {d.photos.length >= minPhotos
                     ? `${d.photos.length} photos added`
-                    : `${d.photos.length} of ${minPhotos} required photos added - ${errors.photos}`}
+                    : `${d.photos.length} of ${minPhotos} required photos added — ${errors.photos}`}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -443,7 +443,7 @@ export default function NewListingPage() {
 
           {step === 4 && (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Offer delivery to earn more - each location can have its own fee.</p>
+              <p className="text-sm text-muted-foreground">Offer delivery to earn more — each location can have its own fee.</p>
               <DeliveryLocationsEditor
                 value={d.deliveryLocations}
                 onChange={(next) => set('deliveryLocations', next)}
@@ -522,7 +522,7 @@ export default function NewListingPage() {
                 <div>
                   <p className="font-semibold">Availability</p>
                   <p className="text-sm text-muted-foreground">
-                    Honor every confirmed booking. Cancelling a guest&apos;s confirmed trip leaves them stranded, so only do it when the car truly can&apos;t go out.
+                    Honor every confirmed booking. Canceling a guest&apos;s confirmed trip leaves them stranded, so only do it when the car truly can&apos;t go out.
                   </p>
                 </div>
               </div>
@@ -583,7 +583,7 @@ export default function NewListingPage() {
                       {create.error.details.map((det, i) => (
                         <li key={i}>
                           {det.field ? <span className="font-mono">{det.field}</span> : null}
-                          {det.field ? ' - ' : ''}
+                          {det.field ? ' — ' : ''}
                           {det.issue}
                         </li>
                       ))}

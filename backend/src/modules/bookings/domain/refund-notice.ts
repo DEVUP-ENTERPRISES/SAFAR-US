@@ -55,15 +55,15 @@ export function cancellationNotice(n: CancellationNoticeInput): CancellationNoti
   if (n.refundBy === 'wheelbase') {
     const sent = n.refunded > 0 ? ` ${money(n.refunded, cur)} has been refunded so far.` : '';
     return {
-      title: 'Booking cancelled',
-      body: `Your booking was cancelled. Any refund goes back to the card you paid with, under this car's cancellation policy, and usually shows within 5–10 business days.${sent}`,
+      title: 'Booking canceled',
+      body: `Your booking was canceled. Any refund goes back to the card you paid with, under this car's cancellation policy, and usually shows within 5–10 business days.${sent}`,
       ...(n.refunded > 0 ? { facts: [{ label: 'Refunded', value: money(n.refunded, cur) }] } : {}),
     };
   }
 
   // Nothing was ever charged: the hold on the card is simply released.
   if (n.refunded === 0 && !n.kept) {
-    return { title: 'Booking cancelled', body: 'Your booking was cancelled. You haven’t been charged, and any hold on your card has been released.' };
+    return { title: 'Booking canceled', body: 'Your booking was canceled. You haven’t been charged, and any hold on your card has been released.' };
   }
   const kept = n.kept ?? 0;
 
@@ -76,8 +76,8 @@ export function cancellationNotice(n: CancellationNoticeInput): CancellationNoti
 
   if (n.undo) {
     return {
-      title: `Booking cancelled · full refund`,
-      body: `You cancelled right after booking, so you get everything back: ${money(n.refunded, cur)}. ${where.join(' ')}`.trim(),
+      title: `Booking canceled · full refund`,
+      body: `You canceled right after booking, so you get everything back: ${money(n.refunded, cur)}. ${where.join(' ')}`.trim(),
       facts,
     };
   }
@@ -85,8 +85,8 @@ export function cancellationNotice(n: CancellationNoticeInput): CancellationNoti
   if (n.cancelledBy === 'host' || n.cancelledBy === 'system') {
     const who = n.cancelledBy === 'host' ? 'Your host' : 'CatoDrive';
     return {
-      title: `Booking cancelled · ${money(n.refunded, cur)} refunded`,
-      body: `${who} cancelled your booking, so you get a full refund of ${money(n.refunded, cur)}. ${where.join(' ')}`.trim(),
+      title: `Booking canceled · ${money(n.refunded, cur)} refunded`,
+      body: `${who} canceled your booking, so you get a full refund of ${money(n.refunded, cur)}. ${where.join(' ')}`.trim(),
       facts,
     };
   }
@@ -95,8 +95,8 @@ export function cancellationNotice(n: CancellationNoticeInput): CancellationNoti
   if (!e) {
     const keptLine = kept > 0 ? ` We kept ${money(kept, cur)} under the cancellation policy.` : '';
     return {
-      title: n.refunded > 0 ? `Booking cancelled · ${money(n.refunded, cur)} refunded` : 'Booking cancelled · no refund',
-      body: `Your booking was cancelled.${n.refunded > 0 ? ` We’re refunding ${money(n.refunded, cur)}.` : ''}${keptLine} ${where.join(' ')}${policyLink}`.trim(),
+      title: n.refunded > 0 ? `Booking canceled · ${money(n.refunded, cur)} refunded` : 'Booking canceled · no refund',
+      body: `Your booking was canceled.${n.refunded > 0 ? ` We’re refunding ${money(n.refunded, cur)}.` : ''}${keptLine} ${where.join(' ')}${policyLink}`.trim(),
       facts,
     };
   }
@@ -105,15 +105,15 @@ export function cancellationNotice(n: CancellationNoticeInput): CancellationNoti
   const fee = e.feeKept > 0 ? ` The ${money(e.feeKept, cur)} service fee isn’t refunded.` : '';
   let why: string;
   if (e.kind === 'full') {
-    why = `You cancelled ${before(e.hoursBefore)}, at least ${span(e.fullBeforeHours)} ahead, so under the ${rule} you get everything back: ${money(n.refunded, cur)}.`;
+    why = `You canceled ${before(e.hoursBefore)}, at least ${span(e.fullBeforeHours)} ahead, so under the ${rule} you get everything back: ${money(n.refunded, cur)}.`;
   } else if (e.kind === 'partial') {
-    why = `You cancelled ${before(e.hoursBefore)}. Under the ${rule}, cancelling less than ${span(e.fullBeforeHours)} ahead refunds ${e.partialPct}% of the trip.${fee} So we’re refunding ${money(n.refunded, cur)} and keeping ${money(kept, cur)}.`;
+    why = `You canceled ${before(e.hoursBefore)}. Under the ${rule}, canceling less than ${span(e.fullBeforeHours)} ahead refunds ${e.partialPct}% of the trip.${fee} So we’re refunding ${money(n.refunded, cur)} and keeping ${money(kept, cur)}.`;
   } else {
-    why = `You cancelled ${before(e.hoursBefore)}. Under the ${rule}, cancelling less than ${span(e.fullBeforeHours)} ahead isn’t refundable, so we’ve kept ${money(kept, cur)}.`;
+    why = `You canceled ${before(e.hoursBefore)}. Under the ${rule}, canceling less than ${span(e.fullBeforeHours)} ahead isn’t refundable, so we’ve kept ${money(kept, cur)}.`;
   }
 
   return {
-    title: n.refunded > 0 ? `Booking cancelled · ${money(n.refunded, cur)} refunded` : 'Booking cancelled · no refund',
+    title: n.refunded > 0 ? `Booking canceled · ${money(n.refunded, cur)} refunded` : 'Booking canceled · no refund',
     body: `${why} ${where.join(' ')}${policyLink}`.trim(),
     facts,
   };

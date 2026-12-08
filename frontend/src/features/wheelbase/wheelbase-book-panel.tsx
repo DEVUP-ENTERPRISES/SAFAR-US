@@ -279,7 +279,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDat
               {needs.lastName && <Input aria-label="Last name" placeholder="Last name" autoComplete="family-name" maxLength={60} value={guest.lastName} onChange={(e) => setGuest((g) => ({ ...g, lastName: e.target.value }))} />}
             </div>
           )}
-          {needs.phone && <Input aria-label="Mobile number (optional)" placeholder="Mobile number (optional)" type="tel" autoComplete="tel" maxLength={20} value={guest.phone} onChange={(e) => setGuest((g) => ({ ...g, phone: e.target.value }))} />}
+          {needs.phone && <Input aria-label="Phone number (optional)" placeholder="Phone number (optional)" type="tel" autoComplete="tel" maxLength={20} value={guest.phone} onChange={(e) => setGuest((g) => ({ ...g, phone: e.target.value }))} />}
           {needs.email && <ContactStep channel="email" onDone={() => { void qc.invalidateQueries({ queryKey: ['me'] }); void qc.invalidateQueries({ queryKey: ['eligibility'] }); }} />}
         </section>
       )}

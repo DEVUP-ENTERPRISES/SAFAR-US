@@ -84,7 +84,7 @@ export function RulesTab({ draft, set }: TabProps) {
           <CardTitle className="flex items-center gap-2"><Clock className="h-5 w-5 text-primary" /> Booking timing</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
             How long a request may wait at each stage. When a clock runs out the booking is released, the card
-            authorisation is cancelled and the dates reopen — the guest is never charged.
+            authorization is canceled and the dates reopen — the guest is never charged.
           </p>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -170,7 +170,7 @@ export function RulesTab({ draft, set }: TabProps) {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" className="h-4 w-4 accent-primary" checked={!!draft.programs?.rewardsEnabled}
                   onChange={(e) => set((d) => { d.programs = { rewardsEnabled: e.target.checked, referralEnabled: !!d.programs?.referralEnabled, membershipEnabled: !!d.programs?.membershipEnabled }; })} />
-                Rewards programme is on (off hides Rewards everywhere; points already earned are kept)
+                Rewards program is on (off hides Rewards everywhere; points already earned are kept)
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" className="h-4 w-4 accent-primary" checked={!!draft.programs?.membershipEnabled}
@@ -256,7 +256,7 @@ export function RulesTab({ draft, set }: TabProps) {
             <Input type="number" min={1} max={100} value={draft.inspection.maxPhotosPerPhase}
               onChange={(e) => set((d) => { d.inspection.maxPhotosPerPhase = Number(e.target.value); })} />
           </Field>
-          <Field label="Max distance from pickup (metres)" hint="0 = do not check.">
+          <Field label="Max distance from pickup (meters)" hint="0 = do not check.">
             <Input type="number" min={0} max={100000} value={draft.inspection.maxDistanceMeters}
               onChange={(e) => set((d) => { d.inspection.maxDistanceMeters = Number(e.target.value); })} />
           </Field>
@@ -338,7 +338,7 @@ export function RulesTab({ draft, set }: TabProps) {
             <Select value={draft.extension.swapPolicy}
               onChange={(e) => set((d) => { d.extension.swapPolicy = e.target.value as 'auto' | 'off'; })}>
               <option value="auto">Automatically to a comparable car</option>
-              <option value="off">Never - decline the extension</option>
+              <option value="off">Never — decline the extension</option>
             </Select>
           </Field>
           <Field label="Replacement price tolerance %" hint="How far above or below the original price.">
@@ -422,7 +422,7 @@ function TripChangesCard({ draft, set }: TabProps) {
           <Input type="number" step="0.5" min={0} max={50} value={toPct(t.creditBonusBps)}
             onChange={(e) => set((d) => { d.tripChanges!.creditBonusBps = toBps(e.target.value); })} />
         </Field>
-        <Field label="Exception request window (hours)" hint="How long after cancelling a guest may ask for a review.">
+        <Field label="Exception request window (hours)" hint="How long after canceling a guest may ask for a review.">
           <Input type="number" min={0} max={720} value={t.exceptionFileWindowHours} onChange={num('exceptionFileWindowHours')} />
         </Field>
         <Field label="Flag after (requests in 90 days)" hint="Repeat requests are flagged for a closer look.">

@@ -65,7 +65,7 @@ function HostInbox() {
         <div>
           <h1 className="display text-display-sm">Inbox</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sorted by what it costs to ignore - not by what arrived last.
+            Sorted by what it costs to ignore — not by what arrived last.
           </p>
         </div>
         {/* The number that makes a host open this screen. */}

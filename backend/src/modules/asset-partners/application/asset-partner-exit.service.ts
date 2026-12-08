@@ -34,7 +34,7 @@ const chicagoDay = (d: Date) => new Date(d).toLocaleDateString('en-CA', { timeZo
 
 /** What the runner sees for each step; auto steps are worked out from live data. */
 export const CHECKLIST: { key: ChecklistKey; label: string; hint: string; auto: boolean }[] = [
-  { key: 'no_trips', label: 'No guest trips left on the car', hint: 'Every booked or active trip has ended, been moved or been cancelled.', auto: true },
+  { key: 'no_trips', label: 'No guest trips left on the car', hint: 'Every booked or active trip has ended, been moved or been canceled.', auto: true },
   { key: 'delisted', label: 'Taken off the marketplace', hint: 'Done automatically when the runner starts the return.', auto: true },
   { key: 'repairs_closed', label: 'Repairs closed', hint: 'No repair or service is still scheduled or in progress.', auto: true },
   { key: 'insurance_removed', label: 'Removed from CatoDrive’s insurance', hint: 'Car taken off the fleet policy; note the confirmation number.', auto: false },
@@ -273,7 +273,7 @@ export class AssetPartnerExitService {
     const exit = await AssetPartnerExitModel.findOne({ _id: exitId, partnerId: partner._id, reason: 'partner_request' }).lean<AssetPartnerExitDoc>();
     if (!exit) throw new NotFoundError('Return');
     const done = await this.move(exitId, ['requested', 'scheduled'], { status: 'cancelled', cancelled: { by: 'partner', at: new Date(), reason: 'Partner withdrew the request' } }, { by: 'partner', type: 'cancelled', detail: 'Partner withdrew the request' });
-    if (exit.runner) void this.tellRunner(exit.runner.userId, 'Return cancelled', `${exit.reference} was withdrawn by the owner. No need to go.`, exitId);
+    if (exit.runner) void this.tellRunner(exit.runner.userId, 'Return canceled', `${exit.reference} was withdrawn by the owner. No need to go.`, exitId);
     return done;
   }
 
@@ -292,7 +292,7 @@ export class AssetPartnerExitService {
     await this.releaseHoldFor(partner._id, exitId);
     await AssetPartnerModel.updateOne({ _id: partner._id }, { $set: { lastSeenAt: new Date() } });
     logger.info({ exitId, partnerId: partner._id }, 'Unreachable Asset Partner responded');
-    if (exit.runner) void this.tellRunner(exit.runner.userId, 'Return cancelled', `${exit.reference}: the owner got back in touch. No need to go.`, exitId);
+    if (exit.runner) void this.tellRunner(exit.runner.userId, 'Return canceled', `${exit.reference}: the owner got back in touch. No need to go.`, exitId);
     return done;
   }
 
@@ -450,14 +450,14 @@ export class AssetPartnerExitService {
 
   async cancelByOps(exitId: string, by: string, reason: string): Promise<AssetPartnerExitDoc> {
     const text = tidy(reason);
-    if (text.length < 5) throw new ValidationError('Say why you’re cancelling');
+    if (text.length < 5) throw new ValidationError('Say why you’re canceling');
     const exit = await this.load(exitId);
     const done = await this.move(exitId, ['requested', 'notice', 'scheduled', 'in_progress', 'submitted'], { status: 'cancelled', cancelled: { by, at: new Date(), reason: text } }, { by, type: 'cancelled', detail: text });
     if (exit.reason !== 'deceased') await this.releaseHoldFor(exit.partnerId, exitId);
-    if (exit.runner) void this.tellRunner(exit.runner.userId, 'Return cancelled', `${exit.reference} was cancelled.`, exitId);
+    if (exit.runner) void this.tellRunner(exit.runner.userId, 'Return canceled', `${exit.reference} was canceled.`, exitId);
     if (exit.reason === 'partner_request') {
       const partner = await assetPartnerService.getById(exit.partnerId);
-      await this.tell(partner, 'return_cancelled', 'Your car return was cancelled', `${exit.reference}: ${text}`, exitId);
+      await this.tell(partner, 'return_cancelled', 'Your car return was canceled', `${exit.reference}: ${text}`, exitId);
     }
     return done;
   }

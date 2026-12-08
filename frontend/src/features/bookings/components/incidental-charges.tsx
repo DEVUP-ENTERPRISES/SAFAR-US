@@ -138,7 +138,7 @@ export function IncidentalCharges({
                     rows={3}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder="What is wrong with this charge? Be specific - it goes straight to the person reviewing it."
+                    placeholder="What is wrong with this charge? Be specific — it goes straight to the person reviewing it."
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <Button

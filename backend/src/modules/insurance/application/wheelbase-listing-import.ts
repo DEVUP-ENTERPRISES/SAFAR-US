@@ -51,7 +51,7 @@ export async function importListing(l: WheelbaseListing, link: WheelbaseLink): P
   const missing = [
     !l.year && 'year', !l.make && 'make', !l.model && 'model', !fuelType && 'fuel type',
     !d.bodyClass && 'vehicle type', !d.pricePerDayCents && 'daily price', !photosOf(l).length && 'photos',
-    !transmission && 'gearbox', !seats && 'seat count',
+    !transmission && 'transmission', !seats && 'seat count',
   ].filter((m): m is string => !!m);
   if (missing.length) return { skip: `The Wheelbase listing has no ${missing.join(', ')}` };
 

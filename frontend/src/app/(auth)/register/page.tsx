@@ -61,7 +61,7 @@ function RegisterInner() {
 
       {referralCode && (
         <div className="mb-6 flex items-center gap-3 rounded-xl bg-primary/10 p-4 text-base font-medium text-primary">
-          <Gift className="h-5 w-5" /> Referral <b className="text-lg">{referralCode}</b> applied - you&apos;ll get welcome credit!
+          <Gift className="h-5 w-5" /> Referral <b className="text-lg">{referralCode}</b> applied — you&apos;ll get welcome credit!
         </div>
       )}
 

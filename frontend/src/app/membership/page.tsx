@@ -60,7 +60,7 @@ function Membership() {
   const cancel = useMutation({
     mutationFn: () => subscriptionApi.cancel(),
     onSuccess: () => {
-      toast({ tone: 'success', title: 'Membership cancelled' });
+      toast({ tone: 'success', title: 'Membership canceled' });
       qc.invalidateQueries({ queryKey: ['my-subscription'] });
     },
     onError: () => toast({ tone: 'error', title: 'Could not cancel' }),
@@ -84,7 +84,7 @@ function Membership() {
     <div className="mx-auto max-w-4xl space-y-6 py-6">
       <PageHeader
         title="Membership"
-        description="Pay monthly, drive cheaper. Benefits apply automatically at checkout - there is no code to remember."
+        description="Pay monthly, drive cheaper. Benefits apply automatically at checkout — there is no code to remember."
       />
 
       {/* Current membership first: someone who already pays is here to manage
@@ -125,8 +125,8 @@ function Membership() {
           <CardContent className="flex items-start gap-3 py-4 text-sm">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <p>
-              Your membership is cancelled but stays active until{' '}
-              {new Date(mine.data.renewsAt).toLocaleDateString('en-US', { dateStyle: 'medium' })} - you already paid
+              Your membership is canceled but stays active until{' '}
+              {new Date(mine.data.renewsAt).toLocaleDateString('en-US', { dateStyle: 'medium' })} — you already paid
               for it.
             </p>
           </CardContent>
@@ -157,7 +157,7 @@ function Membership() {
       {/* Said plainly rather than discovered at checkout. */}
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <CreditCard className="mt-0.5 h-4 w-4 shrink-0" />
-        Charged monthly to your saved card. Cancel any time - you keep your benefits until the period you have paid
+        Charged monthly to your saved card. Cancel any time — you keep your benefits until the period you have paid
         for ends, and nothing is charged after that.
       </p>
     </div>

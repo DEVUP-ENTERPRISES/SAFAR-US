@@ -24,7 +24,7 @@ export function tripHeading(status: string): string {
   if (status === 'completed') return 'Completed trip';
   if (status === 'expired') return 'Expired booking';
   if (status === 'declined') return 'Declined request';
-  if (TRIP_FINISHED.includes(status)) return 'Cancelled booking';
+  if (TRIP_FINISHED.includes(status)) return 'Canceled booking';
   if (status === 'in_progress') return 'Trip in progress';
   return 'Booked trip';
 }

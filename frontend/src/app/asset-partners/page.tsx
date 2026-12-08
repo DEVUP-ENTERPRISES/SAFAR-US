@@ -38,11 +38,11 @@ function statsFor(c: SiteClaims, net: string) {
 }
 
 const BASE_STEPS = [
-  { n: '01', icon: Car, title: 'List the Car You Own', body: 'You already own an eligible vehicle - CatoDrive lists it, photographs it, and prices it dynamically. No purchase or financing required.' },
+  { n: '01', icon: Car, title: 'List the Car You Own', body: 'You already own an eligible vehicle — CatoDrive lists it, photographs it, and prices it dynamically. No purchase or financing required.' },
   { n: '02', icon: Camera, title: `${BRAND} Lists It`, body: 'We photograph, list, price dynamically, and manage your car. You do nothing. $0 additional effort.' },
   { n: '03', icon: ClipboardCheck, title: 'Guest Books Online', body: 'A vetted traveler books. CatoDrive screens every trip. You’re never involved.' },
   { n: '04', icon: Settings2, title: 'We Manage Everything', body: 'Delivery and collection, airport handoffs where permitted, cleaning and maintenance coordination. Full white-glove service.' },
-  { n: '05', icon: Wallet, title: 'You Get Paid', body: 'Your share of every booking hits your account monthly - check on the 5th or Zelle. No invoices. No chasing.', tag: '' },
+  { n: '05', icon: Wallet, title: 'You Get Paid', body: 'Your share of every booking hits your account monthly — check on the 5th or Zelle. No invoices. No chasing.', tag: '' },
 ] as const;
 
 type Tier = ReturnType<typeof ownerTiers>[number];
@@ -58,13 +58,13 @@ function economicsFor(low: Tier, high: Tier): { label: string; low: string; high
 const REQUIREMENTS = [
   { icon: Calendar, label: 'Model year', value: '2018 or newer' },
   { icon: Gauge, label: 'Mileage', value: 'Under 130,000 miles at onboarding' },
-  { icon: FileCheck, label: 'Title', value: 'Clean only - no salvage, rebuilt, flood, or lien' },
+  { icon: FileCheck, label: 'Title', value: 'Clean only — no salvage, rebuilt, flood, or lien' },
   { icon: ShieldCheck, label: 'Condition', value: 'No major body, structural, rust or cosmetic damage' },
   { icon: CheckCircle2, label: 'Standards', value: 'Smoke-free · pet-free · 4/32" minimum tread' },
 ] as const;
 
 const RISKS = [
-  { scenario: 'Renter damages the vehicle', detail: 'Roamly commercial fleet insurance covers the vehicle during all non-trip periods in CatoDrive custody. Your deductible is capped at $1,000 per incident (Addendum No. 1) - CatoDrive absorbs any unrecovered deductible above that cap.', owner: 'CatoDrive' as const },
+  { scenario: 'Renter damages the vehicle', detail: 'Roamly commercial fleet insurance covers the vehicle during all non-trip periods in CatoDrive custody. Your deductible is capped at $1,000 per incident (Addendum No. 1) — CatoDrive absorbs any unrecovered deductible above that cap.', owner: 'CatoDrive' as const },
   { scenario: 'The car sits empty', detail: 'We manage pricing, listing and the booking pipeline 24/7 to keep it booked. A car that isn’t booked earns nothing that month.', owner: 'Shared' as const },
   { scenario: 'Guest no-show or late return', detail: 'Our operations team handles all guest issues, rescheduling and late-fee recovery.', owner: 'CatoDrive' as const },
   { scenario: 'Routine maintenance', detail: 'Routine maintenance under $500 is handled without interrupting you. Anything above $500 requires your approval first.', owner: 'Shared' as const },
@@ -97,7 +97,7 @@ const PARTNER_ANSWERS = [
   },
   {
     q: 'What does it actually pay?',
-    a: 'You keep the large majority of every booking; your exact share is set out in your partner agreement. Insurance and detailing are itemised monthly, never bundled into a vague fee.',
+    a: 'You keep the large majority of every booking; your exact share is set out in your partner agreement. Insurance and detailing are itemized monthly, never bundled into a vague fee.',
   },
   {
     q: 'What if a renter damages it?',
@@ -110,14 +110,14 @@ const PARTNER_ANSWERS = [
 ] as const;
 
 const BASE_FAQ = [
-  { q: 'What vehicles do you accept?', a: 'A 2018-or-newer model with a clean title, under 130,000 miles, no major body, structural or cosmetic damage, and it must be smoke-free, pet-free, with at least 4/32" of tread. AWD SUVs and crossovers with 5–7 seats, leather and Apple CarPlay are strongly preferred - that’s what performs best in the airport market. CatoDrive reserves the right to decline any vehicle that doesn’t meet these standards, which is what keeps quality consistent across every partner’s car.' },
+  { q: 'What vehicles do you accept?', a: 'A 2018-or-newer model with a clean title, under 130,000 miles, no major body, structural or cosmetic damage, and it must be smoke-free, pet-free, with at least 4/32" of tread. AWD SUVs and crossovers with 5–7 seats, leather and Apple CarPlay are strongly preferred — that’s what performs best in the airport market. CatoDrive reserves the right to decline any vehicle that doesn’t meet these standards, which is what keeps quality consistent across every partner’s car.' },
   { q: 'How much will I actually earn?', a: '' },
-  { q: 'What does CatoDrive charge?', a: 'A 20% management fee on gross booking revenue - that covers listing, dynamic pricing, guest screening, valet delivery, cleaning coordination and 24/7 operations. Fleet insurance (Roamly) and professional detailing are itemized separately in your monthly statement.' },
-  { q: 'What about insurance?', a: 'Every vehicle is covered by Roamly commercial fleet insurance for the entire time it’s in CatoDrive’s custody - not just during trips. If a renter causes damage, your out-of-pocket exposure is capped at $1,000 per incident; CatoDrive absorbs anything above that cap.' },
-  { q: 'Do I need to buy a car to join?', a: 'No. The program is built for vehicles you already own. There’s no purchase or financing requirement to become an asset partner - your only ongoing responsibility is financing you may already carry on the car itself.' },
+  { q: 'What does CatoDrive charge?', a: 'A 20% management fee on gross booking revenue — that covers listing, dynamic pricing, guest screening, valet delivery, cleaning coordination and 24/7 operations. Fleet insurance (Roamly) and professional detailing are itemized separately in your monthly statement.' },
+  { q: 'What about insurance?', a: 'Every vehicle is covered by Roamly commercial fleet insurance for the entire time it’s in CatoDrive’s custody — not just during trips. If a renter causes damage, your out-of-pocket exposure is capped at $1,000 per incident; CatoDrive absorbs anything above that cap.' },
+  { q: 'Do I need to buy a car to join?', a: 'No. The program is built for vehicles you already own. There’s no purchase or financing requirement to become an asset partner — your only ongoing responsibility is financing you may already carry on the car itself.' },
   { q: 'What are the program terms?', a: 'CatoDrive handles listing, pricing, guest screening, delivery, cleaning and maintenance coordination under the management fee described above. Maintenance decisions above $500 always come to you for approval first. Full terms are covered in your partner agreement at signup.' },
-  { q: 'Can I still use my car?', a: 'Yes - CatoDrive works around blackout dates you set, so you can block off the days you need the car and it simply won’t be booked during those windows.' },
-  { q: 'How fast do I get my first payout?', a: 'Payouts run monthly - on the 5th, by check or Zelle - covering trips completed the prior month. Most partners see their first payout within 30–45 days of their car going live, depending on when it starts booking.' },
+  { q: 'Can I still use my car?', a: 'Yes — CatoDrive works around blackout dates you set, so you can block off the days you need the car and it simply won’t be booked during those windows.' },
+  { q: 'How fast do I get my first payout?', a: 'Payouts run monthly — on the 5th, by check or Zelle — covering trips completed the prior month. Most partners see their first payout within 30–45 days of their car going live, depending on when it starts booking.' },
 ] as const;
 
 function earningsAnswer(c: SiteClaims, tiers: Tier[], net: string, ok: boolean): string {
@@ -155,7 +155,7 @@ export default function AssetPartnersPage() {
           <Reveal delay={160}>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:mt-7 sm:text-xl">
               {earningsOk && <>Example partner cars netted <span className="font-semibold text-white">{NET}/month</span> each
-              in {EXAMPLES_PERIOD}. </>}We handle the operations - listing, pricing, delivery, cleaning, maintenance
+              in {EXAMPLES_PERIOD}. </>}We handle the operations — listing, pricing, delivery, cleaning, maintenance
               coordination and insurance. You approve larger repairs.
             </p>
             <DisclosureNote ids={['earnings']} onDark className="mt-4 max-w-2xl" />
@@ -193,7 +193,7 @@ export default function AssetPartnersPage() {
             <SectionEyebrow>Track record</SectionEyebrow>
             <h2 className="display mt-4 text-3xl sm:text-4xl lg:text-5xl">The numbers, unedited.</h2>
             <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-              Figures from our own fleet records - 4 years operating, All-Star Host on Turo, $0 outside capital.
+              Figures from our own fleet records — 4 years operating, All-Star Host on Turo, $0 outside capital.
             </p>
           </Reveal>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -291,21 +291,21 @@ export default function AssetPartnersPage() {
                 <ul className="space-y-3 text-sm text-foreground">
                   <li className="flex items-start gap-2.5">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
-                    <span><span className="font-semibold">VW Atlas / Nissan Pathfinder</span> - top performers, ~{TIERS[2].amount}/mo net</span>
+                    <span><span className="font-semibold">VW Atlas / Nissan Pathfinder</span> — top performers, ~{TIERS[2].amount}/mo net</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    <span><span className="font-semibold">VW Tiguan / Jeep Grand Cherokee</span> - mid-range, ~{TIERS[1].amount}/mo net</span>
+                    <span><span className="font-semibold">VW Tiguan / Jeep Grand Cherokee</span> — mid-range, ~{TIERS[1].amount}/mo net</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
-                    <span><span className="font-semibold">Kia Sportage / Buick Envista</span> - conservative, ~{TIERS[0].amount}/mo net</span>
+                    <span><span className="font-semibold">Kia Sportage / Buick Envista</span> — conservative, ~{TIERS[0].amount}/mo net</span>
                   </li>
                 </ul>
                 <div className="mt-6 rounded-lg bg-primary/5 p-4 ring-1 ring-primary/15">
                   <p className="text-xs font-bold uppercase tracking-wider text-primary">Sweet spot vehicles</p>
                   <p className="mt-1.5 text-sm text-muted-foreground">
-                    AWD SUVs and crossovers, 5–7 seats, leather interiors, Apple CarPlay - 2018 or newer, under
+                    AWD SUVs and crossovers, 5–7 seats, leather interiors, Apple CarPlay — 2018 or newer, under
                     130,000 miles, clean title only.
                   </p>
                 </div>
@@ -462,7 +462,7 @@ export default function AssetPartnersPage() {
                 Your car could be earning next month.
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-base text-white/75 sm:text-lg">
-                List the vehicle you already own - {BRAND} does the rest.
+                List the vehicle you already own — {BRAND} does the rest.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <SiteLink site="partner" path="/sign-up" className="group inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.03] active:scale-95 sm:h-14 sm:px-7 sm:text-base">

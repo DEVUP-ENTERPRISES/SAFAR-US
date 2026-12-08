@@ -15,8 +15,8 @@ const ENDED: Record<string, string> = {
   declined: 'Declined',
   cancelled: 'Cancelled',
   cancelled_system: 'Cancelled',
-  cancelled_guest: 'Cancelled by guest',
-  cancelled_host: 'Cancelled by you',
+  cancelled_guest: 'Canceled by guest',
+  cancelled_host: 'Canceled by you',
 };
 
 // Only these still have a handover ahead of them.
@@ -61,7 +61,7 @@ export function flightLine(trip: HostTrip): string | null {
 export function nextHandoverLine(timeline?: TimelineStep[] | null): string | null {
   const cur = timeline?.find((s) => s.state === 'current');
   if (!cur) return null;
-  return `Next: ${cur.label}${cur.detail ? ` - ${cur.detail}` : ''}`;
+  return `Next: ${cur.label}${cur.detail ? ` — ${cur.detail}` : ''}`;
 }
 
 export function dayLabel(d: Date): string {

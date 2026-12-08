@@ -48,7 +48,7 @@ export function IncidentButton({ tripId }: { tripId: string }) {
     onSuccess: () => {
       toast({
         tone: 'success',
-        title: 'Reported - we are on it',
+        title: 'Reported — we are on it',
         description: 'Your host and our support team have been alerted. This trip is paused.',
       });
       setOpen(false);
@@ -114,7 +114,7 @@ export function IncidentButton({ tripId }: { tripId: string }) {
             rows={3}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Anything that helps - where you are, what you need. Optional."
+            placeholder="Anything that helps — where you are, what you need. Optional."
           />
         )}
 

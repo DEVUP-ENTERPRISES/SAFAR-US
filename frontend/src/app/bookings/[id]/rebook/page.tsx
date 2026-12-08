@@ -63,7 +63,7 @@ function Rebook({ id }: { id: string }) {
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 {covered
-                  ? 'Your host cancelled, so you shouldn’t pay more for the same trip. Pick any car below - we make up the difference, up to ' +
+                  ? 'Your host canceled, so you shouldn’t pay more for the same trip. Pick any car below — we make up the difference, up to ' +
                     formatMoney({ amount: d!.protection.maxCoverageCents, currency: d!.originalTotal.currency }) +
                     '.'
                   : 'These cars are free for your original dates.'}
@@ -87,7 +87,7 @@ function Rebook({ id }: { id: string }) {
       {!d || d.options.length === 0 ? (
         <EmptyState
           title="No cars free for those dates"
-          description="Nothing comparable is available right now. Our team can help you find something - or refund you in full."
+          description="Nothing comparable is available right now. Our team can help you find something — or refund you in full."
         />
       ) : (
         <div className="space-y-3">

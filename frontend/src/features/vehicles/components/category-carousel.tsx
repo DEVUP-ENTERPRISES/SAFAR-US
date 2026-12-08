@@ -144,7 +144,7 @@ export function CategoryCarousel({ city }: { city: string }) {
               {inner}
             </Link>
           ) : (
-            <div key={t.key} style={style} className={cn(shell, 'cursor-default')} aria-label={`${t.label} - coming soon`}>
+            <div key={t.key} style={style} className={cn(shell, 'cursor-default')} aria-label={`${t.label} — coming soon`}>
               {inner}
             </div>
           );

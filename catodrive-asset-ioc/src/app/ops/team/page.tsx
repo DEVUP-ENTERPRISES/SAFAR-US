@@ -77,7 +77,7 @@ export default function TeamPage() {
     <div className="space-y-6">
       <PageHeader
         title="Runners"
-        description="The people who run your cars day to day - with their own access, not your password."
+        description="The people who run your cars day to day — with their own access, not your password."
         actions={
           <Button onClick={() => setAdding((v) => !v)}>
             <UserPlus className="h-4 w-4" /> {adding ? 'Cancel' : 'Add a Runner'}

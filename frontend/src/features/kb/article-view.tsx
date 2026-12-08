@@ -37,7 +37,7 @@ export function ArticleView({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6">
       <Link href="/help" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Help centre
+        <ArrowLeft className="h-4 w-4" /> Help center
       </Link>
 
       <div>
@@ -55,7 +55,7 @@ export function ArticleView({ slug }: { slug: string }) {
         <CardContent className="py-5">
           {voted ? (
             <p className="text-sm text-muted-foreground">
-              {voted === 'up' ? 'Thanks for the feedback!' : 'Thanks - we’ll work on making this clearer.'}
+              {voted === 'up' ? 'Thanks for the feedback!' : 'Thanks — we’ll work on making this clearer.'}
             </p>
           ) : (
             <div className="flex flex-wrap items-center gap-3">

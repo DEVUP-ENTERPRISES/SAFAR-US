@@ -63,7 +63,7 @@ export const createBookingSchema = quoteSchema.extend({
 });
 
 export const cancelSchema = z.object({
-  reason: z.string().max(300).default('Cancelled by user'),
+  reason: z.string().max(300).default('Canceled by user'),
   reasonCode: z.enum(CANCEL_REASONS).optional(),
   choice: z.enum(['refund', 'credit']).optional(),
 });

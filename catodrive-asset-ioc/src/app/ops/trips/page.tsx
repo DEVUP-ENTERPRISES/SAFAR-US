@@ -72,7 +72,7 @@ export default function HostTripsPage() {
           description={
             tab === 'booked'
               ? 'When a guest books one of your cars, the trip appears here.'
-              : 'Completed and cancelled trips show up here.'
+              : 'Completed and canceled trips show up here.'
           }
         />
       ) : (

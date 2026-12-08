@@ -162,7 +162,7 @@ export function AvailabilityCalendar({
                 aria-label={`${short(d.key)}${d.state === 'booked' ? ', booked' : d.state === 'short' ? ', too short to book' : d.state === 'notice' ? ', too soon' : ''}`}
                 title={
                   d.state === 'booked' ? 'Already booked'
-                    : d.state === 'notice' ? 'Too soon - this trip needs more notice'
+                    : d.state === 'notice' ? 'Too soon — this trip needs more notice'
                       : d.state === 'short' ? `Only ${d.runLength} night${d.runLength === 1 ? '' : 's'} free here; minimum is ${minNights}`
                         : d.state === 'past' ? 'In the past'
                           : undefined

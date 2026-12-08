@@ -378,7 +378,7 @@ export function registerEventSubscribers(): void {
       p.reason === 'payment'
         ? { title: 'Your booking wasn’t finished', body: 'Checkout wasn’t completed in time, so we released the dates. You haven’t been charged — book again whenever you’re ready.' }
         : p.reason === 'dates_taken'
-          ? { title: 'We couldn’t confirm your trip', body: 'Someone else booked these dates just before your payment came through, so we cancelled the trip and asked Wheelbase to refund you. Contact us if you don’t see the refund within a few days.' }
+          ? { title: 'We couldn’t confirm your trip', body: 'Someone else booked these dates just before your payment came through, so we canceled the trip and asked Wheelbase to refund you. Contact us if you don’t see the refund within a few days.' }
           : verification
             ? {
                 title: 'Your booking expired — verification incomplete',
@@ -494,7 +494,7 @@ export function registerEventSubscribers(): void {
     // The host has to have the car ready, so they get the same heads-up.
     try {
       const booking = await bookingService.getDoc(p.bookingId);
-      await notifyHost(booking.hostId, 'booking.reminder', 'Trip coming up', 'A guest picks up your car within 24 hours. Make sure it’s clean, fuelled and ready.', { bookingId: p.bookingId }, 'high', `/host/trips?booking=${p.bookingId}`, await tripFacts(p.bookingId, 'host'));
+      await notifyHost(booking.hostId, 'booking.reminder', 'Trip coming up', 'A guest picks up your car within 24 hours. Make sure it’s clean, fueled and ready.', { bookingId: p.bookingId }, 'high', `/host/trips?booking=${p.bookingId}`, await tripFacts(p.bookingId, 'host'));
     } catch (err) {
       logger.warn({ err, bookingId: p.bookingId }, 'host trip reminder failed');
     }
@@ -551,7 +551,7 @@ export function registerEventSubscribers(): void {
         priority: 'critical',
         deepLink: `/bookings/${p.bookingId}`,
         templateKey: 'payment.failed',
-        title: released ? 'Your booking was cancelled' : 'Payment didn’t go through',
+        title: released ? 'Your booking was canceled' : 'Payment didn’t go through',
         body: released
           ? `Your card was declined${p.reason ? ` (${p.reason})` : ''}, so this booking was released. You can book again with another card.`
           : p.reason
@@ -564,7 +564,7 @@ export function registerEventSubscribers(): void {
           booking.hostId,
           'booking.cancelled',
           'A booking was released',
-          'A guest’s payment failed after checkout, so their booking was cancelled and your dates are open again.',
+          'A guest’s payment failed after checkout, so their booking was canceled and your dates are open again.',
           { bookingId: p.bookingId },
           'high',
         );
@@ -775,7 +775,7 @@ export function registerEventSubscribers(): void {
 
   // A trip Wheelbase collects for closes there too when CatoDrive cancels, declines or expires it; one place for every path.
   for (const [event, reason] of [
-    [EVENTS.BOOKING_CANCELLED, 'Cancelled on CatoDrive'],
+    [EVENTS.BOOKING_CANCELLED, 'Canceled on CatoDrive'],
     [EVENTS.BOOKING_EXPIRED, 'Checkout not finished in time'],
     [EVENTS.BOOKING_DECLINED, 'Declined by the host'],
   ] as const) {
@@ -814,7 +814,7 @@ export function registerEventSubscribers(): void {
     const p = e.payload as { vehicleId: string; reason: string; withinHours?: number };
     try {
       const n = await bookingService.cancelUpcomingForVehicle(p.vehicleId, p.reason, p.withinHours);
-      if (n) await notifyStaff('vehicle.unavailable', 'Bookings released', `${n} upcoming booking(s) were cancelled and refunded because the car became unavailable (${p.reason}).`, { vehicleId: p.vehicleId }, 'high');
+      if (n) await notifyStaff('vehicle.unavailable', 'Bookings released', `${n} upcoming booking(s) were canceled and refunded because the car became unavailable (${p.reason}).`, { vehicleId: p.vehicleId }, 'high');
     } catch (err) {
       logger.error({ err, vehicleId: p.vehicleId }, 'could not release bookings for unavailable vehicle');
     }
@@ -917,10 +917,10 @@ export function registerEventSubscribers(): void {
     await notifyHost(
       p.hostId,
       'booking.cancelled',
-      'Booking cancelled',
+      'Booking canceled',
       p.cancelledBy === 'guest'
-        ? 'Your guest cancelled the trip. Your calendar is open again, and you keep your share of anything the cancellation policy retains.'
-        : 'A booking was cancelled and your calendar is open again.',
+        ? 'Your guest canceled the trip. Your calendar is open again, and you keep your share of anything the cancellation policy retains.'
+        : 'A booking was canceled and your calendar is open again.',
       { bookingId: p.bookingId },
       'high',
       `/host/trips?booking=${p.bookingId}`,
@@ -928,7 +928,7 @@ export function registerEventSubscribers(): void {
     // Runners only ever heard of trips that were confirmed, so a request that never got there is not news to them.
     const was = await bookingService.getDoc(p.bookingId).catch(() => null);
     if (was?.statusHistory?.some((h) => h.to === 'paid' || h.to === 'confirmed' || h.to === 'in_progress')) {
-      await notifyRunners(p.bookingId, 'booking.runner_cancelled', 'Booking cancelled', `The trip with pickup ${fmtWhen(was.period.start, await tripTimeZone(was.vehicleId))} was cancelled. No handover is needed.`);
+      await notifyRunners(p.bookingId, 'booking.runner_cancelled', 'Booking canceled', `The trip with pickup ${fmtWhen(was.period.start, await tripTimeZone(was.vehicleId))} was canceled. No handover is needed.`);
     }
   });
 
@@ -977,7 +977,7 @@ export function registerEventSubscribers(): void {
       // The promise, not just a link: a host cancelling pushes the guest into
       // last-minute pricing, and we cover that gap rather than refunding and
       // leaving them worse off.
-      body: 'Your host cancelled, so we’ve lined up similar cars for the same dates — and we’ll cover the price difference. You won’t pay more than you originally booked.',
+      body: 'Your host canceled, so we’ve lined up similar cars for the same dates — and we’ll cover the price difference. You won’t pay more than you originally booked.',
       data: { bookingId: p.bookingId },
     });
   });
@@ -1101,7 +1101,7 @@ export function registerEventSubscribers(): void {
         actionLabel: p.incomplete ? 'Finish verification' : 'Try again',
         templateKey: 'booking.verification_reminder',
         title: p.incomplete ? 'Your booking is held — finish your ID check' : 'Your ID check didn’t go through — try again',
-        body: `${p.incomplete ? 'You left identity verification before it finished.' : 'We couldn’t confirm your ID from that attempt. A clear photo of your licence in good light usually fixes it.'} Your booking is still held and nothing is cancelled. Finish verifying by ${by}, or the booking will be released.`,
+        body: `${p.incomplete ? 'You left identity verification before it finished.' : 'We couldn’t confirm your ID from that attempt. A clear photo of your license in good light usually fixes it.'} Your booking is still held and nothing is canceled. Finish verifying by ${by}, or the booking will be released.`,
         data: { bookingId: held[0]._id },
         facts,
       });
@@ -1305,8 +1305,8 @@ export function registerEventSubscribers(): void {
     const soon = cancelled.some((b) => new Date(b.start).getTime() - Date.now() < 2 * 3_600_000);
     await notifyStaff(
       'verification.check_failed',
-      soon ? 'Failed check: pickup within 2 hours' : 'Failed check cancelled trips',
-      `A guest's ${label} check failed, so ${cancelled.length} upcoming trip${cancelled.length === 1 ? ' was' : 's were'} cancelled with a full refund.${soon ? ' One picks up within 2 hours: tell the host the car is free.' : ''}`,
+      soon ? 'Failed check: pickup within 2 hours' : 'Failed check canceled trips',
+      `A guest's ${label} check failed, so ${cancelled.length} upcoming trip${cancelled.length === 1 ? ' was' : 's were'} canceled with a full refund.${soon ? ' One picks up within 2 hours: tell the host the car is free.' : ''}`,
       { userId: p.userId, bookings: cancelled.map((b) => b.bookingId) },
       soon ? 'critical' : 'high',
     );

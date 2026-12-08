@@ -50,7 +50,7 @@ export function setupErrors(form: SetupForm, minAge: number, now = new Date()): 
   else if (age < 0) e.dateOfBirth = 'Your date of birth can’t be in the future.';
   else if (age < minAge) e.dateOfBirth = `You need to be at least ${minAge} to rent a car on CatoDrive.`;
 
-  const phone = phoneError(form.phone, 'your mobile number');
+  const phone = phoneError(form.phone, 'your phone number');
   if (phone) e.phone = phone;
 
   if (form.line1.trim().length < 2) e.line1 = 'Enter your street address.';
@@ -77,7 +77,7 @@ export function setupChecklist(errors: SetupErrors): { key: keyof SetupForm; lab
     ['firstName', 'Legal first name', 'firstName'],
     ['lastName', 'Legal last name', 'lastName'],
     ['dateOfBirth', 'Date of birth', 'dob'],
-    ['phone', 'Mobile number', 'phone'],
+    ['phone', 'Phone number', 'phone'],
     ['line1', 'Street address', 'line1'],
     ['city', 'City', 'city'],
     ['state', 'State', 'state'],

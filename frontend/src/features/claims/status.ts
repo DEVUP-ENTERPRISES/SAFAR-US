@@ -15,7 +15,7 @@ export const CLAIM_STATUS_COPY: Record<string, string> = {
   opened: 'Filed and waiting for our team to pick it up.',
   investigating: 'Our team is reviewing the evidence.',
   assigned: 'Assigned to a specialist for review.',
-  approved: 'Upheld - settlement is being processed.',
+  approved: 'Upheld — settlement is being processed.',
   settled: 'Resolved and settled.',
   rejected: 'Reviewed and not upheld.',
   closed: 'Closed.',

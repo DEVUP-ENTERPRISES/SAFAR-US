@@ -979,7 +979,7 @@ export const wheelbaseBookingService = {
     // One cancel path: the CatoDrive booking records who cancelled and sends the single notice.
     if (r.bookingId) {
       const { bookingService } = await import('../../bookings/application/booking.service');
-      await bookingService.cancel({ userId, roles: ['guest'], permissions: [], sessionId: 'wheelbase' }, r.bookingId, reason || (r.state === 'pending' ? 'Withdrawn by the guest' : 'Cancelled by the guest'));
+      await bookingService.cancel({ userId, roles: ['guest'], permissions: [], sessionId: 'wheelbase' }, r.bookingId, reason || (r.state === 'pending' ? 'Withdrawn by the guest' : 'Canceled by the guest'));
       const row = await WheelbaseReservationModel.findById(reservationId).select('status state').lean<{ status: string; state: WheelbaseReservationState }>();
       return { reservationId, status: row?.status ?? r.status, state: row?.state ?? r.state };
     }

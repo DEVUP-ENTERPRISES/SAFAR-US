@@ -93,7 +93,7 @@ export function ChecksTab({ draft, set }: TabProps) {
             <label className="flex cursor-pointer items-center gap-2">
               <input type="checkbox" checked={draft.contactVerification?.requirePhone ?? false} className="accent-[hsl(var(--primary))]"
                 onChange={(e) => set((d) => { d.contactVerification = { requireEmail: d.contactVerification?.requireEmail ?? true, requirePhone: e.target.checked }; })} />
-              Guests must confirm their mobile number (by SMS, costs per text)
+              Guests must confirm their phone number (by SMS, costs per text)
             </label>
             <label className="flex cursor-pointer items-center gap-2">
               <input type="checkbox" checked={draft.checkout?.otherMethodsEnabled ?? true} className="accent-[hsl(var(--primary))]"

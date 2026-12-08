@@ -42,7 +42,7 @@ export function PersonCard({ person, isLoading, isError, actions, className, tit
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
         <div><dt className="text-xs text-muted-foreground">Trips done</dt><dd className="font-semibold tabular-nums">{t.completed}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Upcoming</dt><dd className="font-semibold tabular-nums">{t.upcoming}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">They cancelled</dt><dd className={cn('font-semibold tabular-nums', t.cancelledByGuest > 0 && 'text-warning')}>{t.cancelledByGuest}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">They canceled</dt><dd className={cn('font-semibold tabular-nums', t.cancelledByGuest > 0 && 'text-warning')}>{t.cancelledByGuest}</dd></div>
         <div>
           <dt className="text-xs text-muted-foreground">Rating from hosts</dt>
           <dd className="flex items-center gap-1 font-semibold tabular-nums">{person.rating ? <><Star className="h-3.5 w-3.5 fill-current text-[#e0a100]" />{person.rating.average} ({person.rating.count})</> : <span className="font-normal text-muted-foreground">None yet</span>}</dd>

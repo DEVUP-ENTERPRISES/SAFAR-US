@@ -74,15 +74,15 @@ const manage = partnerManageApi('/ioc');
 const NEXT_STATUS: Record<string, { to: string; label: string; destructive?: boolean }[]> = {
   onboarding: [
     { to: 'active', label: 'Mark active (car is live)' },
-    { to: 'exited', label: 'Exit programme', destructive: true },
+    { to: 'exited', label: 'Exit program', destructive: true },
   ],
   active: [
     { to: 'suspended', label: 'Suspend', destructive: true },
-    { to: 'exited', label: 'Exit programme', destructive: true },
+    { to: 'exited', label: 'Exit program', destructive: true },
   ],
   suspended: [
     { to: 'active', label: 'Reinstate' },
-    { to: 'exited', label: 'Exit programme', destructive: true },
+    { to: 'exited', label: 'Exit program', destructive: true },
   ],
   exited: [],
 };

@@ -130,7 +130,7 @@ function HostShell({ children }: { children: ReactNode }) {
           </p>
           <ul className="space-y-4 pt-4">
             {[
-              'You set the price - or let Smart Price do it for you',
+              'You set the price — or let Smart Price do it for you',
               'Cash out instantly, or on the standard payout schedule',
               'Every guest is verified before they can book',
             ].map((b) => (

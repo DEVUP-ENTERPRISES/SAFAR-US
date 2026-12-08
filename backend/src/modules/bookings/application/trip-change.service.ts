@@ -118,7 +118,7 @@ export class TripChangeService {
     if (booking.status !== 'cancelled_guest' || !c) throw new ConflictError('Cancel the trip first, then ask for an exception.', 'NOT_CANCELLED');
     if ((c.charged?.amount ?? 0) <= 0) throw new ConflictError('You already received a full refund for this trip.', 'NOTHING_KEPT');
     if (Date.now() - new Date(c.at).getTime() > rules.exceptionFileWindowHours * HOUR_MS) {
-      throw new ConflictError(`Exceptions can be requested up to ${rules.exceptionFileWindowHours} hours after cancelling.`, 'WINDOW_CLOSED');
+      throw new ConflictError(`Exceptions can be requested up to ${rules.exceptionFileWindowHours} hours after canceling.`, 'WINDOW_CLOSED');
     }
     if (booking.exception) throw new ConflictError('You already asked for an exception on this trip.', 'ALREADY_REQUESTED');
 

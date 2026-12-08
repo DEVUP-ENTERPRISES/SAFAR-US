@@ -209,14 +209,14 @@ function Approve({ d, onChange }: { d: ReturnDetail; onChange: (x: ReturnDetail)
           </dl>
         )}
         <Blockers items={d.approveBlockers} />
-        <p className="text-sm text-muted-foreground">Approving takes the cars off the programme, removes them from CatoDrive’s toll account, and ends the partnership if no car is left. The final month is paid on the usual payout day.</p>
+        <p className="text-sm text-muted-foreground">Approving takes the cars off the program, removes them from CatoDrive’s toll account, and ends the partnership if no car is left. The final month is paid on the usual payout day.</p>
         <Field label="Note (optional)" htmlFor="ap-note"><Input id="ap-note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         {approve.isError && <p role="alert" className="text-sm text-destructive">{fail(approve.error, 'That didn’t go through.')}</p>}
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
           <Button
             disabled={d.approveBlockers.length > 0}
             loading={approve.isPending}
-            onClick={async () => { if ((await confirm({ title: 'Approve this return?', description: 'The cars leave the programme. This can’t be undone from here.', confirmLabel: 'Approve' })).ok) approve.mutate(); }}
+            onClick={async () => { if ((await confirm({ title: 'Approve this return?', description: 'The cars leave the program. This can’t be undone from here.', confirmLabel: 'Approve' })).ok) approve.mutate(); }}
           >
             Approve return
           </Button>
@@ -334,7 +334,7 @@ export default function ReturnCasePage() {
             <Card>
               <CardHeader><CardTitle className="text-base">Cancel this return</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <Textarea aria-label="Why it’s being cancelled" rows={2} maxLength={500} placeholder="Why" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
+                <Textarea aria-label="Why it’s being canceled" rows={2} maxLength={500} placeholder="Why" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
                 {d.status === 'in_progress' && <p className="text-xs text-muted-foreground">The car is already off the marketplace; relist it from Listings if it stays with us.</p>}
                 <Button
                   variant="destructive"

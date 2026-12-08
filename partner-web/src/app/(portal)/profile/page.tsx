@@ -250,7 +250,7 @@ function PayoutDetailsCard({
         </CardTitle>
         <p className="mt-1 text-sm text-muted-foreground">
           You’re paid by <span className="font-semibold capitalize">{method ?? 'check'}</span>. Keep
-          this current - a wrong address or handle delays your payout.
+          this current — a wrong address or handle delays your payout.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -295,7 +295,7 @@ export const tollService = {
     booking: Pick<BookingDoc, '_id' | 'guestId'>,
     r: { covered: TollTransactionDoc[]; billable: TollTransactionDoc[]; fee: number; total: number; collected: boolean },
   ): Promise<void> {
-    const line = (t: TollTransactionDoc, tail: string) => ({ label: when(t.occurredAt), value: `${t.location.split(' - ').slice(0, 2).join(' · ')} · ${usd(t.amountCents)}${tail}` });
+    const line = (t: TollTransactionDoc, tail: string) => ({ label: when(t.occurredAt), value: `${t.location.split(' — ').slice(0, 2).join(' · ')} · ${usd(t.amountCents)}${tail}` });
     const charged = r.total > 0;
     await notificationService
       .send({

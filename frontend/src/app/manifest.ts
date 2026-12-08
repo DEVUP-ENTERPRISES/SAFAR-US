@@ -9,7 +9,7 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'CatoDrive - Premium Car Rentals',
+    name: 'CatoDrive — Premium Car Rentals',
     short_name: 'CatoDrive',
     description:
       'Book premium cars delivered at the airport, or turn the car you own into income. At DFW and Love Field.',

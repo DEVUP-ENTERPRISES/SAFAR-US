@@ -114,7 +114,7 @@ export class TrustScoreService {
       max: 15,
       detail: finished.length < 2
         ? 'Not enough history yet'
-        : `${Math.round(cancelRate * 100)}% cancelled`,
+        : `${Math.round(cancelRate * 100)}% canceled`,
     });
 
     // ── Standing: 10 ──────────────────────────────────────────────────
@@ -159,7 +159,7 @@ export class TrustScoreService {
       verification: 'Finish verifying your email, phone and driver’s license.',
       trips: 'Complete a few more trips.',
       reviews: 'Trips rated by hosts build this — leave the car as you found it.',
-      reliability: 'Avoid cancelling once a trip is confirmed.',
+      reliability: 'Avoid canceling once a trip is confirmed.',
       standing: 'Keep your account in good standing.',
     };
     return gaps.slice(0, 3).map((c) => copy[c.key]).filter(Boolean);

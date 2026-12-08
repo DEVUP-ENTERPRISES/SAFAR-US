@@ -51,8 +51,8 @@ export const nextStepService = {
     if (String(b.status).startsWith('cancelled')) {
       const rebook = b.status === 'cancelled_host';
       return {
-        key: 'cancelled', tone: 'info', title: 'This booking was cancelled',
-        body: rebook ? 'Your host cancelled. Pick a similar car and we cover the difference where we can.' : 'Any refund due goes back to your card within 5 to 10 business days.',
+        key: 'cancelled', tone: 'info', title: 'This booking was canceled',
+        body: rebook ? 'Your host canceled. Pick a similar car and we cover the difference where we can.' : 'Any refund due goes back to your card within 5 to 10 business days.',
         ...(rebook ? { action: { label: 'Find another car', href: `/bookings/${id}/rebook` } } : {}),
         steps: journey(0).map((s) => ({ ...s, current: false })),
       };

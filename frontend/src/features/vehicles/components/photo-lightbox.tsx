@@ -63,7 +63,7 @@ export function PhotoLightbox({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${alt} - photo ${index + 1} of ${total}`}
+      aria-label={`${alt} — photo ${index + 1} of ${total}`}
       className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-sm"
       onClick={onClose}
     >
@@ -98,7 +98,7 @@ export function PhotoLightbox({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={photos[index].url}
-          alt={`${alt} - photo ${index + 1}`}
+          alt={`${alt} — photo ${index + 1}`}
           className="max-h-full max-w-full rounded-lg object-contain"
         />
 

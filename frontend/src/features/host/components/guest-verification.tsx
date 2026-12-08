@@ -91,7 +91,7 @@ export function GuestVerification({
             onClick={onToggle}
           >
             <IdCard className="h-4 w-4" />
-            {checked ? 'License confirmed - details match' : 'Details match - confirm license'}
+            {checked ? 'License confirmed — details match' : 'Details match — confirm license'}
           </Button>
         </>
       )}

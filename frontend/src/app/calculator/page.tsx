@@ -84,7 +84,7 @@ export default function CarculatorPage() {
     <div className="mx-auto max-w-4xl space-y-8 py-6">
       <PageHeader
         title="Carculator"
-        description="What your car could earn here - priced off cars actually listed near you, not an industry average."
+        description="What your car could earn here — priced off cars actually listed near you, not an industry average."
       />
 
       {loading ? (
@@ -108,7 +108,7 @@ export default function CarculatorPage() {
                 <Select value={selectedCity?.city ?? ''} onChange={(e) => { setCity(e.target.value); setRate(null); }}>
                   {cities.map((c) => (
                     <option key={c.city} value={c.city}>
-                      {c.city} - {c.vehicles} car{c.vehicles === 1 ? '' : 's'} listed
+                      {c.city} — {c.vehicles} car{c.vehicles === 1 ? '' : 's'} listed
                     </option>
                   ))}
                 </Select>
@@ -226,7 +226,7 @@ export default function CarculatorPage() {
               <div className="space-y-1.5">
                 <p>
                   <span className="font-medium text-foreground">This is a projection, not an offer.</span> It assumes
-                  you are booked the number of days you picked - new listings usually take a few weeks to get there.
+                  you are booked the number of days you picked — new listings usually take a few weeks to get there.
                 </p>
                 <p>
                   The rate shown is our standard cut. Some hosts are on a lower one, so this is a floor on what you

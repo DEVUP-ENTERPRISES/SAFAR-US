@@ -68,7 +68,7 @@ export function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={unread > 0 ? `Account - ${unread} unread messages` : 'Account'}
+        aria-label={unread > 0 ? `Account — ${unread} unread messages` : 'Account'}
         className={cn(
           'relative flex items-center gap-2 rounded-full border border-border bg-card py-1 ps-1 pe-2.5',
           ' transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',

@@ -135,8 +135,8 @@ export default function HostTripDetailPage() {
     const { ok } = await confirm({
       title: 'Report that the guest didn’t show up?',
       description: t?.wheelbase
-        ? 'The trip is cancelled on Wheelbase, and any refund follows the car’s cancellation policy there. This cannot be undone.'
-        : 'The trip is cancelled and the guest forfeits part of what they paid; you earn your share of that through your normal payout. The rest is refunded to the guest. This cannot be undone.',
+        ? 'The trip is canceled on Wheelbase, and any refund follows the car’s cancellation policy there. This cannot be undone.'
+        : 'The trip is canceled and the guest forfeits part of what they paid; you earn your share of that through your normal payout. The rest is refunded to the guest. This cannot be undone.',
       confirmLabel: 'Report no-show',
       tone: 'destructive',
     });
@@ -148,7 +148,7 @@ export default function HostTripDetailPage() {
     // and the standing penalty - before they commit. This is the marketplace's
     // most damaging event, so it is deliberately heavy.
     let desc: ReactNode = t?.wheelbase
-      ? 'The booking is cancelled on Wheelbase, which refunds the guest under the car’s policy. This counts against your standing.'
+      ? 'The booking is canceled on Wheelbase, which refunds the guest under the car’s policy. This counts against your standing.'
       : 'The guest is fully refunded and this counts against your standing.';
     if (!t?.wheelbase) try {
       const p = await bookingApi.cancellationPreview(t!.bookingId);
@@ -195,7 +195,7 @@ export default function HostTripDetailPage() {
   const doCheckIn = async () => {
     const { ok } = await confirm({
       title: 'Start the trip?',
-      description: `Recording ${Number(odoStart).toLocaleString()} miles as the starting odometer. Every mileage charge is measured from this - it cannot be changed afterwards.`,
+      description: `Recording ${Number(odoStart).toLocaleString()} miles as the starting odometer. Every mileage charge is measured from this — it cannot be changed afterwards.`,
       confirmLabel: 'Start trip',
     });
     if (ok) handover.mutate();
@@ -353,7 +353,7 @@ export default function HostTripDetailPage() {
           <RowGroup>
             <Row
               icon={<IdCard className="h-5 w-5" />}
-              title="Driver's licence"
+              title="Driver's license"
               subtitle={t.wheelbase ? (t.licenseConfirmed ? '✓ Verified by Wheelbase at handover' : 'Checked with Wheelbase when the trip starts') : t.licenseConfirmed ? '✓ Checked against the guest’s verified ID' : 'Checked automatically from the guest’s verified ID when the trip starts'}
               value={t.licenseConfirmed ? '✓' : undefined}
             />
@@ -556,7 +556,7 @@ export default function HostTripDetailPage() {
                 lockedReason={inspectDone ? (t.wheelbase ? 'The guest hasn’t finished the license check on Wheelbase yet.' : 'The guest hasn’t finished ID verification yet.') : 'Take the pickup photos first.'}
               >
                 {codeDone ? (
-                  <p className="text-sm font-medium text-success">Guest verified - you can hand over the keys.</p>
+                  <p className="text-sm font-medium text-success">Guest verified — you can hand over the keys.</p>
                 ) : (
                   <VerifyPickup
                     tripId={t.tripId}

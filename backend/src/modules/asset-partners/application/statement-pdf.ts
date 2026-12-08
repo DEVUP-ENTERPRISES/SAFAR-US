@@ -80,9 +80,9 @@ export async function buildStatementPdf(input: { partnerName: string; statement:
   const [yy, mm] = s.period.split('-').map(Number);
   const lastDay = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
   const monthName = monthYear.format(new Date(Date.UTC(yy, mm - 1, 1)));
-  text(`Monthly Activity Report - ${monthName}`, M, y, 20, bold, NAVY);
+  text(`Monthly Activity Report — ${monthName}`, M, y, 20, bold, NAVY);
   y -= 16;
-  text(`Asset Partner: ${input.partnerName}  •  Period: ${monthName.split(' ')[0]} 1 - ${lastDay}, ${yy}  •  ${s.final ? 'Final' : 'Month still running'}`, M, y, 9, font, MUTED);
+  text(`Asset Partner: ${input.partnerName}  •  Period: ${monthName.split(' ')[0]} 1 — ${lastDay}, ${yy}  •  ${s.final ? 'Final' : 'Month still running'}`, M, y, 9, font, MUTED);
   y -= 18;
 
   // Summary tiles.

@@ -57,7 +57,7 @@ export default function AdminVehiclesPage() {
     },
     suspend: {
       title: 'Suspend this listing?',
-      description: 'It is removed from search immediately. Existing bookings are not cancelled. Reversible.',
+      description: 'It is removed from search immediately. Existing bookings are not canceled. Reversible.',
       confirmLabel: 'Suspend listing',
       tone: 'destructive' as const,
     },

@@ -50,7 +50,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.catodrive.com'
 // environment (this is exactly how it once rendered "CATO Drive" in
 // production: the env var was "CATO", and " Drive" got appended onto it).
 const BRAND = 'CatoDrive';
-const TAGLINE = `${BRAND} - rent the perfect car from local hosts`;
+const TAGLINE = `${BRAND} — rent the perfect car from local hosts`;
 const DESCRIPTION =
   `${BRAND} is a peer-to-peer car rental marketplace: book a car from a trusted local host, ` +
   `or earn by sharing yours. Verified hosts, protected trips, no rental counters.`;

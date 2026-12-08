@@ -72,7 +72,7 @@ export class ContactInquiryService {
         .send({
           target: { userId: ctx.userId ?? 'guest', email: doc.email },
           templateKey: 'contact.website_info_ack',
-          title: 'Acknowledgement of Website Information Inquiry',
+          title: 'Acknowledgment of Website Information Inquiry',
           body: websiteInfoAck(dto.fullName, contact.notifyEmail),
         })
         .catch((err) => logger.warn({ err: (err as Error).message }, 'website information acknowledgement failed'));

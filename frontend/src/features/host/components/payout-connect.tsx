@@ -89,7 +89,7 @@ export function PayoutConnect() {
             <p className="mt-1 text-sm text-muted-foreground">
               {started
                 ? 'Stripe still needs a few details before money can reach your bank.'
-                : 'Your earnings are being tracked, but nothing can reach your bank until you connect an account. Stripe handles this - your bank details never pass through us.'}
+                : 'Your earnings are being tracked, but nothing can reach your bank until you connect an account. Stripe handles this — your bank details never pass through us.'}
             </p>
 
             {/* Stripe's own words, translated. Naming what is missing is the

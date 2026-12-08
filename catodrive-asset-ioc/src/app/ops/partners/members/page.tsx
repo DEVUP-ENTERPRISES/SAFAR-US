@@ -129,7 +129,7 @@ export default function AdminAssetPartnersPage() {
       <PageHeader
         eyebrow="Asset management"
         title="Partners"
-        description="Programme members — managed vehicle owners paid a monthly net after the management fee, fleet insurance and detailing."
+        description="Program members — managed vehicle owners paid a monthly net after the management fee, fleet insurance and detailing."
         actions={
           <Button onClick={() => setAdding((a) => !a)} variant={adding ? 'outline' : 'primary'}>
             {adding ? 'Cancel' : (<><Plus className="h-4 w-4" /> Add partner</>)}

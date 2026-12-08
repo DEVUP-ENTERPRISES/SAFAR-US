@@ -45,7 +45,7 @@ export function importReadiness(preview: RowPreview[], rows: ParsedRow[]) {
 
 /** The badge for one previewed car. */
 export function previewBadge(p: RowPreview, row?: ParsedRow): { label: string; tone: 'default' | 'muted' | 'destructive' | 'warning' | 'success' } {
-  if (p.duplicate) return carriesEdit(row) ? { label: 'Already yours - will update', tone: 'default' } : { label: 'Already yours', tone: 'muted' };
+  if (p.duplicate) return carriesEdit(row) ? { label: 'Already yours — will update', tone: 'default' } : { label: 'Already yours', tone: 'muted' };
   if (!p.ok) return { label: p.error ?? 'Could not decode', tone: 'destructive' };
   if (p.missing.length > 0) return { label: `Needs ${p.missing.join(', ')}`, tone: 'warning' };
   return { label: 'Ready', tone: 'success' };

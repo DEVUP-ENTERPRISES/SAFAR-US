@@ -150,7 +150,7 @@ export default function AccountSetupPage() {
             <Field label="Date of birth" htmlFor="dob" required error={shown('dateOfBirth')}>
               <Input id="dob" type="date" value={form.dateOfBirth} max={latestDob} min="1900-01-01" onChange={text('dateOfBirth')} autoComplete="bday" aria-invalid={!!shown('dateOfBirth')} />
             </Field>
-            <Field label="Mobile number" htmlFor="phone" required error={shown('phone')} hint="We text you about pickup and trip changes.">
+            <Field label="Phone number" htmlFor="phone" required error={shown('phone')} hint="We text you about pickup and trip changes.">
               <PhoneInput id="phone" value={form.phone} onChange={(v) => update('phone', v)} onBlur={() => touch('phone')} invalid={!!shown('phone')} />
             </Field>
           </div>

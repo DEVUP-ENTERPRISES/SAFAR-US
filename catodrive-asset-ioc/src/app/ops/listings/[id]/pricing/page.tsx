@@ -155,7 +155,7 @@ export default function PricingDiscountsPage() {
             </p>
             <p className="text-sm text-muted-foreground">
               Every listing offers a discount for trips booked at least 4 days in advance (your early-bird
-              rate, set below). It protects your earnings if a guest cancels close to the trip - the discount
+              rate, set below). It protects your earnings if a guest cancels close to the trip — the discount
               is what they paid for booking ahead, not a refund CatoDrive owes back.
             </p>
           </CardContent>

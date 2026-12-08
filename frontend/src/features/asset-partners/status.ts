@@ -8,7 +8,7 @@ export const APPLICATION_STATUS: Record<ApplicationStatus, { label: string; tone
   changes_requested: { label: 'Needs changes', tone: 'warning', detail: 'We need a few changes before we can continue. See the note below.' },
   under_review: { label: 'Under review', tone: 'warning', detail: 'Your vehicle and documents are being checked. We’ll call you to arrange the inspection.' },
   approved: { label: 'Approved', tone: 'success', detail: 'You’re approved. Once onboarding and the inspection are done, your car goes live and starts earning.' },
-  rejected: { label: 'Not approved', tone: 'destructive', detail: 'We couldn’t take this vehicle on. The reason is below - talk to us if anything has changed.' },
+  rejected: { label: 'Not approved', tone: 'destructive', detail: 'We couldn’t take this vehicle on. The reason is below — talk to us if anything has changed.' },
 };
 
 export const APPLICATION_STAGES = ['Submitted', 'Under review', 'Approved', 'Earning'] as const;
@@ -47,7 +47,7 @@ export const MAINTENANCE_LABEL: Record<MaintenanceApproval, string> = {
   pending: 'Needs your approval',
   approved: 'You approved',
   declined: 'You declined',
-  not_required: 'Routine - no approval needed',
+  not_required: 'Routine — no approval needed',
 };
 
 export type { PartnerDocCategory } from './api';

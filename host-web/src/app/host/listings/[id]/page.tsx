@@ -189,7 +189,7 @@ export default function ManageListingPage() {
     const { ok } = await confirm({
       title: 'Delete this photo?',
       description: isCover
-        ? 'This is the cover photo - the next photo becomes the cover. This cannot be undone.'
+        ? 'This is the cover photo — the next photo becomes the cover. This cannot be undone.'
         : 'This cannot be undone. You can upload it again later.',
       confirmLabel: 'Delete photo',
       tone: 'destructive',
@@ -201,7 +201,7 @@ export default function ManageListingPage() {
     const { ok } = await confirm({
       title: `Remove ${v.make} ${v.model} from CatoDrive?`,
       description:
-        'The car stops appearing in search and can no longer be booked. Trips already booked are not cancelled - handle those first.',
+        'The car stops appearing in search and can no longer be booked. Trips already booked are not canceled — handle those first.',
       confirmLabel: 'Remove listing',
       tone: 'destructive',
       requireText: 'REMOVE',
@@ -374,7 +374,7 @@ export default function ManageListingPage() {
             title="Photos"
             subtitle={
               photos.length === 0
-                ? `None yet - ${minPhotos} required`
+                ? `None yet — ${minPhotos} required`
                 : `${photos.length} uploaded${photosNeeded > 0 ? ` · ${photosNeeded} more required` : ''}`
             }
             onClick={() => toggle('photos')}
@@ -475,7 +475,7 @@ export default function ManageListingPage() {
           <Row
             icon={<ShieldCheck className="h-5 w-5" />}
             title="Safety & inspections"
-            subtitle={v.recallHold ? 'On recall hold - repair receipt needed' : 'Registration and insurance documents'}
+            subtitle={v.recallHold ? 'On recall hold — repair receipt needed' : 'Registration and insurance documents'}
             value={v.recallHold ? 'Recall hold' : undefined}
             onClick={() => toggle('safety')}
           />
@@ -484,7 +484,7 @@ export default function ManageListingPage() {
               {v.recallHold && (
                 <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
                   This car was paused after its last trip over an open safety recall. Upload a repair
-                  receipt below - it stays paused until ops verifies it.
+                  receipt below — it stays paused until ops verifies it.
                 </p>
               )}
               <div className="flex flex-wrap gap-2">

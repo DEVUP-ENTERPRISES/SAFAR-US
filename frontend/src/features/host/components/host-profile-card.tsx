@@ -101,7 +101,7 @@ export function HostTrustSignals({ profile: h }: { profile: HostPublicProfile })
      */
     h.cancellationRatePct !== null &&
       (h.cancellationRatePct === 0
-        ? { icon: ShieldCheck, text: 'Never cancelled a trip' }
+        ? { icon: ShieldCheck, text: 'Never canceled a trip' }
         : { icon: CalendarX, text: `Cancels ${h.cancellationRatePct}% of trips`, warn: h.cancellationRatePct >= 10 }),
     verified.length > 0 && { icon: BadgeCheck, text: `Verified ${verified.join(', ')}` },
     h.languages.length > 0 && { icon: Globe, text: `Speaks ${h.languages.join(', ')}` },

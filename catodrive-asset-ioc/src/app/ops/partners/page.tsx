@@ -66,7 +66,7 @@ export default function AssetOverviewPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile icon={<Car className="h-5 w-5" />} label="Cars in the programme" value={o.cars.inProgramme} sub={`${o.cars.listed} listed${o.cars.returned ? ` · ${o.cars.returned} returned` : ''}`} href="/ops/partners/cars" />
+            <StatTile icon={<Car className="h-5 w-5" />} label="Cars in the program" value={o.cars.inProgramme} sub={`${o.cars.listed} listed${o.cars.returned ? ` · ${o.cars.returned} returned` : ''}`} href="/ops/partners/cars" />
             <StatTile icon={<Handshake className="h-5 w-5" />} label="Partners" value={o.partners.active} sub={o.partners.onboarding ? `${o.partners.onboarding} still onboarding` : 'Active'} href="/ops/partners/members" />
             <StatTile icon={<Banknote className="h-5 w-5" />} label="Bookings on partner cars" value={usd(o.month.gross)} sub={`${o.month.trips} trip${o.month.trips === 1 ? '' : 's'} completed`} />
             <StatTile tone="success" icon={<Percent className="h-5 w-5" />} label="CatoDrive management fee" value={usd(o.month.managementFee)} sub="Kept from partner bookings" />
@@ -78,8 +78,8 @@ export default function AssetOverviewPage() {
               <CardContent className="space-y-2.5 text-sm">
                 <Line label="Bookings on partner cars" value={usd(o.month.gross)} hint="Rental, cleaning, extras and delivery. Not the guest service fee or tax." />
                 <Line label="CatoDrive management fee" value={`−${usd(o.month.managementFee)}`} />
-                <Line label="Fleet insurance" value={`−${usd(o.month.insurance)}`} hint="Per car, every month it’s in the programme" />
-                <Line label="Professional detailing" value={`−${usd(o.month.detailing)}`} hint="Per car, every month it’s in the programme" />
+                <Line label="Fleet insurance" value={`−${usd(o.month.insurance)}`} hint="Per car, every month it’s in the program" />
+                <Line label="Professional detailing" value={`−${usd(o.month.detailing)}`} hint="Per car, every month it’s in the program" />
                 <Line label="Owed to partners" value={usd(o.month.partnerNet)} strong />
               </CardContent>
             </Card>

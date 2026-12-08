@@ -134,7 +134,7 @@ export default function HostTripDetailPage() {
   const doGuestNoShow = async () => {
     const { ok } = await confirm({
       title: 'Report that the guest didn’t show up?',
-      description: 'The trip is cancelled and the guest forfeits part of what they paid; you earn your share of that through your normal payout. The rest is refunded to the guest. This cannot be undone.',
+      description: 'The trip is canceled and the guest forfeits part of what they paid; you earn your share of that through your normal payout. The rest is refunded to the guest. This cannot be undone.',
       confirmLabel: 'Report no-show',
       tone: 'destructive',
     });
@@ -189,7 +189,7 @@ export default function HostTripDetailPage() {
   const doCheckIn = async () => {
     const { ok } = await confirm({
       title: 'Start the trip?',
-      description: `Recording ${Number(odoStart).toLocaleString()} miles as the starting odometer. Every mileage charge is measured from this - it cannot be changed afterwards.`,
+      description: `Recording ${Number(odoStart).toLocaleString()} miles as the starting odometer. Every mileage charge is measured from this — it cannot be changed afterwards.`,
       confirmLabel: 'Start trip',
     });
     if (ok) handover.mutate();
@@ -347,7 +347,7 @@ export default function HostTripDetailPage() {
           <RowGroup>
             <Row
               icon={<IdCard className="h-5 w-5" />}
-              title="Driver's licence"
+              title="Driver's license"
               subtitle={t.licenseConfirmed ? '✓ Checked against the guest’s verified ID' : 'Checked automatically from the guest’s verified ID when the trip starts'}
               value={t.licenseConfirmed ? '✓' : undefined}
             />
@@ -355,7 +355,7 @@ export default function HostTripDetailPage() {
               <Row
                 icon={<IdCard className="h-5 w-5" />}
                 title="Approved extra drivers"
-                subtitle={`${t.drivers.join(', ')}. Only they and the guest may drive. Check their licence at pickup too.`}
+                subtitle={`${t.drivers.join(', ')}. Only they and the guest may drive. Check their license at pickup too.`}
               />
             ) : null}
             <Row
@@ -421,7 +421,7 @@ export default function HostTripDetailPage() {
               title={`${t.vehicle.make} ${t.vehicle.model} ${t.vehicle.year || ''}`}
               action={{ label: 'View listing', href: `/host/listings/${t.vehicle._id}` }}
             />
-            <Row title="Licence plate number" value={t.vehicle.plate ?? '-'} />
+            <Row title="License plate number" value={t.vehicle.plate ?? '-'} />
           </RowGroup>
 
           {/* Post-trip: rate the guest, and file a damage claim if needed */}
@@ -442,7 +442,7 @@ export default function HostTripDetailPage() {
         <div className="space-y-1">
           <div className="mt-6 rounded-lg border border-border bg-card p-5">
             <p className="font-semibold">Get help</p>
-            <p className="mt-1 text-sm text-muted-foreground">Help centre and contact support</p>
+            <p className="mt-1 text-sm text-muted-foreground">Help center and contact support</p>
             <Button className="mt-4 w-full" onClick={() => router.push('/support')}>
               <LifeBuoy className="h-4 w-4" /> Get help
             </Button>
@@ -463,7 +463,7 @@ export default function HostTripDetailPage() {
             <Row
               icon={<ShieldCheck className="h-5 w-5" />}
               title="Protection plan"
-              subtitle="Confirm the licence and take pre-trip photos to stay covered"
+              subtitle="Confirm the license and take pre-trip photos to stay covered"
               value={t.licenseConfirmed && t.photoCount > 0 ? 'Covered' : 'Action needed'}
             />
           </RowGroup>
@@ -545,7 +545,7 @@ export default function HostTripDetailPage() {
                 lockedReason={inspectDone ? 'The guest hasn’t finished ID verification yet.' : 'Take the pickup photos first.'}
               >
                 {codeDone ? (
-                  <p className="text-sm font-medium text-success">Guest verified - you can hand over the keys.</p>
+                  <p className="text-sm font-medium text-success">Guest verified — you can hand over the keys.</p>
                 ) : (
                   <VerifyPickup
                     tripId={t.tripId}

@@ -95,8 +95,8 @@ export function ListingCard({ applicationId, vehicleId }: { applicationId: strin
         )}
         {needsDetails && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Field label="Gearbox"><Select value={details.transmission} onChange={(e) => setDetails({ ...details, transmission: e.target.value })}><option value="">—</option><option value="automatic">Automatic</option><option value="manual">Manual</option></Select></Field>
-            <Field label="Fuel"><Select value={details.fuelType} onChange={(e) => setDetails({ ...details, fuelType: e.target.value })}><option value="">—</option><option value="petrol">Petrol</option><option value="hybrid">Hybrid</option><option value="ev">Electric</option><option value="diesel">Diesel</option></Select></Field>
+            <Field label="Transmission"><Select value={details.transmission} onChange={(e) => setDetails({ ...details, transmission: e.target.value })}><option value="">—</option><option value="automatic">Automatic</option><option value="manual">Manual</option></Select></Field>
+            <Field label="Fuel"><Select value={details.fuelType} onChange={(e) => setDetails({ ...details, fuelType: e.target.value })}><option value="">—</option><option value="petrol">Gas</option><option value="hybrid">Hybrid</option><option value="ev">Electric</option><option value="diesel">Diesel</option></Select></Field>
             <Field label="Seats"><Input inputMode="numeric" value={details.seats} onChange={(e) => setDetails({ ...details, seats: e.target.value.replace(/\D/g, '') })} /></Field>
             <Field label="Body"><Select value={details.bodyType} onChange={(e) => setDetails({ ...details, bodyType: e.target.value })}><option value="">—</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="hatchback">Hatchback</option><option value="truck">Truck</option><option value="van">Van</option><option value="coupe">Coupe</option><option value="convertible">Convertible</option></Select></Field>
           </div>
