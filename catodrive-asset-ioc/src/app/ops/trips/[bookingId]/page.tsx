@@ -47,7 +47,7 @@ export default function HostTripDetailPage() {
   const confirm = useConfirm();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('details');
-  // A Captain's dashboard links straight to the messages or help tab.
+  // A Runner's dashboard links straight to the messages or help tab.
   useEffect(() => {
     const want = new URLSearchParams(window.location.search).get('tab');
     if (want === 'messages' || want === 'help') setTab(want);

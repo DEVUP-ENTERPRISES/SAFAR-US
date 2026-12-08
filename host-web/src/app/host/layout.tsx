@@ -28,13 +28,13 @@ function HostShell({ children }: { children: ReactNode }) {
   const [displayName, setDisplayName] = useState('');
 
   const notAHost = isNotAHost(hostQuery.error);
-  // A Captain has no fleet of their own, but does have the run of a trip's
+  // A Runner has no fleet of their own, but does have the run of a trip's
   // handover screens on the cars assigned to them - that page is theirs too,
   // not just their own /captain queue.
   const isTripRoute = pathname?.startsWith('/host/trips') ?? false;
 
   // Only asked once we know they have no fleet of their own - a real host is
-  // never a Captain, so this would be a wasted round trip for everyone else.
+  // never a Runner, so this would be a wasted round trip for everyone else.
   const captainQuery = useQuery({
     queryKey: ['captain-queue'],
     queryFn: () => captainApi.queue(),
@@ -51,7 +51,7 @@ function HostShell({ children }: { children: ReactNode }) {
    * marketplace-seller plumbing a Vehicle hangs off (see AssetPartnerModel's
    * doc comment) - so hostQuery succeeds for them exactly like it does for a
    * genuine self-serve host, and without this check they land in the full
-   * self-serve shell below: Listings, Fleet, Operations, Captains.
+   * self-serve shell below: Listings, Fleet, Operations, Runners.
    *
    * That is not just the wrong dashboard, it is a real data-integrity hole:
    * "Add a car" here creates a Vehicle with no assetPartnerId, which bills as
@@ -101,7 +101,7 @@ function HostShell({ children }: { children: ReactNode }) {
     );
   }
 
-  // A Captain has no Host record of their own, so they land here looking like
+  // A Runner has no Host record of their own, so they land here looking like
   // a brand new signup. They are not - a trip route is theirs to view bare
   // (no host sidebar, since most of it doesn't apply to them); anywhere else
   // they're mid-redirect to their own queue.

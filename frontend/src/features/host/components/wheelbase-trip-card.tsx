@@ -25,7 +25,7 @@ const CLAIM_LABEL: Record<WheelbaseClaimStatus, string> = {
 };
 const NEXT_STATUS: Partial<Record<WheelbaseClaimStatus, WheelbaseClaimStatus>> = { filed: 'with_guest_insurer', with_guest_insurer: 'appraised', appraised: 'repaired', repaired: 'closed' };
 const errText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
-// A Captain without the ability for this car simply doesn't see these parts.
+// A Runner without the ability for this car simply doesn't see these parts.
 const ownerOnly = (e: unknown) => e instanceof ApiError && e.status === 403;
 
 // The Wheelbase side of a host's trip: licence check, rental papers and damage claims.

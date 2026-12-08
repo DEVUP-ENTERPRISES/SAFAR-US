@@ -19,7 +19,7 @@ import { wheelbaseInsuranceService } from '../application/wheelbase-insurance.se
 import { wheelbaseReservationService } from '../application/wheelbase-reservation.service';
 import { CLAIM_STATUSES } from '../infrastructure/wheelbase-reservation.model';
 
-// Wheelbase tools for a host's cars, used by the owner or a Captain with the ability; approve, decline and cancel go through the normal booking endpoints.
+// Wheelbase tools for a host's cars, used by the owner or a Runner with the ability; approve, decline and cancel go through the normal booking endpoints.
 const router = Router();
 router.use(authenticate);
 
@@ -31,7 +31,7 @@ const hostIdOf = async (req: Request): Promise<string> => {
   return host._id;
 };
 
-// Same rule as the trip screens: the owner, or an active Captain with the ability on that car.
+// Same rule as the trip screens: the owner, or an active Runner with the ability on that car.
 const allowed = async (req: Request, ability: CaptainAbility, hostId: string, vehicleId?: string): Promise<string> => {
   const { allowed: ok } = await hostStaffService.can(req.principal!.userId, ability, hostId, vehicleId);
   if (!ok) throw new ForbiddenError('You don’t have access to this trip');

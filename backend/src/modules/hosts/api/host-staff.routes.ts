@@ -8,7 +8,7 @@ import { validate } from '../../../shared/middleware/validate';
 import { sendCreated, sendSuccess } from '../../../shared/http/api-response';
 
 /**
- * Captains — a host's staff.
+ * Runners — a host's staff.
  *
  * Every route here is scoped to the caller's own fleet by passing their userId
  * as the hostId into the service, never by trusting an id from the request. A
@@ -121,8 +121,8 @@ router.delete(
 );
 
 /**
- * What the signed-in Captain is on the hook for. Returns null when the caller
- * is not anyone's Captain, so the client can simply not render the surface.
+ * What the signed-in Runner is on the hook for. Returns null when the caller
+ * is not anyone's Runner, so the client can simply not render the surface.
  */
 router.get(
   '/staff/me/queue',

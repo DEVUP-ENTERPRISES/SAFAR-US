@@ -20,9 +20,9 @@ import { webLink } from '../../../shared/http/site-links';
 import { HOUSE_FLEET_ROLE } from '../../../shared/constants/rbac';
 
 /**
- * Captains — a host's staff, and the authority checks that make them safe.
+ * Runners — a host's staff, and the authority checks that make them safe.
  *
- * The important function here is `can()`. Every Captain-reachable action asks
+ * The important function here is `can()`. Every Runner-reachable action asks
  * it two questions at once: does this person hold the ability, and is this
  * specific car theirs to touch. Splitting those checks across call sites is how
  * a valet ends up able to cancel a booking on a car they have never seen, so
@@ -43,7 +43,7 @@ function sanitizeAbilities(list?: CaptainAbility[]): CaptainAbility[] {
   // Anything unrecognised is dropped rather than stored — an unknown string in
   // this array would be a permission nobody can audit.
   const clean = list.filter((a) => CAPTAIN_ABILITIES.includes(a));
-  if (!clean.length) throw new ValidationError('Pick at least one thing this Captain can do');
+  if (!clean.length) throw new ValidationError('Pick at least one thing this Runner can do');
   return Array.from(new Set(clean));
 }
 
@@ -58,7 +58,7 @@ async function hostFor(userId: string): Promise<HostDoc> {
   return host;
 }
 
-// House Fleet Captains work from the operations panel; everyone else from the host site.
+// House Fleet Runners work from the operations panel; everyone else from the host site.
 async function acceptUrl(token: string, host: Pick<HostDoc, 'userId'>): Promise<string> {
   const owner = config.notifications.iocWebUrl ? await userRepository.findById(host.userId) : null;
   if (owner?.roles?.includes(HOUSE_FLEET_ROLE)) return `${config.notifications.iocWebUrl}/captain/accept-invite?token=${token}`;
@@ -70,10 +70,10 @@ async function sendInviteEmail(staff: HostStaffDoc, host: Pick<HostDoc, 'userId'
   const res = await channelProviders.email.send({
     target: { userId: '', email: staff.email },
     templateKey: 'host.captain_invite',
-    title: `${fleetName} added you as a Captain on ${config.app.name}`,
+    title: `${fleetName} added you as a Runner on ${config.app.name}`,
     body:
       `${staff.name}, you've been added to the ${fleetName} team on ${config.app.name}. ` +
-      'Captains handle pickups and returns for the cars assigned to them. ' +
+      'Runners handle pickups and returns for the cars assigned to them. ' +
       'Open the link below to set your password and see your first jobs.',
     actionLabel: 'Accept your invite',
     deepLink: await acceptUrl(staff.inviteToken!, host),
@@ -150,7 +150,7 @@ export const hostStaffService = {
   async resendInvite(userId: string, staffId: string) {
     const host = await hostFor(userId);
     const staff = await HostStaffModel.findOne({ _id: staffId, hostId: host._id });
-    if (!staff) throw new NotFoundError('Captain not found');
+    if (!staff) throw new NotFoundError('Runner not found');
     if (staff.status !== 'invited') throw new ConflictError('They have already accepted');
 
     // A fresh token on every resend, so a forwarded or leaked older email
@@ -226,14 +226,14 @@ export const hostStaffService = {
     staff.inviteToken = undefined;
     await staff.save();
 
-    logger.info({ staffId: staff._id, hostId: staff.hostId }, '🧑‍✈️ Captain accepted invite');
+    logger.info({ staffId: staff._id, hostId: staff.hostId }, '🧑‍✈️ Runner accepted invite');
     return { userId: user._id, created };
   },
 
   async update(userId: string, staffId: string, patch: Partial<CaptainInput>) {
     const host = await hostFor(userId);
     const staff = await HostStaffModel.findOne({ _id: staffId, hostId: host._id });
-    if (!staff) throw new NotFoundError('Captain not found');
+    if (!staff) throw new NotFoundError('Runner not found');
 
     if (patch.vehicleIds) {
       const owned = await VehicleModel.countDocuments({
@@ -258,25 +258,25 @@ export const hostStaffService = {
       { status },
       { new: true },
     ).lean();
-    if (!staff) throw new NotFoundError('Captain not found');
+    if (!staff) throw new NotFoundError('Runner not found');
     return staff;
   },
 
   async remove(userId: string, staffId: string) {
     const host = await hostFor(userId);
     const r = await HostStaffModel.deleteOne({ _id: staffId, hostId: host._id });
-    if (r.deletedCount === 0) throw new NotFoundError('Captain not found');
+    if (r.deletedCount === 0) throw new NotFoundError('Runner not found');
   },
 
   /**
    * Can this user act on this vehicle, on this specific fleet?
    *
    * Answers for the host themselves (always yes on their own cars) and for
-   * their Captains (only with the ability, only on assigned cars, and only
-   * for the fleet they were invited to — a Captain on one fleet must never
+   * their Runners (only with the ability, only on assigned cars, and only
+   * for the fleet they were invited to — a Runner on one fleet must never
    * pass this check by pointing it at a different one). `actAsUserId` is the
    * fleet owner's user id: the trip layer authorises against that, so a
-   * Captain's action is carried out as the owner.
+   * Runner's action is carried out as the owner.
    */
   async can(
     userId: string,
@@ -284,7 +284,7 @@ export const hostStaffService = {
     hostId: string,
     vehicleId?: string,
   ): Promise<{ allowed: boolean; actAsUserId?: string; asCaptain: boolean }> {
-    // The owner path first — a host is not a Captain of their own fleet.
+    // The owner path first — a host is not a Runner of their own fleet.
     const ownHost = await HostModel.findOne({ _id: hostId, userId, deletedAt: null }).lean<HostDoc>();
     if (ownHost) return { allowed: true, actAsUserId: userId, asCaptain: false };
 
@@ -303,7 +303,7 @@ export const hostStaffService = {
   },
 
   /**
-   * What a Captain is responsible for right now: the trips on their cars.
+   * What a Runner is responsible for right now: the trips on their cars.
    * This is the whole point of the feature — a valet opens the app and sees
    * the handovers due, not a dashboard about someone else's money.
    */
@@ -320,7 +320,7 @@ export const hostStaffService = {
       .limit(50)
       .lean();
 
-    // Without the car attached, the queue reads as a list of ids — a Captain
+    // Without the car attached, the queue reads as a list of ids — a Runner
     // needs to know which vehicle to walk to.
     const vehicles = await VehicleModel.find({ _id: { $in: trips.map((t) => t.vehicleId) } })
       .select('_id make model year photos licensePlate')
@@ -336,7 +336,7 @@ export const hostStaffService = {
     };
   },
 
-  /** A Captain's day: pickups and returns on their cars for the next week, who's out now, and each car's state. */
+  /** A Runner's day: pickups and returns on their cars for the next week, who's out now, and each car's state. */
   async captainDashboard(userId: string, now = new Date()) {
     const staff = await HostStaffModel.findOne({ userId, status: 'active' }).lean<HostStaffDoc>();
     if (!staff) return null;
@@ -418,7 +418,7 @@ export const hostStaffService = {
     };
   },
 
-  /** A Captain with "Block dates" takes one of their cars off the calendar, e.g. for servicing. */
+  /** A Runner with "Block dates" takes one of their cars off the calendar, e.g. for servicing. */
   async captainBlockDates(userId: string, vehicleId: string, input: { start: Date; end: Date; action: 'block' | 'unblock' }) {
     const car = await VehicleModel.findOne({ _id: vehicleId, deletedAt: null }).select('hostId').lean<{ hostId: string }>();
     if (!car) throw new NotFoundError('Car');
@@ -428,7 +428,7 @@ export const hostStaffService = {
     const { availabilityService } = await import('../../availability/application/availability.service');
     if (input.action === 'unblock') await availabilityService.unblock(vehicleId, input.start, input.end);
     else await availabilityService.block(vehicleId, input.start, input.end);
-    logger.info({ userId, vehicleId, action: input.action }, 'Captain changed a car calendar');
+    logger.info({ userId, vehicleId, action: input.action }, 'Runner changed a car calendar');
     const { wheelbaseCalendarService } = await import('../../insurance/application/wheelbase-calendar.service');
     return { updated: true, wheelbase: await wheelbaseCalendarService.mirrorHostBlock(vehicleId, input.start, input.end, input.action) };
   },

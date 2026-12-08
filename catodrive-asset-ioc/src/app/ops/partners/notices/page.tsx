@@ -82,7 +82,7 @@ function NoticeRow({ n }: { n: PartnerNotice }) {
                 <Button size="sm" disabled={!trip || n.reviewReason === 'too_late'} loading={assign.isPending} onClick={() => assign.mutate()}>Charge this trip’s guest</Button>
               </>
             ) : (
-              <span className="text-sm text-muted-foreground">Check the trip log: was the car with a captain, in the shop, or with a guest outside the app?</span>
+              <span className="text-sm text-muted-foreground">Check the trip log: was the car with a runner, in the shop, or with a guest outside the app?</span>
             )}
             <Button size="sm" variant="outline" loading={absorb.isPending} onClick={async () => { const r = await confirm({ title: 'CatoDrive pays this one?', confirmLabel: 'CatoDrive pays', reason: { label: 'Why? The partner sees this.', required: true } }); if (r.ok) absorb.mutate(r.reason); }}>CatoDrive pays</Button>
             <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" loading={reject.isPending} onClick={async () => { const r = await confirm({ title: 'Not take this one on?', tone: 'destructive', confirmLabel: 'Not ours', reason: { label: 'Why? The partner sees this.', required: true } }); if (r.ok) reject.mutate(r.reason); }}>Not ours</Button>

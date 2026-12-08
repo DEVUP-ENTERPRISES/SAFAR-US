@@ -205,7 +205,7 @@ export function returnsManageApi(base: '/ioc' | '/admin' = '/ioc') {
   };
 }
 
-/** A runner's (Captain's) own return jobs. */
+/** A runner's (Runner's) own return jobs. */
 export const runnerReturnsApi = {
   mine: () => api.get<{ _id: string; reference: string; status: ReturnStatus; scheduledFor?: string; cars: { vehicleId: string; label: string; plate?: string }[]; sentBack?: { reason: string } }[]>('/asset-partner-returns/mine'),
   detail: (id: string) => api.get<RunnerReturn>(`/asset-partner-returns/${id}`),

@@ -22,14 +22,14 @@ import {
 
 
 /**
- * Captains - the people who work a host's fleet.
+ * Runners - the people who work a host's fleet.
  *
  * Past one or two cars a host stops doing handovers personally: a partner, a
  * cleaner, a valet, a fleet manager. Today they hand over their password, which
  * means whoever wipes the seats can also change the payout account and read
  * every guest's phone number.
  *
- * A Captain gets their own access, scoped to named cars and named abilities.
+ * A Runner gets their own access, scoped to named cars and named abilities.
  * The page states in plain words what each one can do - a host should never
  * have to decode a permission string to know who can touch their money.
  * Nothing on this list moves money, and the page says so outright.
@@ -59,7 +59,7 @@ export default function TeamPage() {
   });
   const remove = useMutation({
     mutationFn: teamApi.remove,
-    onSuccess: () => { toast({ tone: 'success', title: 'Captain removed' }); refresh(); },
+    onSuccess: () => { toast({ tone: 'success', title: 'Runner removed' }); refresh(); },
     onError: fail,
   });
 
@@ -76,11 +76,11 @@ export default function TeamPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Captains"
+        title="Runners"
         description="The people who run your cars day to day - with their own access, not your password."
         actions={
           <Button onClick={() => setAdding((v) => !v)}>
-            <UserPlus className="h-4 w-4" /> {adding ? 'Cancel' : 'Add a Captain'}
+            <UserPlus className="h-4 w-4" /> {adding ? 'Cancel' : 'Add a Runner'}
           </Button>
         }
       />
@@ -90,7 +90,7 @@ export default function TeamPage() {
         <CardContent className="flex items-start gap-3 py-4">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <p className="text-sm">
-            <span className="font-semibold">Captains never touch your money.</span> They cannot see earnings,
+            <span className="font-semibold">Runners never touch your money.</span> They cannot see earnings,
             change prices, edit payout details, or issue refunds. Those stay with you.
           </p>
         </CardContent>
@@ -111,7 +111,7 @@ export default function TeamPage() {
       ) : (team.data?.length ?? 0) === 0 ? (
         <EmptyState
           icon={<Users className="h-8 w-8" />}
-          title="No Captains yet"
+          title="No Runners yet"
           description="Add someone who handles your handovers, cleaning or servicing. They get their own access to only the cars you pick."
         />
       ) : (

@@ -251,7 +251,7 @@ router.post(
   }),
 );
 
-/** A runner's car-return jobs (Captains on the operations team). */
+/** A runner's car-return jobs (Runners on the operations team). */
 router.get(
   '/asset-partner-returns/mine',
   authenticate,

@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils/cn';
 // Full-screen pages: sign-in, the cross-site handoff, House Fleet's bridge and a captain's invite.
 const BARE = ['/login', '/register', '/forgot-password', '/handoff', '/host/login', '/host/bridge', '/host/accept-invite'];
 
-/** The host site's frame: brand, Host and Captain when the account is both, a way back to catodrive.com, and sign out. */
+/** The host site's frame: brand, Host and Runner when the account is both, a way back to catodrive.com, and sign out. */
 export function HostChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '/';
   const signedIn = useAuthStore((s) => s.status === 'authenticated');
@@ -36,7 +36,7 @@ export function HostChrome({ children }: { children: ReactNode }) {
   const inHost = pathname === '/host' || pathname.startsWith('/host/');
   const sections = [
     ...(isHost ? [{ href: '/host', label: 'Host' }] : []),
-    ...(captain.data ? [{ href: '/captain', label: 'Captain' }] : []),
+    ...(captain.data ? [{ href: '/captain', label: 'Runner' }] : []),
   ];
   const showNav = signedIn && sections.length > 1;
   const tab = (s: { href: string; label: string }, base: string) => {

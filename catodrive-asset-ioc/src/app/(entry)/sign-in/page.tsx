@@ -25,7 +25,7 @@ type Who = 'team' | 'captain';
 
 const COPY: Record<Who, { title: string; body: string }> = {
   team: { title: 'Operations sign-in', body: 'For the CatoDrive House Fleet account.' },
-  captain: { title: 'Captain sign-in', body: 'For drivers and valets who run handovers on CatoDrive’s cars.' },
+  captain: { title: 'Runner sign-in', body: 'For drivers and valets who run handovers on CatoDrive’s cars.' },
 };
 
 function SignIn() {
@@ -39,7 +39,7 @@ function SignIn() {
   return (
     <div>
       <div role="tablist" aria-label="Who is signing in" className="grid grid-cols-2 gap-1 rounded-full border border-border p-1">
-        {([['team', 'CatoDrive team', Building2], ['captain', 'Captain', UserRound]] as const).map(([value, label, Icon]) => (
+        {([['team', 'CatoDrive team', Building2], ['captain', 'Runner', UserRound]] as const).map(([value, label, Icon]) => (
           <button
             key={value}
             role="tab"
@@ -83,7 +83,7 @@ function SignIn() {
           <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div>
             <p className="font-medium">First time here?</p>
-            <p className="mt-1 text-muted-foreground">Captains join by invite. Open the “Accept your invite” link in the email from CatoDrive to set your password. No email? Ask the operations team to resend it.</p>
+            <p className="mt-1 text-muted-foreground">Runners join by invite. Open the “Accept your invite” link in the email from CatoDrive to set your password. No email? Ask the operations team to resend it.</p>
           </div>
         </div>
       )}

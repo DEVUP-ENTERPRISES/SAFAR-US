@@ -68,7 +68,7 @@ function AcceptInner() {
           <ShieldCheck className="h-7 w-7" />
         </span>
         <div>
-          <h1 className="display text-3xl">You&apos;re a Captain</h1>
+          <h1 className="display text-3xl">You&apos;re a Runner</h1>
           <p className="text-sm text-muted-foreground">
             {inv.fleetName} added you to their team{inv.title ? ` as ${inv.title}` : ''}.
           </p>

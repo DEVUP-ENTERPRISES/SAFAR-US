@@ -151,7 +151,7 @@ function Cars({ data, can, team }: { data: CaptainDashboard; can: (a: string) =>
   );
 }
 
-/** A Captain's day: jobs by day with handover, call, message, directions and damage; their cars with block dates. */
+/** A Runner's day: jobs by day with handover, call, message, directions and damage; their cars with block dates. */
 export function CaptainDashboardView({ tripsBase, team, extra }: { tripsBase: string; team: string; extra?: ReactNode }) {
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['captain-dashboard'], queryFn: () => captainApi.dashboard(), refetchInterval: 60_000 });
   const [tab, setTab] = useState<'jobs' | 'cars'>('jobs');
@@ -221,7 +221,7 @@ export function CaptainDashboardView({ tripsBase, team, extra }: { tripsBase: st
         <ul className="mt-2 flex flex-wrap gap-2">
           {data.staff.abilities.map((a) => <li key={a}><Badge tone="muted">{ABILITY_LABELS[a].label}</Badge></li>)}
         </ul>
-        <p className="mt-2 text-xs text-muted-foreground">Captains never see or handle money. Need more access? Ask {team}.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Runners never see or handle money. Need more access? Ask {team}.</p>
       </div>
     </div>
   );

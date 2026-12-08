@@ -38,7 +38,7 @@ function HostLogin() {
           <Car className="h-7 w-7" />
         </span>
         <div>
-          <h1 className="display text-3xl">{who === 'captain' ? 'Captain sign-in' : 'Host Portal'}</h1>
+          <h1 className="display text-3xl">{who === 'captain' ? 'Runner sign-in' : 'Host Portal'}</h1>
           <p className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
             {who === 'captain' ? <><UserRound className="h-3.5 w-3.5" /> For drivers and valets who run a host’s handovers</> : <><TrendingUp className="h-3.5 w-3.5" /> Manage your vehicles &amp; earnings</>}
           </p>
@@ -46,7 +46,7 @@ function HostLogin() {
       </div>
 
       <div role="tablist" aria-label="Who is signing in" className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-border p-1">
-        {([['host', 'Host', Car], ['captain', 'Captain', UserRound]] as const).map(([value, label, Icon]) => (
+        {([['host', 'Host', Car], ['captain', 'Runner', UserRound]] as const).map(([value, label, Icon]) => (
           <button key={value} role="tab" type="button" aria-selected={who === value} onClick={() => { setWho(value); login.reset(); }}
             className={cn('flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', who === value ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')}>
             <Icon className="h-4 w-4" aria-hidden /> {label}
@@ -79,7 +79,7 @@ function HostLogin() {
           {who === 'captain' ? (
             <div className="mt-4 flex gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm">
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-              <p className="text-muted-foreground"><span className="block font-medium text-foreground">First time here?</span>Captains join by invite. Open the “Accept your invite” link in the email to set your password. No email? Ask your host to resend it.</p>
+              <p className="text-muted-foreground"><span className="block font-medium text-foreground">First time here?</span>Runners join by invite. Open the “Accept your invite” link in the email to set your password. No email? Ask your host to resend it.</p>
             </div>
           ) : (
           <p className="mt-4 text-center text-sm text-muted-foreground">

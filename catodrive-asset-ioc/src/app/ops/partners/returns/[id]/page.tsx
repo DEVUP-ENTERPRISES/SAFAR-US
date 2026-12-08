@@ -174,7 +174,7 @@ function Schedule({ d, onChange }: { d: ReturnDetail; onChange: (x: ReturnDetail
         <Blockers items={d.scheduleBlockers} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Return date" htmlFor="sch-date"><Input id="sch-date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-          <Field label="Runner" htmlFor="sch-runner" hint={runners.data?.length === 0 ? 'No Captains on your team yet. Invite one under Team.' : 'The Captain who goes to the car.'}>
+          <Field label="Runner" htmlFor="sch-runner" hint={runners.data?.length === 0 ? 'No Runners on your team yet. Invite one under Team.' : 'The Runner who goes to the car.'}>
             <Select id="sch-runner" value={runner} onChange={(e) => setRunner(e.target.value)}>
               <option value="">I’ll do it myself</option>
               {(runners.data ?? []).map((r) => <option key={r._id} value={r._id}>{r.name}</option>)}
@@ -284,7 +284,7 @@ export default function ReturnCasePage() {
                     <HandoverForm defaultName={d.reason === 'deceased' ? d.estate?.contact?.name : d.partner.displayName} allowed={[...allowed]} onSubmit={async (input) => set(await manage.submit(id, input))} />
                   </div>
                 )}
-                {d.status === 'in_progress' && !selfRunner && <p className="text-sm text-muted-foreground">{d.runner?.name} is filling this in from their Captain screen.</p>}
+                {d.status === 'in_progress' && !selfRunner && <p className="text-sm text-muted-foreground">{d.runner?.name} is filling this in from their Runner screen.</p>}
               </CardContent>
             </Card>
           )}

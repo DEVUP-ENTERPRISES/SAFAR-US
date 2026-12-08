@@ -2,7 +2,7 @@ import { Schema, model } from 'mongoose';
 import { uuid } from '../../../shared/utils/uuid';
 
 /**
- * A Captain — someone who works a host's fleet without being the host.
+ * A Runner — someone who works a host's fleet without being the host.
  *
  * Any host beyond one or two cars stops doing handovers personally. They use a
  * partner, a cleaner, a valet, a manager. Today they do that by sharing their
@@ -11,10 +11,10 @@ import { uuid } from '../../../shared/utils/uuid';
  * actual state of the art in this category, and it is a breach waiting to be
  * written up.
  *
- * A Captain gets their own login, scoped to named cars and named abilities.
+ * A Runner gets their own login, scoped to named cars and named abilities.
  *
  * The permission set is deliberately small and deliberately excludes money.
- * Nothing a Captain can do moves a cent or changes what a car costs — those
+ * Nothing a Runner can do moves a cent or changes what a car costs — those
  * stay with the account that owns the bank details. Anything not listed here
  * is refused, so adding an ability is an explicit decision rather than a
  * side-effect of a new endpoint.
@@ -40,14 +40,14 @@ export const CAPTAIN_ABILITIES: CaptainAbility[] = [
   'incident:report',
 ];
 
-/** What a new Captain gets unless the host says otherwise. */
+/** What a new Runner gets unless the host says otherwise. */
 export const DEFAULT_ABILITIES: CaptainAbility[] = ['trip:view', 'trip:handover', 'trip:message'];
 
 export type CaptainStatus = 'invited' | 'active' | 'suspended';
 
 export interface HostStaffDoc {
   _id: string;
-  /** The host whose fleet this Captain works. */
+  /** The host whose fleet this Runner works. */
   hostId: string;
   /** Set once the invited person accepts and has a user account. */
   userId?: string;
@@ -58,7 +58,7 @@ export interface HostStaffDoc {
   title?: string;
   abilities: CaptainAbility[];
   /**
-   * Cars this Captain works. Empty means the whole fleet, including cars added
+   * Cars this Runner works. Empty means the whole fleet, including cars added
    * later — a deliberate choice for the single-manager case, and stated as
    * "entire fleet" in the UI so it is never mistaken for "no access".
    */
