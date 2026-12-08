@@ -354,77 +354,13 @@ textarea {
   border-radius: 2px;
 }
 
-/* ── Homepage search halo ───────────────────────────────────────────────────
-   A thin light that travels round the search bar's edge, over frosted glass.
-   No transform on hover: the calendar and phone sheet are fixed-position and
-   a transformed ancestor would pull them out of place. */
-@property --halo-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
+/* Homepage search bar frame */
 .search-halo {
   position: relative;
-  padding: 1.5px;
   border-radius: 1.1rem;
-  background:
-    conic-gradient(from var(--halo-angle), transparent 0deg, hsl(var(--primary)) 55deg, rgba(255, 255, 255, 0.85) 85deg, hsl(var(--primary)) 115deg, transparent 175deg, transparent 360deg),
-    rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 30px 80px -24px rgba(0, 0, 0, 0.75),
-    0 0 0 6px rgba(255, 255, 255, 0.06),
-    0 0 48px -12px hsl(var(--primary) / 0.55);
-  backdrop-filter: blur(14px) saturate(1.2);
-  animation: halo-spin 7s linear infinite;
-  transition: box-shadow 0.35s ease, filter 0.35s ease;
-}
-.search-halo:hover,
-.search-halo:focus-within {
-  filter: brightness(1.04);
-  box-shadow:
-    0 34px 90px -22px rgba(0, 0, 0, 0.8),
-    0 0 0 7px rgba(255, 255, 255, 0.09),
-    0 0 70px -8px hsl(var(--primary) / 0.75);
-}
-.search-halo-glow {
-  background: radial-gradient(ellipse at center, hsl(var(--primary) / 0.35), transparent 70%);
-  animation: halo-breathe 5s ease-in-out infinite;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
 }
 @media (min-width: 1024px) {
   .search-halo { border-radius: 9999px; }
-}
-@keyframes halo-spin { to { --halo-angle: 360deg; } }
-@keyframes halo-breathe { 50% { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) {
-  .search-halo, .search-halo-glow { animation: none; }
-}
-
-/* ── Homepage hero motion ───────────────────────────────────────────────── */
-.hero-drift {
-  animation: hero-drift 24s ease-in-out infinite alternate;
-  /* Anchored top-left so the logo in the artwork never drifts out of frame */
-  transform-origin: 0% 0%;
-}
-@keyframes hero-drift {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
-}
-.hero-sweep {
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.07) 48%, hsl(var(--primary) / 0.1) 52%, transparent 65%);
-  background-size: 250% 100%;
-  animation: hero-sweep 9s ease-in-out infinite;
-}
-@keyframes hero-sweep {
-  0% { background-position: 120% 0; }
-  55%, 100% { background-position: -40% 0; }
-}
-.hero-chip {
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
-.hero-chip:hover {
-  background-color: rgba(255, 255, 255, 0.16);
-  border-color: hsl(var(--primary) / 0.5);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-drift, .hero-sweep { animation: none; }
 }

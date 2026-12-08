@@ -74,17 +74,12 @@ export default function HomePage() {
       {/* Brand canvas rather than a photo: every image we have has words in it, which fought the headline. The cars on the right are the live fleet. */}
       <section className="full-bleed px-3 pt-[5.5rem] sm:px-5">
         <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-lg hero-mesh grain ring-1 ring-white/10">
-          <div aria-hidden className="hero-sweep pointer-events-none absolute inset-0 -z-10" />
-          <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 -z-10 h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
 
           <div className="grid gap-10 px-5 pb-6 pt-12 sm:px-10 sm:pb-10 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:px-14 lg:pb-12 lg:pt-20">
             <div className="min-w-0">
               <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-md">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                  </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+                  <span className="h-2 w-2 rounded-full bg-primary" />
                   <span className="sm:hidden">DFW · Airport delivery</span>
                   <span className="hidden sm:inline">Dallas–Fort Worth · Airport delivery</span>
                 </span>
@@ -109,7 +104,6 @@ export default function HomePage() {
 
             <Reveal delay={240} className="relative z-10 lg:col-span-2">
               <div className="relative w-full">
-                <div aria-hidden className="search-halo-glow pointer-events-none absolute -inset-6 -z-10 hidden rounded-[3rem] blur-3xl sm:block" />
                 <div className="search-halo">
                   <SearchBarFields calendarPlacement="overlay" />
                 </div>
