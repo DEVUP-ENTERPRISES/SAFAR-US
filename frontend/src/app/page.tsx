@@ -6,7 +6,7 @@ import Image from 'next/image';
 import {
   ShieldCheck, Zap, ArrowRight, CarFront, KeyRound, Route, BadgeCheck,
   Search, UserCheck, Lock, CreditCard, Ban, ClipboardList,
-  MapPin, Plane, Star, Sparkles, CalendarCheck,
+  Plane, Star, Sparkles, CalendarCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/ui/reveal';
@@ -40,16 +40,6 @@ const STEPS = [
     body: 'Pick it up, or have our team bring it to your door, hotel or terminal. Keys in hand, on time.',
   },
 ];
-
-const MARQUEE = [
-  { icon: Plane, label: 'Delivered at DFW and Love Field' },
-  { icon: CarFront, label: 'The exact car you picked' },
-  { icon: Zap, label: 'Instant confirmation' },
-  { icon: UserCheck, label: 'License checked before pickup' },
-  { icon: ShieldCheck, label: 'Protection plans at checkout' },
-  { icon: Sparkles, label: 'Cleaned and checked before every trip' },
-  { icon: MapPin, label: 'Pickup or delivery, your choice' },
-] as const;
 
 const RESERVATION_FLOW = [
   { icon: Search,        label: 'Choose',    body: 'The exact vehicle, with real photos and real details. Not a class or a placeholder.' },
@@ -145,24 +135,6 @@ export default function HomePage() {
               </div>
             </Reveal>
           </div>
-        </div>
-      </section>
-
-      {/* ── Trust ticker ─────────────────────────────────────────────────── */}
-      <section aria-label="Why guests choose CatoDrive" className="full-bleed marquee marquee-fade mt-6 overflow-hidden border-y border-border bg-card/60 py-4">
-        <div className="marquee-track flex w-max gap-10">
-          {[0, 1].map((copy) => (
-            <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-10">
-              {MARQUEE.map((m) => (
-                <li key={m.label} className="flex items-center gap-2.5 whitespace-nowrap text-sm font-semibold text-foreground">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">
-                    <m.icon className="h-4 w-4" />
-                  </span>
-                  {m.label}
-                </li>
-              ))}
-            </ul>
-          ))}
         </div>
       </section>
 
