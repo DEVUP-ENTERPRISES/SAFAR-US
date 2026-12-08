@@ -16,7 +16,7 @@ import { wheelbaseReservationService } from './wheelbase-reservation.service';
 import { importListing, importedContent, wheelbasePrice } from './wheelbase-listing-import';
 import { WheelbaseImportModel } from '../infrastructure/wheelbase-import.model';
 import { availabilityService, dayKeys } from '../../availability/application/availability.service';
-import { wheelbaseApi, wheelbaseApiConfigured } from '../infrastructure/wheelbase-api.client';
+import { wheelbaseApi, wheelbaseApiConfigured, type WbFleetVehicle } from '../infrastructure/wheelbase-api.client';
 import { wheelbaseBookingService } from './wheelbase-booking.service';
 import { wheelbaseClaimService } from './wheelbase-claim.service';
 
@@ -24,7 +24,6 @@ const HOUR = 3_600_000;
 const CLAIM_MS = 10 * 60_000;
 const MAX_SKIPPED = 50;
 const CALENDAR_CONCURRENCY = 4;
-const FLEET_EVERY_MS = 60 * 60_000;
 /** Availability rows owned by the Wheelbase calendar copy, kept apart from the rows each booking holds. */
 export const CALENDAR_REF = 'wheelbase:calendar';
 /** Our own state for a listing gone from the account past the grace window; Wheelbase never sends it. */
@@ -114,24 +113,50 @@ export const wheelbaseInsuranceService = {
       await saveState({ lastRunAt: now, lastError: 'not_set_up' });
       return { skipped: 'no_dealer' };
     }
-    let listings: WheelbaseListing[];
-    try {
-      listings = await fetchDealerListings(dealer);
-    } catch (err) {
-      logger.warn({ err: (err as Error).message }, 'wheelbase listings fetch failed');
+    const apiOn = wheelbaseApiConfigured();
+    const [searched, fleetRead] = await Promise.all([
+      fetchDealerListings(dealer).catch((err: Error) => {
+        logger.warn({ err: err.message }, 'wheelbase listings fetch failed');
+        return null;
+      }),
+      apiOn
+        ? wheelbaseApi.vehiclesReport().then((rows) => rows.filter((v) => v.status !== 'archived')).catch((err: Error) => {
+            logger.warn({ err: err.message }, 'wheelbase fleet read failed');
+            return null;
+          })
+        : Promise.resolve(null),
+    ]);
+    const cars = await VehicleModel.find({ deletedAt: null }).lean<VehicleDoc[]>();
+    // The official fleet report is trusted only when its ids are the listing ids our cars carry, so a format change can never hide the fleet.
+    const linkedIds = cars.map((c) => c.wheelbase?.rentalId).filter((id): id is number => typeof id === 'number');
+    const fleet = fleetRead?.length && (!linkedIds.length || linkedIds.some((id) => fleetRead.some((v) => v.id === id))) ? fleetRead : null;
+    if (fleetRead?.length && !fleet) logger.warn({ rows: fleetRead.length }, 'wheelbase fleet report matched no linked car; ignored');
+    if (!searched && !fleet) {
       await this.recordOutage(now, cfg.staleAlertHours);
+      if (apiOn) await this.syncTrips(now, { bookings: null } as WheelbaseSyncResult);
       return { error: 'unreachable' };
     }
+    const listings = searched ?? [];
     const byId = new Map(listings.map((l) => [l.id, l]));
-    const cars = await VehicleModel.find({ deletedAt: null }).lean<VehicleDoc[]>();
+    const fleetById = new Map((fleet ?? []).map((v) => [v.id, v]));
     const graceMs = cfg.missingGraceHours * HOUR;
 
-    const out: WheelbaseSyncResult = { listings: listings.length, updated: 0, autoLinked: 0, unmatched: 0, missing: 0, lapsed: 0, imported: 0, skipped: [], calendars: 0, calendarErrors: 0 };
+    const out: WheelbaseSyncResult = { listings: searched ? listings.length : fleetById.size, updated: 0, autoLinked: 0, unmatched: 0, missing: 0, lapsed: 0, imported: 0, skipped: [], calendars: 0, calendarErrors: 0 };
 
     for (const car of cars) {
       const current = car.wheelbase;
       if (current?.rentalId) {
         const l = byId.get(current.rentalId);
+        const f = fleetById.get(current.rentalId);
+        if (!l && f) {
+          // In the fleet but not in search (search leaves out unlisted cars, or it is down): keep the last insurance reading, refresh the rest.
+          await VehicleModel.updateOne(
+            { _id: car._id },
+            { $set: { 'wheelbase.found': true, 'wheelbase.live': f.status === 'published', 'wheelbase.syncedAt': now }, $unset: { 'wheelbase.missingSince': 1 } },
+          );
+          out.updated += 1;
+          continue;
+        }
         if (!l) {
           // Gone from the account: keep the last reading for the grace window, then stop the car being booked.
           const since = current.missingSince ? new Date(current.missingSince) : now;
@@ -147,7 +172,7 @@ export const wheelbaseInsuranceService = {
           out.missing += 1;
           continue;
         }
-        const next = linkFrom(l, current.linkedBy);
+        const next = { ...linkFrom(l, current.linkedBy), ...(f ? { live: f.status === 'published' } : {}) };
         if (current.insuranceState === 'approved' && next.insuranceState !== 'approved') {
           emit(EVENTS.INSURANCE_STATUS_CHANGED, car._id, { vehicleId: car._id, from: current.insuranceState, to: next.insuranceState ?? 'unknown', name: l.name });
         }
@@ -168,26 +193,31 @@ export const wheelbaseInsuranceService = {
         out.unmatched += 1;
       }
     }
-    if (cfg.importListings) await this.importNew(listings, now, out);
-    if (wheelbaseApiConfigured()) {
+    if (cfg.importListings && searched) await this.importNew(listings, now, out);
+    if (apiOn) {
       await this.syncCalendars(now, cfg.calendarDays, out);
-      await this.syncFleet(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase fleet read failed'));
-      try {
-        out.bookings = (await wheelbaseBookingService.syncBookings(now))?.bookings ?? null;
-        await wheelbaseBookingService.instantApprove(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase instant approve failed'));
-        // Deposits come from a separate report, so a failure there never holds back the bookings read.
-        await wheelbaseBookingService.fillMoneyRecords().catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase money records fill failed'));
-        await wheelbaseBookingService.syncDeposits(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase deposits read failed'));
-        await wheelbaseClaimService.remindDue(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase claim reminders failed'));
-        await wheelbaseBookingService.syncBookingDetails(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase booking report read failed'));
-      } catch (err) {
-        out.bookings = null;
-        logger.warn({ err: (err as Error).message }, 'wheelbase bookings read failed');
-      }
+      if (fleetRead) await this.saveFleet(now, fleetRead).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase fleet save failed'));
+      await this.syncTrips(now, out);
     }
-    await saveState({ lastRunAt: now, lastOkAt: now, lastResult: out }, ['lastError', 'staleAlertedAt']);
-    logger.info({ ...out, skipped: out.skipped.length }, 'wheelbase sync');
+    await saveState({ lastRunAt: now, lastOkAt: now, lastResult: out, ...(searched ? {} : { lastError: 'search_unreachable' }) }, searched ? ['lastError', 'staleAlertedAt'] : ['staleAlertedAt']);
+    logger.info({ ...out, skipped: out.skipped.length, search: !!searched, fleet: !!fleet }, 'wheelbase sync');
     return out;
+  },
+
+  /** Bookings, approvals, money, deposits and claim reminders; runs even when the car listings can't be read. */
+  async syncTrips(now: Date, out: WheelbaseSyncResult): Promise<void> {
+    try {
+      out.bookings = (await wheelbaseBookingService.syncBookings(now))?.bookings ?? null;
+      await wheelbaseBookingService.instantApprove(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase instant approve failed'));
+      // Deposits come from a separate report, so a failure there never holds back the bookings read.
+      await wheelbaseBookingService.fillMoneyRecords().catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase money records fill failed'));
+      await wheelbaseBookingService.syncDeposits(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase deposits read failed'));
+      await wheelbaseClaimService.remindDue(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase claim reminders failed'));
+      await wheelbaseBookingService.syncBookingDetails(now).catch((err: Error) => logger.warn({ err: err.message }, 'wheelbase booking report read failed'));
+    } catch (err) {
+      out.bookings = null;
+      logger.warn({ err: (err as Error).message }, 'wheelbase bookings read failed');
+    }
   },
 
   /** Runs the sync when the admin-set interval has passed since the last run; the job asks every few minutes. */
@@ -249,10 +279,7 @@ export const wheelbaseInsuranceService = {
   },
 
   /** Reads the whole fleet, unpublished cars included, so admin sees which Wheelbase cars aren't for sale and why. */
-  async syncFleet(now: Date): Promise<void> {
-    const state = await WheelbaseSyncStateModel.findById('wheelbase').select('fleet.at').lean<WheelbaseSyncStateDoc>();
-    if (state?.fleet?.at && now.getTime() - new Date(state.fleet.at).getTime() < FLEET_EVERY_MS) return;
-    const fleet = (await wheelbaseApi.vehiclesReport()).filter((v) => v.status !== 'archived');
+  async saveFleet(now: Date, fleet: WbFleetVehicle[]): Promise<void> {
     const unpublished = fleet.filter((v) => v.status !== 'published');
     await saveState({
       fleet: {

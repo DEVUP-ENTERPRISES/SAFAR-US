@@ -6,7 +6,7 @@ export interface WheelbaseSyncStateDoc {
   lastRunAt?: Date;
   lastOkAt?: Date;
   /** Why the last read failed, for staff; cleared by the next good read. */
-  lastError?: 'not_set_up' | 'unreachable';
+  lastError?: 'not_set_up' | 'unreachable' | 'search_unreachable';
   lastResult?: WheelbaseSyncResult;
   /** Set once per outage so staff get one alert, not one every run. */
   staleAlertedAt?: Date;
@@ -23,7 +23,7 @@ const schema = new Schema<WheelbaseSyncStateDoc>(
     _id: { type: String, default: 'wheelbase' },
     lastRunAt: Date,
     lastOkAt: Date,
-    lastError: { type: String, enum: ['not_set_up', 'unreachable'] },
+    lastError: { type: String, enum: ['not_set_up', 'unreachable', 'search_unreachable'] },
     lastResult: {
       listings: Number, updated: Number, autoLinked: Number, unmatched: Number, missing: Number, lapsed: Number, imported: Number,
       skipped: [{ _id: false, rentalId: Number, name: String, reason: String }],

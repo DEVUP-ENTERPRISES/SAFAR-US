@@ -541,7 +541,7 @@ export interface WheelbaseOverview {
   settings: { bookThroughWheelbase: boolean; requireApproved: boolean; enforceMinAge: boolean; autoLink: boolean; importListings: boolean; instantBook: boolean; syncMinutes: number; calendarDays: number; missingGraceHours: number; staleAlertHours: number };
   /** True when the server holds a Wheelbase Partner API key. */
   apiConfigured: boolean;
-  sync: { lastRunAt?: string; lastOkAt?: string; lastError?: 'not_set_up' | 'unreachable'; lastResult?: WheelbaseSyncResult; fleet?: { at: string; total: number; published: number; unpublished: { id: number; name: string; location?: string; days?: number }[] } | null } | null;
+  sync: { lastRunAt?: string; lastOkAt?: string; lastError?: 'not_set_up' | 'unreachable' | 'search_unreachable'; lastResult?: WheelbaseSyncResult; fleet?: { at: string; total: number; published: number; unpublished: { id: number; name: string; location?: string; days?: number }[] } | null } | null;
   error?: string;
   listings: WheelbaseListingRow[];
   cars: WheelbaseCarRow[];

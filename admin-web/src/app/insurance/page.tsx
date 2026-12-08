@@ -350,6 +350,7 @@ function SyncStatus({ data, onSync, syncing }: { data: WheelbaseOverview; onSync
                 {data.listings.length} listings in the account.{last ? ` Last read ${formatDateTime(last)}.` : ' Not read yet.'}
                 {data.sync?.lastResult?.imported ? ` ${data.sync.lastResult.imported} added as cars on the last read.` : ''}
                 {data.sync?.lastResult?.calendarErrors ? ` Booked dates couldn’t be read for ${data.sync.lastResult.calendarErrors} cars.` : ''}
+                {data.sync?.lastError === 'search_unreachable' ? ' Car details (insurance, photos, price) couldn’t be read on the last run, so each car keeps its last reading; listed status and bookings are up to date.' : ''}
               </p>
               {!!data.sync?.lastResult?.skipped?.length && (
                 <details className="mt-2">
