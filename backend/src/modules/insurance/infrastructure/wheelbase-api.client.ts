@@ -375,6 +375,8 @@ export const wheelbaseApi = {
   insuranceOptions: async (listingId: number) => (await call<{ data: WbInsuranceOption[] }>('GET', `/v1/listings/${listingId}/insurance-options`)).data,
   addons: async (listingId: number) => (await call<{ data: WbAddon[] }>('GET', `/v1/listings/${listingId}/addons`)).data,
   listing: (listingId: number) => call<WbListing>('GET', `/v1/listings/${listingId}`),
+  /** Wheelbase accepts only name, description, nightly price (cents) and instant book here; anything else is dropped. */
+  updateListing: (listingId: number, body: { name?: string; description?: string; price_per_day?: number }) => call<unknown>('PATCH', `/v1/listings/${listingId}`, { body }),
   locations: async () => (await call<{ data: WbLocation[] }>('GET', '/v1/locations')).data,
   documents: (bookingId: number) => call<{ generated: { type: string; url: string }[] }>('GET', `/v1/bookings/${bookingId}/documents`),
   quote: (body: { listing_id: number; start_date: string; end_date: string; insurance_option_id?: string; addons?: { id: number; quantity: number }[]; discount_code?: string; delivery?: WbDelivery }) =>

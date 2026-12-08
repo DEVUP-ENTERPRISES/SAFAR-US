@@ -332,6 +332,13 @@ export class VehicleService implements IVehicleContract {
       update.verificationStatus = 'pending';
       if (['make', 'model', 'year'].some((k) => update[k] !== undefined && update[k] !== vehicle[k as 'make'])) update.vinVerified = false;
     }
+    const nextListing = update.listing as VehicleDoc['listing'] | undefined;
+    const nextPricing = update.pricing as VehicleDoc['pricing'] | undefined;
+    await (await import('../../insurance/application/wheelbase-listing-push')).pushListingEdit(vehicle, {
+      title: nextListing?.title,
+      description: nextListing?.description,
+      dailyPrice: nextPricing?.dailyPrice,
+    });
     await VehicleModel.updateOne({ _id: vehicleId }, update);
     if (needsReview) {
       const { notificationService } = await import('../../notifications/application/notification.service');
@@ -370,6 +377,7 @@ export class VehicleService implements IVehicleContract {
     await this.assertOwner(userId, vehicle);
     const before = { ...vehicle.pricing };
     const merged = { ...vehicle.pricing, ...patch };
+    await (await import('../../insurance/application/wheelbase-listing-push')).pushListingEdit(vehicle, { dailyPrice: merged.dailyPrice as number | undefined });
     await VehicleModel.updateOne({ _id: vehicleId }, { pricing: merged });
     // Saved-car alert; the subscriber decides whether the drop is big enough and who has not heard lately.
     emit(EVENTS.VEHICLE_PRICE_DROPPED, vehicleId, { vehicleId, before, after: merged });
@@ -384,6 +392,7 @@ export class VehicleService implements IVehicleContract {
   ): Promise<VehicleDoc> {
     const vehicle = await this.getById(vehicleId);
     await this.assertOwner(userId, vehicle);
+    (await import('../../insurance/application/wheelbase-listing-push')).assertPhotosEditable(vehicle);
     const existing = vehicle.photos ?? [];
     const merged = [...existing, ...ownPhotos(userId, photos)];
     if (merged.length > MAX_LISTING_PHOTOS) throw new ValidationError(`A listing can have up to ${MAX_LISTING_PHOTOS} photos.`);
@@ -400,6 +409,7 @@ export class VehicleService implements IVehicleContract {
     const vehicle = await this.getById(vehicleId);
     await this.assertOwner(userId, vehicle);
 
+    (await import('../../insurance/application/wheelbase-listing-push')).assertPhotosEditable(vehicle);
     const photos = vehicle.photos ?? [];
     const target = photos.find((p) => p.key === key);
     if (!target) throw new NotFoundError('Photo not found on this listing');
@@ -424,6 +434,7 @@ export class VehicleService implements IVehicleContract {
     const vehicle = await this.getById(vehicleId);
     await this.assertOwner(userId, vehicle);
 
+    (await import('../../insurance/application/wheelbase-listing-push')).assertPhotosEditable(vehicle);
     const photos = vehicle.photos ?? [];
     if (!photos.some((p) => p.key === key)) {
       throw new NotFoundError('Photo not found on this listing');
