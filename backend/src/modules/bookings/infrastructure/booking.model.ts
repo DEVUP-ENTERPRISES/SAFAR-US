@@ -255,6 +255,8 @@ export interface BookingDoc {
   /** The Wheelbase booking behind this trip when Wheelbase collects the money. */
   wheelbaseReservationId?: string;
   reminderSentAt?: Date;
+  /** When runners were told the car comes back within 24 hours. */
+  returnSoonSentAt?: Date;
   verificationReminderSentAt?: Date;
   /** Once-only markers for the overdue / never-started sweep. */
   overdueNotifiedAt?: Date;
@@ -517,6 +519,7 @@ const schema = new Schema<BookingDoc>(
     paymentProvider: { type: String, enum: ['stripe', 'wheelbase'], default: 'stripe' },
     wheelbaseReservationId: String,
     reminderSentAt: Date,
+    returnSoonSentAt: Date,
     verificationReminderSentAt: Date,
     overdueNotifiedAt: Date,
     overdueEscalatedAt: Date,

@@ -166,7 +166,7 @@ export const wheelbaseMirrorService = {
     } catch (err) {
       logger.warn({ bookingId: b._id, err: (err as Error).message }, 'extension days already taken on the CatoDrive calendar; Wheelbase holds them');
     }
-    await BookingModel.updateOne({ _id: b._id }, { $set: { 'period.end': to } });
+    await BookingModel.updateOne({ _id: b._id }, { $set: { 'period.end': to }, $unset: { returnSoonSentAt: 1, returnRemindersSent: 1 } });
     const { emit } = await import('../../../shared/events/event-bus');
     const { EVENTS } = await import('../../../core/events/event-names');
     emit(EVENTS.BOOKING_EXTENDED, b._id, { bookingId: b._id, guestId: b.guestId, hostId: b.hostId, newEnd: to, days });

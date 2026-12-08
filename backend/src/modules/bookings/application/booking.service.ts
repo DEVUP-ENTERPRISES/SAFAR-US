@@ -1708,7 +1708,7 @@ export class BookingService {
         {
           $set: { 'period.end': newEnd },
           // A new return time earns its own reminders, and the car is no longer overdue.
-          $unset: { returnRemindersSent: 1, overdueNotifiedAt: 1, overdueEscalatedAt: 1, nextBookingAlertedAt: 1 },
+          $unset: { returnRemindersSent: 1, returnSoonSentAt: 1, overdueNotifiedAt: 1, overdueEscalatedAt: 1, nextBookingAlertedAt: 1 },
           $inc: {
             'priceBreakdown.total.amount': extra.total.amount,
             'priceBreakdown.hostEarnings.amount': extra.hostEarnings.amount,
@@ -2542,6 +2542,20 @@ export class BookingService {
     return due.length;
   }
 
+  /** Cron: tell runners, once, that a car on a trip comes back within 24 hours. */
+  async remindReturns(now = new Date()): Promise<number> {
+    const due = await BookingModel.find({
+      status: 'in_progress',
+      'period.end': { $gte: now, $lte: new Date(now.getTime() + 24 * HOUR_MS) },
+      returnSoonSentAt: { $exists: false },
+    }).select('_id guestId hostId period').lean<Pick<BookingDoc, '_id' | 'guestId' | 'hostId' | 'period'>[]>();
+    for (const b of due) {
+      const claimed = await BookingModel.updateOne({ _id: b._id, returnSoonSentAt: { $exists: false } }, { $set: { returnSoonSentAt: now } });
+      if (claimed.modifiedCount) emit(EVENTS.BOOKING_RETURN_SOON, b._id, { bookingId: b._id, hostId: b.hostId, end: b.period.end });
+    }
+    return due.length;
+  }
+
   /** Cron: warn unverified guests, once, that their licence check is due before pickup. */
   async remindVerification(): Promise<number> {
     const now = new Date();
@@ -2905,7 +2919,7 @@ export class BookingService {
             'period.end': end,
             priceBreakdown: { ...quote, hostEarnings: { amount: Math.max(0, hostEarnings), currency } },
           },
-          $unset: { reminderSentAt: 1, returnRemindersSent: 1, nextBookingAlertedAt: 1 },
+          $unset: { reminderSentAt: 1, returnRemindersSent: 1, returnSoonSentAt: 1, nextBookingAlertedAt: 1 },
           $inc: { version: 1 },
           $push: {
             changes: {

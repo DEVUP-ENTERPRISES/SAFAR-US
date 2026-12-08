@@ -69,6 +69,8 @@ router.put(
           calendarDays: z.number().int().min(30).max(365).optional(),
           missingGraceHours: z.number().int().min(1).max(720).optional(),
           staleAlertHours: z.number().int().min(1).max(720).optional(),
+          driverCheckLeadHours: z.number().int().min(1).max(168).optional(),
+          driverCheckAlertHours: z.number().int().min(1).max(168).optional(),
           partnerCommissionBps: z.number().int().min(0).max(5000).optional(),
         })
         .optional(),

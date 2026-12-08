@@ -128,6 +128,8 @@ export class PlatformConfigService {
         calendarDays: 180,
         missingGraceHours: 48,
         staleAlertHours: 24,
+        driverCheckLeadHours: 48,
+        driverCheckAlertHours: 12,
         partnerCommissionBps: 1500,
         ...(doc.insurance ?? {}),
       },

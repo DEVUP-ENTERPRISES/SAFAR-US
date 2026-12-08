@@ -19,6 +19,8 @@ import { WheelbaseReservationModel, type MoneyEntry, type WheelbaseMoney, type W
 import { wheelbaseReservationService, reservationState, isDraft, isSameDay, isZeroHour, datesChanged, extensionBlocker } from './wheelbase-reservation.service';
 import { isInsuredForBooking, wheelbaseInsuranceService } from './wheelbase-insurance.service';
 import { wheelbaseMirrorService, tripPeriod } from './wheelbase-mirror.service';
+import { emit } from '../../../shared/events/event-bus';
+import { EVENTS } from '../../../core/events/event-names';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TRIP_DAYS = 365;
@@ -404,7 +406,7 @@ async function readDrivers(reservationId: string, now = new Date()): Promise<Tri
     label: DRIVER_STATUS[d.verification_status] ?? d.verification_status.replace(/_/g, ' '),
     ageVerified: d.age_verified,
   }));
-  await WheelbaseReservationModel.updateOne({ _id: reservationId }, { $set: { driverCheck: { cleared: drivers.length > 0 && drivers.every((d) => d.cleared), checkedAt: now } } });
+  await WheelbaseReservationModel.updateOne({ _id: reservationId }, { $set: { 'driverCheck.cleared': drivers.length > 0 && drivers.every((d) => d.cleared), 'driverCheck.checkedAt': now } });
   return drivers;
 }
 
@@ -896,6 +898,44 @@ export const wheelbaseBookingService = {
     } catch (err) {
       return guestError(err, 'Driver checks couldn’t be loaded. Please try again.');
     }
+  },
+
+  /** Reads the license check on confirmed trips starting soon: while it isn't cleared the guest is nudged once, and the team is alerted once as pickup nears. */
+  async checkDriversAhead(now = new Date()): Promise<{ checked: number; nudged: number; alerted: number }> {
+    const out = { checked: 0, nudged: 0, alerted: 0 };
+    if (!wheelbaseApiConfigured()) return out;
+    const { insurance } = await platformConfigService.get();
+    const lead = insurance.driverCheckLeadHours ?? 48;
+    const alertAt = now.getTime() + (insurance.driverCheckAlertHours ?? 12) * 3_600_000;
+    const due = await WheelbaseReservationModel.find({
+      state: 'active',
+      bookingId: { $exists: true },
+      'period.start': { $gt: now, $lte: new Date(now.getTime() + lead * 3_600_000) },
+      'driverCheck.cleared': { $ne: true },
+    })
+      .select('_id bookingId userId hostId period driverCheck')
+      .limit(200)
+      .lean<Pick<WheelbaseReservationDoc, '_id' | 'bookingId' | 'userId' | 'hostId' | 'period' | 'driverCheck'>[]>();
+    for (const r of due) {
+      const drivers = await readDrivers(r._id, now).catch((err: Error) => {
+        logger.warn({ reservationId: r._id, err: err.message }, 'wheelbase drivers read failed');
+        return null;
+      });
+      if (!drivers) continue;
+      out.checked += 1;
+      if (drivers.length > 0 && drivers.every((d) => d.cleared)) continue;
+      const payload = { bookingId: r.bookingId, guestId: r.userId, hostId: r.hostId, start: r.period.start };
+      // Each stage is claimed before it is sent, so two workers never send it twice.
+      if ((await WheelbaseReservationModel.updateOne({ _id: r._id, 'driverCheck.guestNudgedAt': { $exists: false } }, { $set: { 'driverCheck.guestNudgedAt': now } })).modifiedCount) {
+        emit(EVENTS.DRIVER_CHECK_PENDING, r.bookingId!, { ...payload, stage: 'guest' });
+        out.nudged += 1;
+      }
+      if (new Date(r.period.start).getTime() <= alertAt && (await WheelbaseReservationModel.updateOne({ _id: r._id, 'driverCheck.teamAlertedAt': { $exists: false } }, { $set: { 'driverCheck.teamAlertedAt': now } })).modifiedCount) {
+        emit(EVENTS.DRIVER_CHECK_PENDING, r.bookingId!, { ...payload, stage: 'team' });
+        out.alerted += 1;
+      }
+    }
+    return out;
   },
 
   /** Whether Wheelbase has cleared every driver, read live for the handover; when Wheelbase is down, the last stored answer. */

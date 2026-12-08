@@ -327,6 +327,10 @@ export interface PlatformConfigDoc {
     missingGraceHours: number;
     /** Staff are alerted when Wheelbase has not been read for this many hours. */
     staleAlertHours: number;
+    /** The guest's Wheelbase license check is read from this many hours before pickup, and the guest is nudged if it isn't cleared. */
+    driverCheckLeadHours: number;
+    /** Fleet ops and runners are alerted when the license is still not cleared this many hours before pickup. */
+    driverCheckAlertHours: number;
     /** CatoDrive's share of an insurance partner's protection premium, in basis points, unless set per insurer. */
     partnerCommissionBps: number;
   };
@@ -721,6 +725,8 @@ const schema = new Schema<PlatformConfigDoc>(
       calendarDays: { type: Number, default: 180 },
       missingGraceHours: { type: Number, default: 48 },
       staleAlertHours: { type: Number, default: 24 },
+      driverCheckLeadHours: { type: Number, default: 48 },
+      driverCheckAlertHours: { type: Number, default: 12 },
       partnerCommissionBps: { type: Number, default: 1500 },
     },
     legal: {

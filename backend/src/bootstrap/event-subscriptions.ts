@@ -23,6 +23,8 @@ import { config } from '../config';
 import { wheelbaseInsuranceService } from '../modules/insurance/application/wheelbase-insurance.service';
 import { cancellationNotice } from '../modules/bookings/domain/refund-notice';
 import type { RefundExplanation } from '../modules/bookings/domain/cancellation-policy';
+import { HostStaffModel } from '../modules/hosts/infrastructure/host-staff.model';
+import { WheelbaseReservationModel } from '../modules/insurance/infrastructure/wheelbase-reservation.model';
 
 /** Best-effort system note into a booking conversation; never breaks the flow. */
 async function postSystemNote(bookingId: string, body: string): Promise<void> {
@@ -149,6 +151,39 @@ export function registerEventSubscribers(): void {
       logger.warn({ err, templateKey }, 'notify staff failed');
     }
   };
+
+  // Runners hand the car over, so they hear about every change to a trip on a car they work; the owner hears through notifyHost.
+  const notifyRunners = async (
+    bookingId: string,
+    templateKey: string,
+    title: string,
+    body: string,
+    priority: 'critical' | 'high' | 'normal' = 'high',
+  ) => {
+    try {
+      const b = await bookingService.getDoc(bookingId);
+      const [owner, runners] = await Promise.all([
+        hostService.getById(b.hostId).catch(() => null),
+        HostStaffModel.find({ hostId: b.hostId, status: 'active', userId: { $exists: true }, $or: [{ vehicleIds: b.vehicleId }, { vehicleIds: { $size: 0 } }] })
+          .select('userId')
+          .limit(100)
+          .lean<{ userId: string }[]>(),
+      ]);
+      const ids = [...new Set(runners.map((r) => r.userId))].filter((id) => id && id !== owner?.userId);
+      if (!ids.length) return;
+      const facts = await tripFacts(bookingId, 'host');
+      await Promise.all(ids.map((userId) => notificationService.send({ userId, templateKey, title, body, data: { bookingId }, priority, deepLink: `/host/trips/${bookingId}`, facts }).catch((err) => logger.warn({ err, bookingId, userId }, 'notify runner failed'))));
+    } catch (err) {
+      logger.warn({ err, bookingId, templateKey }, 'notify runners failed');
+    }
+  };
+
+  const tripTime = async (bookingId: string, at: 'start' | 'end') => {
+    const b = await bookingService.getDoc(bookingId).catch(() => null);
+    return b ? fmtWhen(b.period[at], await tripTimeZone(b.vehicleId)) : 'as shown on the trip';
+  };
+  const pickupText = (bookingId: string) => tripTime(bookingId, 'start');
+  const returnText = (bookingId: string) => tripTime(bookingId, 'end');
 
   // The host is at the car and the deposit is missing: tell the guest exactly how to fix it, right now.
   eventBus.subscribe(EVENTS.DEPOSIT_MISSING, async (e) => {
@@ -288,6 +323,7 @@ export function registerEventSubscribers(): void {
       await notifyHost(p.hostId, 'booking.confirmed', 'New booking', 'A guest booked your car instantly. It’s confirmed and on your calendar.', { bookingId: p.bookingId }, 'high', `/host/trips?booking=${p.bookingId}`, await tripFacts(p.bookingId, 'host'));
       realtimeEmitter.toBooking(p.bookingId, RT.BOOKING_UPDATE, { bookingId: p.bookingId, status: 'paid' });
     }
+    await notifyRunners(p.bookingId, 'booking.runner_new', 'New booking on your car', `A guest booked a car you work. Pickup is ${await pickupText(p.bookingId)}.`);
     await notificationService.send({
       userId: p.guestId,
       priority: 'critical',
@@ -432,13 +468,24 @@ export function registerEventSubscribers(): void {
       });
       return;
     }
+    const trip = await bookingService.getDoc(p.bookingId).catch(() => null);
+    // Wheelbase took the deposit at checkout and checks the license itself, so its guests get their own wording.
+    let body = 'Your CatoDrive trip starts within 24 hours. Bring your driver’s license, and place your security deposit from your booking page before pickup if you haven’t yet.';
+    if (trip?.paymentProvider === 'wheelbase') {
+      const r = trip.wheelbaseReservationId
+        ? await WheelbaseReservationModel.findById(trip.wheelbaseReservationId).select('driverCheck').lean<{ driverCheck?: { cleared?: boolean } }>().catch(() => null)
+        : null;
+      body = r?.driverCheck?.cleared === true
+        ? 'Your CatoDrive trip starts within 24 hours. Your license check is done, so just bring the driver’s license you verified.'
+        : 'Your CatoDrive trip starts within 24 hours. Your license check with Wheelbase, our booking partner, isn’t finished yet: open the link in Wheelbase’s email to finish it before pickup, and bring your driver’s license.';
+    }
     await notificationService.send({
       userId: p.guestId,
       priority: 'critical',
       deepLink: `/bookings/${p.bookingId}`,
       templateKey: 'booking.reminder',
       title: 'Your trip is coming up',
-      body: 'Your CatoDrive trip starts within 24 hours. Bring your driver’s license, and place your security deposit from your booking page before pickup if you haven’t yet.',
+      body,
       actionLabel: 'View booking',
       data: { bookingId: p.bookingId },
       facts: await tripFacts(p.bookingId, 'guest'),
@@ -451,6 +498,37 @@ export function registerEventSubscribers(): void {
     } catch (err) {
       logger.warn({ err, bookingId: p.bookingId }, 'host trip reminder failed');
     }
+    await notifyRunners(p.bookingId, 'booking.runner_pickup_tomorrow', 'Pickup within 24 hours', `A guest picks up ${await pickupText(p.bookingId)}. Have the car clean, fueled and ready.`);
+  });
+
+  // The car is due back within a day: whoever checks it in should be there.
+  eventBus.subscribe(EVENTS.BOOKING_RETURN_SOON, async (e) => {
+    const p = e.payload as { bookingId: string; hostId: string };
+    const when = await returnText(p.bookingId);
+    await notifyHost(p.hostId, 'booking.return_soon', 'Car comes back within 24 hours', `Your guest returns the car ${when}.`, { bookingId: p.bookingId }, 'normal', `/host/trips/${p.bookingId}`, await tripFacts(p.bookingId, 'host'));
+    await notifyRunners(p.bookingId, 'booking.runner_return_tomorrow', 'Return within 24 hours', `The guest returns the car ${when}. Be ready to check it in.`);
+  });
+
+  // Wheelbase has not cleared the driver yet: first the guest is nudged, then the team is told in time to act.
+  eventBus.subscribe(EVENTS.DRIVER_CHECK_PENDING, async (e) => {
+    const p = e.payload as { bookingId: string; guestId: string; hostId: string; stage: 'guest' | 'team' };
+    const when = await pickupText(p.bookingId);
+    if (p.stage === 'guest') {
+      await notificationService.send({
+        userId: p.guestId,
+        priority: 'high',
+        deepLink: `/bookings/${p.bookingId}`,
+        templateKey: 'booking.driver_check_pending',
+        title: 'Finish your license check',
+        body: `Your pickup is ${when}. Your license check with Wheelbase, our booking partner, isn’t finished yet. Open the link in Wheelbase’s email to finish it so pickup goes smoothly.`,
+        actionLabel: 'View booking',
+        data: { bookingId: p.bookingId },
+      }).catch((err) => logger.warn({ err, bookingId: p.bookingId }, 'driver check guest nudge failed'));
+      return;
+    }
+    const body = `The guest picking up ${when} hasn’t been cleared by Wheelbase yet. Contact the guest before pickup and check the trip in Wheelbase.`;
+    await notifyHost(p.hostId, 'booking.driver_check_team', 'License not cleared yet', body, { bookingId: p.bookingId }, 'high', `/host/trips/${p.bookingId}`, await tripFacts(p.bookingId, 'host'));
+    await notifyRunners(p.bookingId, 'booking.driver_check_team', 'License not cleared yet', body);
   });
 
   // A card that authorized fine at booking time can still fail minutes later
@@ -847,6 +925,11 @@ export function registerEventSubscribers(): void {
       'high',
       `/host/trips?booking=${p.bookingId}`,
     );
+    // Runners only ever heard of trips that were confirmed, so a request that never got there is not news to them.
+    const was = await bookingService.getDoc(p.bookingId).catch(() => null);
+    if (was?.statusHistory?.some((h) => h.to === 'paid' || h.to === 'confirmed' || h.to === 'in_progress')) {
+      await notifyRunners(p.bookingId, 'booking.runner_cancelled', 'Booking cancelled', `The trip with pickup ${fmtWhen(was.period.start, await tripTimeZone(was.vehicleId))} was cancelled. No handover is needed.`);
+    }
   });
 
   // Guest no-show → the host earns their share of the forfeit (payout), and the
@@ -1113,6 +1196,7 @@ export function registerEventSubscribers(): void {
       const added = p.hostEarnings ? ` You earn ${formatAmount(p.hostEarnings.amount, p.hostEarnings.currency)} more.` : '';
       await notifyHost(p.hostId, 'booking.extended', 'Trip extended', `Your guest extended the trip — the new return date is ${fmtDay(p.newEnd)}.${added}`, { bookingId: p.bookingId }, 'high', `/host/trips/${p.bookingId}`);
     }
+    await notifyRunners(p.bookingId, 'booking.runner_extended', 'Return moved later', `The trip was extended. The car now comes back ${await returnText(p.bookingId)}.`);
   });
 
   // A guest moved to a comparable car so another guest could extend: tell all three parties.
@@ -1172,6 +1256,7 @@ export function registerEventSubscribers(): void {
     const when = fmtWhen(new Date(p.to), zone);
     await postSystemNote(p.bookingId, `Pickup moved to ${when}. The return time is unchanged.`);
     await notifyHost(p.hostId, 'booking.pickup_shifted', 'Pickup time changed', `Your guest will now pick up at ${when}. The return time and your earnings are unchanged.`, { bookingId: p.bookingId }, 'high', `/host/trips/${p.bookingId}`);
+    await notifyRunners(p.bookingId, 'booking.runner_pickup_shifted', 'Pickup time changed', `The guest now picks up ${when}. The return time is unchanged.`);
     await notificationService
       .send({ userId: p.guestId, templateKey: 'booking.pickup_shifted', title: 'Pickup time changed', body: `Your new pickup time is ${when}.`, deepLink: `/bookings/${p.bookingId}`, data: { bookingId: p.bookingId }, priority: 'high' })
       .catch((err) => logger.warn({ err, bookingId: p.bookingId }, 'pickup shift guest notice failed'));
@@ -1187,6 +1272,7 @@ export function registerEventSubscribers(): void {
         : '';
     await postSystemNote(p.bookingId, `Trip dates changed to ${dates}.`);
     await notifyHost(p.hostId, 'booking.moved', 'Trip dates changed', `Your guest moved this trip to ${dates}. The old dates are free again.`, { bookingId: p.bookingId }, 'high', `/host/trips/${p.bookingId}`);
+    await notifyRunners(p.bookingId, 'booking.runner_moved', 'Trip dates changed', `This trip is now ${dates}. Plan the handover for the new dates.`);
     await notificationService
       .send({ userId: p.guestId, templateKey: 'booking.moved', title: 'Your trip dates changed', body: `Your trip is now ${dates}.${money}`, deepLink: `/bookings/${p.bookingId}`, data: { bookingId: p.bookingId }, priority: 'high' })
       .catch((err) => logger.warn({ err, bookingId: p.bookingId }, 'move guest notice failed'));
@@ -1228,6 +1314,7 @@ export function registerEventSubscribers(): void {
   eventBus.subscribe(EVENTS.BOOKING_SHORTENED, async (e) => {
     const p = e.payload as { bookingId: string; newEnd: Date | string };
     await postSystemNote(p.bookingId, `Trip shortened — the new return date is ${fmtDay(p.newEnd)}.`);
+    await notifyRunners(p.bookingId, 'booking.runner_shortened', 'Return moved earlier', `The trip was shortened. The car now comes back ${await returnText(p.bookingId)}.`);
   });
 
   /** A newly listed car alerts everyone whose saved search it matches. */

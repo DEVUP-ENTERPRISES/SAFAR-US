@@ -105,7 +105,7 @@ export interface WheelbaseReservationDoc {
   /** The trip's security deposit as Wheelbase reports it: held, released or claimed, and whether release is overdue. */
   deposit?: { status: string; amountCents: number; claimedCents: number; outstanding: boolean; overdue: boolean; daysHeld: number; readAt: Date };
   /** Whether every driver on the trip has passed Wheelbase's licence check, as last read. */
-  driverCheck?: { cleared: boolean; checkedAt: Date };
+  driverCheck?: { cleared: boolean; checkedAt: Date; guestNudgedAt?: Date; teamAlertedAt?: Date };
   /** Last time this one booking was re-read from Wheelbase on demand. */
   checkedAt?: Date;
   /** The CatoDrive Terms the guest accepted when booking here. */
@@ -145,7 +145,7 @@ const schema = new Schema<WheelbaseReservationDoc>(
     listingName: String,
     acceptedTerms: { version: String, acceptedAt: Date, ip: String },
     checkedAt: Date,
-    driverCheck: { cleared: Boolean, checkedAt: Date },
+    driverCheck: { cleared: Boolean, checkedAt: Date, guestNudgedAt: Date, teamAlertedAt: Date },
     claim: {
       status: { type: String, enum: CLAIM_STATUSES },
       description: String,

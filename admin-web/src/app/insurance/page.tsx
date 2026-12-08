@@ -48,6 +48,8 @@ interface SettingsDraft {
   calendarDays: string;
   missingGraceHours: string;
   staleAlertHours: string;
+  driverCheckLeadHours: string;
+  driverCheckAlertHours: string;
 }
 
 const draftFrom = (o: WheelbaseOverview): SettingsDraft => ({
@@ -62,6 +64,8 @@ const draftFrom = (o: WheelbaseOverview): SettingsDraft => ({
   calendarDays: String(o.settings.calendarDays),
   missingGraceHours: String(o.settings.missingGraceHours),
   staleAlertHours: String(o.settings.staleAlertHours),
+  driverCheckLeadHours: String(o.settings.driverCheckLeadHours ?? 48),
+  driverCheckAlertHours: String(o.settings.driverCheckAlertHours ?? 12),
 });
 
 export default function CarInsurancePage() {
@@ -426,7 +430,8 @@ function SettingsCard({ data }: { data: WheelbaseOverview }) {
   const hours = (v: string) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 720;
   const within = (v: string, min: number, max: number) => Number.isInteger(Number(v)) && Number(v) >= min && Number(v) <= max;
   const valid = /^\d{0,20}$/.test(draft.dealerId.trim()) && hours(draft.missingGraceHours) && hours(draft.staleAlertHours)
-    && within(draft.syncMinutes, 5, 1440) && within(draft.calendarDays, 30, 365);
+    && within(draft.syncMinutes, 5, 1440) && within(draft.calendarDays, 30, 365)
+    && within(draft.driverCheckLeadHours, 1, 168) && within(draft.driverCheckAlertHours, 1, 168) && Number(draft.driverCheckAlertHours) <= Number(draft.driverCheckLeadHours);
   const dirty = JSON.stringify(draft) !== JSON.stringify(draftFrom(data));
 
   const save = useMutation({
@@ -444,6 +449,8 @@ function SettingsCard({ data }: { data: WheelbaseOverview }) {
           calendarDays: Number(draft.calendarDays),
           missingGraceHours: Number(draft.missingGraceHours),
           staleAlertHours: Number(draft.staleAlertHours),
+          driverCheckLeadHours: Number(draft.driverCheckLeadHours),
+          driverCheckAlertHours: Number(draft.driverCheckAlertHours),
         },
         reason: 'Car insurance settings',
       }),
@@ -485,6 +492,12 @@ function SettingsCard({ data }: { data: WheelbaseOverview }) {
           </Field>
           <Field label="Copy booked dates for (days ahead)" hint="How far ahead search knows a car is taken. 30 to 365.">
             <Input type="number" min={30} max={365} value={draft.calendarDays} onChange={(e) => setDraft((d) => ({ ...d, calendarDays: e.target.value }))} />
+          </Field>
+          <Field label="Check the guest’s license from (hours before pickup)" hint="If Wheelbase hasn’t cleared it, the guest is reminded to finish it. 1 to 168.">
+            <Input type="number" min={1} max={168} value={draft.driverCheckLeadHours} onChange={(e) => setDraft((d) => ({ ...d, driverCheckLeadHours: e.target.value }))} />
+          </Field>
+          <Field label="Alert the team if not cleared by (hours before pickup)" hint="Fleet ops and the car’s runners are told to contact the guest. No more than the line before.">
+            <Input type="number" min={1} max={168} value={draft.driverCheckAlertHours} onChange={(e) => setDraft((d) => ({ ...d, driverCheckAlertHours: e.target.value }))} />
           </Field>
         </div>
         <p role="status" className={data.apiConfigured ? 'text-sm text-muted-foreground' : 'text-sm font-medium text-warning'}>

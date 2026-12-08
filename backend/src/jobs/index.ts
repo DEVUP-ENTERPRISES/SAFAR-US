@@ -15,6 +15,7 @@ import { platformConfigService } from '../modules/platform-config/application/pl
 import { acquireJobLease } from './job-lease.model';
 import { notificationService } from '../modules/notifications/application/notification.service';
 import { wheelbaseInsuranceService } from '../modules/insurance/application/wheelbase-insurance.service';
+import { wheelbaseBookingService } from '../modules/insurance/application/wheelbase-booking.service';
 import { tollService } from '../modules/tolls/application/toll.service';
 import { returnWatchService } from '../modules/trips/application/return-watch.service';
 import { assetPartnerOfferService } from '../modules/asset-partners/application/asset-partner-offer.service';
@@ -79,8 +80,13 @@ const JOBS: JobDef[] = [
     run: async () => {
       const n = await bookingService.remindUpcoming();
       const v = await bookingService.remindVerification();
-      if (n || v) logger.info({ n, v }, 'trip reminders sent');
-      return { reminded: n, verificationReminded: v };
+      const r = await bookingService.remindReturns();
+      const d = await wheelbaseBookingService.checkDriversAhead().catch((err: Error) => {
+        logger.warn({ err: err.message }, 'license check before pickup failed');
+        return { checked: 0, nudged: 0, alerted: 0 };
+      });
+      if (n || v || r || d.nudged || d.alerted) logger.info({ n, v, r, ...d }, 'trip reminders sent');
+      return { reminded: n, verificationReminded: v, returnsReminded: r, licenseChecks: d };
     },
   },
   {

@@ -345,6 +345,8 @@ export const wheelbaseInsuranceService = {
         calendarDays: cfg.calendarDays,
         missingGraceHours: cfg.missingGraceHours,
         staleAlertHours: cfg.staleAlertHours,
+        driverCheckLeadHours: cfg.driverCheckLeadHours,
+        driverCheckAlertHours: cfg.driverCheckAlertHours,
       },
       apiConfigured: wheelbaseApiConfigured(),
       sync: sync ? { lastRunAt: sync.lastRunAt, lastOkAt: sync.lastOkAt, lastError: sync.lastError, lastResult: sync.lastResult, fleet: sync.fleet ?? null } : null,

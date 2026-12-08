@@ -643,3 +643,44 @@ describe('the money record on a booking', () => {
     expect(rows.find((r) => r.id === 10)).toMatchObject({ card: 'Mastercard ending 2093' });
   });
 });
+
+describe('the license check before pickup', () => {
+  const at = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
+  const due = (id: string, startInHours: number) => ours(id, { state: 'active', status: 'approved', bookingId: `bk-${id}`, period: { start: at(startInHours), end: at(startInHours + 48) } });
+  const driver = (verification_status: string) => ({ first_name: 'Ana', last_name: 'Perez', is_renter: true, verification_status, age_verified: true });
+  const stages = () => events(EVENTS.DRIVER_CHECK_PENDING).map((e) => (e.payload as { bookingId: string; stage: string }));
+
+  it('leaves a cleared driver alone and remembers it, so the next run does not ask again', async () => {
+    await due('9001', 30);
+    api.drivers.mockResolvedValue([driver('driver_verified')]);
+    expect(await wheelbaseBookingService.checkDriversAhead(NOW)).toEqual({ checked: 1, nudged: 0, alerted: 0 });
+    expect((await WheelbaseReservationModel.findById('9001').lean())?.driverCheck?.cleared).toBe(true);
+    api.drivers.mockClear();
+    await wheelbaseBookingService.checkDriversAhead(NOW);
+    expect(api.drivers).not.toHaveBeenCalled();
+  });
+
+  it('nudges the guest once inside the lead window, and only alerts the team once pickup is close', async () => {
+    await due('9002', 30);
+    api.drivers.mockResolvedValue([driver('pending')]);
+    expect(await wheelbaseBookingService.checkDriversAhead(NOW)).toMatchObject({ nudged: 1, alerted: 0 });
+    expect(await wheelbaseBookingService.checkDriversAhead(NOW)).toMatchObject({ nudged: 0, alerted: 0 });
+    expect(await wheelbaseBookingService.checkDriversAhead(at(20))).toMatchObject({ nudged: 0, alerted: 1 });
+    expect(await wheelbaseBookingService.checkDriversAhead(at(21))).toMatchObject({ nudged: 0, alerted: 0 });
+    expect(stages()).toEqual([{ bookingId: 'bk-9002', guestId, hostId: HOST, start: at(30), stage: 'guest' }, expect.objectContaining({ bookingId: 'bk-9002', stage: 'team' })]);
+  });
+
+  it('a trip first seen close to pickup gets both the nudge and the alert; one far off or with no driver data waits', async () => {
+    await due('9003', 6);
+    await due('9004', 100);
+    api.drivers.mockResolvedValue([]);
+    await wheelbaseBookingService.checkDriversAhead(NOW);
+    expect(stages().map((s) => [s.bookingId, s.stage])).toEqual([['bk-9003', 'guest'], ['bk-9003', 'team']]);
+  });
+
+  it('says nothing when Wheelbase does not answer, so a slow API never sends a false alarm', async () => {
+    await due('9005', 6);
+    expect(await wheelbaseBookingService.checkDriversAhead(NOW)).toEqual({ checked: 0, nudged: 0, alerted: 0 });
+    expect(stages()).toEqual([]);
+  });
+});

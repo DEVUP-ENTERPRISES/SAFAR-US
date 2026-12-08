@@ -43,6 +43,8 @@ export const EVENTS = {
   OPS_REQUEST_FAILED: 'ops.request_failed',
   BOOKING_COMPLETED: 'booking.completed',
   BOOKING_REMINDER: 'booking.reminder',
+  BOOKING_RETURN_SOON: 'booking.return_soon',
+  DRIVER_CHECK_PENDING: 'booking.driver_check_pending',
   BOOKING_EXTENDED: 'booking.extended',
   BOOKING_SHORTENED: 'booking.shortened',
   BOOKING_PICKUP_SHIFTED: 'booking.pickup_shifted',
