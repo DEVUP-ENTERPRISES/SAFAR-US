@@ -390,7 +390,7 @@ textarea {
   background: radial-gradient(ellipse at center, hsl(var(--primary) / 0.35), transparent 70%);
   animation: halo-breathe 5s ease-in-out infinite;
 }
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .search-halo { border-radius: 9999px; }
 }
 @keyframes halo-spin { to { --halo-angle: 360deg; } }
@@ -427,4 +427,19 @@ textarea {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-drift, .hero-sweep { animation: none; }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-fade {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
 }

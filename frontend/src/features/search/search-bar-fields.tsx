@@ -281,7 +281,7 @@ export function SearchBarFields({
 
   // ── Bar variant (hero + search page) ─────────────────────────────────────
   // Turo layout: Where | From date | From time | Until date | Until time | 🔍
-  // Single horizontal pill on sm+, stacked on mobile.
+  // Single horizontal pill on lg+, stacked on mobile.
 
   return (
     <div ref={wrap} className="w-full" data-search-root>
@@ -289,7 +289,7 @@ export function SearchBarFields({
         className={cn(
           'grid grid-cols-2 items-stretch bg-card',
           'overflow-hidden rounded-lg border border-border/50',
-          'sm:flex sm:h-[72px] sm:flex-row sm:rounded-full',
+          'lg:flex lg:h-[72px] lg:flex-row lg:rounded-full',
         )}
       >
         {/* Where */}
@@ -366,14 +366,14 @@ export function SearchBarFields({
         />
 
         {/* Search */}
-        <div className="col-span-2 flex items-center border-t border-border/50 p-2.5 sm:border-t-0 sm:pe-2.5">
+        <div className="col-span-2 flex items-center border-t border-border/50 p-2.5 lg:border-t-0 lg:pe-2.5">
           <button
             onClick={onSearch}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-bold text-primary-foreground transition-all hover:brightness-110 active:scale-95 sm:h-12 sm:w-12"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-bold text-primary-foreground transition-all hover:brightness-110 active:scale-95 lg:h-12 lg:w-12"
             aria-label="Search"
           >
             <Search className="h-5 w-5" />
-            <span className="sm:hidden">Search</span>
+            <span className="lg:hidden">Search</span>
           </button>
         </div>
       </div>
@@ -417,8 +417,8 @@ function Seg({
         grow ? 'flex-1' : '',
         bar
           ? cn(
-              'px-4 py-3 sm:px-5 sm:py-0',
-              divider && 'border-b border-border/50 sm:border-b-0 sm:border-r sm:border-border/40',
+              'px-4 py-3 lg:px-5 lg:py-0',
+              divider && 'border-b border-border/50 lg:border-b-0 lg:border-r lg:border-border/40',
               open ? 'bg-muted/40' : 'hover:bg-muted/20',
             )
           : cn('h-full px-3', open ? 'bg-muted/50' : 'hover:bg-muted/30'),
