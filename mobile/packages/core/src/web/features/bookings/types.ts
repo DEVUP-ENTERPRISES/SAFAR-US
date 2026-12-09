@@ -82,6 +82,9 @@ export interface BookingSwapOffer {
 }
 
 export interface Booking {
+  /** 'wheelbase' when the trip was paid on Wheelbase checkout; Wheelbase then holds the money and the papers. */
+  paymentProvider?: 'stripe' | 'wheelbase';
+  wheelbaseReservationId?: string;
   /** One entry per paid extension, oldest first. */
   extensions?: BookingExtension[];
   /** Set when the platform moved this trip to a comparable car (same dates, same price). */

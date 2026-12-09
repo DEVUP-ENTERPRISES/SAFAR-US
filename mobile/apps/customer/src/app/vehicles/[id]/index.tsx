@@ -107,8 +107,9 @@ export default function VehicleScreen() {
   ].filter(Boolean) as { icon: React.ComponentType<{ size?: number; color?: string }>; label: string }[];
 
   const book = () => {
-    if (!signedIn) return router.push({ pathname: '/login', params: { returnTo: `/vehicles/${id}/checkout` } });
-    router.push(`/vehicles/${id}/checkout`);
+    const target = `/vehicles/${id}/book?start=${choices.start.slice(0, 10)}&end=${choices.end.slice(0, 10)}`;
+    if (!signedIn) return router.push({ pathname: '/login', params: { returnTo: target } });
+    router.push(target);
   };
 
   return (
@@ -184,7 +185,7 @@ export default function VehicleScreen() {
 
           <View style={styles.section}>
             <Heading>Payment options</Heading>
-            <InfoItem icon={ClipboardList} title="Flexible payment" detail="$0 due now when you choose the Refundable option at checkout." />
+            <InfoItem icon={ClipboardList} title="Pay on secure checkout" detail="You pay on Wheelbase, our booking and insurance partner, after you see the full total." />
           </View>
 
           <View style={styles.section}>
@@ -202,7 +203,7 @@ export default function VehicleScreen() {
 
           <View style={styles.section}>
             <Heading>Insurance & protection</Heading>
-            <InfoItem icon={ShieldCheck} title="Every trip is insured" detail="Choose your protection level at checkout. A refundable security deposit is authorised at pickup and released after the trip." />
+            <InfoItem icon={ShieldCheck} title="Every trip is insured" detail="Choose your protection plan at checkout. The refundable security deposit is held at checkout and released after the trip." />
           </View>
 
           <View style={styles.section}>

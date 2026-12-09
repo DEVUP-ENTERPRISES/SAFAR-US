@@ -7,6 +7,8 @@ export interface Eligibility {
   canRequest: boolean;
   blockers: string[];
   messages: string[];
+  /** Who checks the driver's licence: Wheelbase at checkout, or CatoDrive's own ID check. */
+  licenceBy?: 'wheelbase' | 'catodrive';
 }
 
 export const eligibilityApi = {

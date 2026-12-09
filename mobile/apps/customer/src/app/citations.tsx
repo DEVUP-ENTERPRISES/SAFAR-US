@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, FileWarning, Scale } from 'lucide-react-native';
@@ -47,7 +47,7 @@ function Citations() {
               <Text variant="heading">{formatMoney({ amount: v.amount, currency: v.currency })}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md, flexWrap: 'wrap' }}>
-              {v.evidenceUrl ? <Button title="See the notice" size="sm" variant="ghost" full={false} icon={<ExternalLink size={14} color={c.primary} />} onPress={() => void openInAppBrowser(v.evidenceUrl!)} /> : null}
+              {v.evidence?.length ? <Button title="See the notice" size="sm" variant="ghost" full={false} icon={<ExternalLink size={14} color={c.primary} />} onPress={() => void violationsApi.evidence(v._id).then((r) => openInAppBrowser(r.url)).catch(() => Alert.alert('Could not open the notice', 'Please try again in a moment.'))} /> : null}
               {open ? (
                 <Button
                   title="This is not mine"

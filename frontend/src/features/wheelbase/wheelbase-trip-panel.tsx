@@ -10,7 +10,8 @@ import { ErrorState } from '@/components/ui/states';
 import { useToast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/types';
 import { MoneyTimeline } from '@/features/insurance/money-timeline';
-import { closeCheckoutTab, openCheckoutTab, wheelbaseApi } from './api';
+import { wheelbaseApi } from './api';
+import { closeCheckoutTab, openCheckoutTab } from './checkout-tab';
 import { WheelbaseExtend } from './wheelbase-extend';
 
 const WAITING_POLL_MS = 4_000;

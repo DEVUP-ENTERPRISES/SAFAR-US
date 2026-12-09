@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { usePlatformConfig } from '@/features/platform/config';
 import { ApiError } from '@/lib/api/types';
-import { closeCheckoutTab, goToCheckout, openCheckoutTab, priceBeforeProtection, wheelbaseApi, type WbTrip } from './api';
+import { priceBeforeProtection, wheelbaseApi, type WbTrip } from './api';
+import { closeCheckoutTab, goToCheckout, openCheckoutTab } from './checkout-tab';
 
 const POLL_MS = 5_000;
 const dayText = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });

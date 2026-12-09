@@ -20,7 +20,7 @@ export const WORKSPACE_HOME: Record<Workspace, string> = {
 export const WORKSPACE_LABEL: Record<Workspace, string> = {
   'asset-partner': 'Asset Partner',
   host: 'Host',
-  captain: 'Captain',
+  captain: 'Runner',
   corporate: 'Corporate',
 };
 

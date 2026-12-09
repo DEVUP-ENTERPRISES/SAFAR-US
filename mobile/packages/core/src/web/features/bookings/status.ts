@@ -34,8 +34,8 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
   in_progress: 'On trip',
   completed: 'Completed',
   cancelled: 'Cancelled',
-  cancelled_guest: 'Cancelled by you',
-  cancelled_host: 'Cancelled by host',
+  cancelled_guest: 'Canceled by you',
+  cancelled_host: 'Canceled by host',
   cancelled_system: 'Cancelled',
   declined: 'Declined',
   expired: 'Expired',
@@ -46,7 +46,7 @@ export const statusLabel = (s: BookingStatus | string) => STATUS_LABEL[s as Book
 
 /** What the guest does next, shown under each trip. */
 export const NEXT_STEP: Record<string, string> = {
-  pending_verification: 'Next: verify your licence before pickup - tap to continue',
+  pending_verification: 'Next: verify your license before pickup — tap to continue',
   pending_approval: 'Next: waiting for the host to accept',
   pending_payment: 'Next: finish your payment to lock in the trip',
   paid: 'Next: show your pickup code to the host at the car',
@@ -64,17 +64,17 @@ export const POLICY_LABEL = { flexible: 'Flexible', moderate: 'Moderate', strict
 /** The trip page's headline for each status, and what it means for the guest. */
 export const BOOKING_STATE: Record<string, { tone: StatusTone; label: string; detail: string }> = {
   pending_approval: { tone: 'warning', label: 'Waiting on the host', detail: 'The host has up to 24 hours to accept. Your card is only held, not charged; if they decline or don’t answer, the hold is released.' },
-  pending_verification: { tone: 'warning', label: 'Verifying your identity', detail: 'We’re confirming your licence. Your card is authorised but not charged.' },
+  pending_verification: { tone: 'warning', label: 'Verifying your identity', detail: 'We’re confirming your license. Your card is authorized but not charged.' },
   pending_payment: { tone: 'warning', label: 'Payment incomplete', detail: 'Your dates are held but the payment didn’t finish. This trip isn’t confirmed until it does.' },
   paid: { tone: 'success', label: 'Confirmed', detail: 'You’re booked. The host will meet you at pickup.' },
   confirmed: { tone: 'success', label: 'Confirmed', detail: 'You’re booked. The host will meet you at pickup.' },
-  in_progress: { tone: 'default', label: 'Trip in progress', detail: 'Enjoy the drive - return it on time to avoid late fees.' },
+  in_progress: { tone: 'default', label: 'Trip in progress', detail: 'Enjoy the drive — return it on time to avoid late fees.' },
   completed: { tone: 'muted', label: 'Completed', detail: 'This trip is finished. Thanks for riding.' },
   declined: { tone: 'destructive', label: 'Declined by host', detail: 'The host couldn’t take this trip. You haven’t been charged.' },
   expired: { tone: 'destructive', label: 'Request expired', detail: 'The host didn’t respond in time. You haven’t been charged.' },
-  cancelled_guest: { tone: 'muted', label: 'Cancelled by you', detail: 'You cancelled this trip.' },
-  cancelled_host: { tone: 'destructive', label: 'Cancelled by host', detail: 'The host cancelled. We’ll cover the price difference on a replacement car.' },
-  cancelled_system: { tone: 'muted', label: 'Cancelled', detail: 'This booking was cancelled.' },
+  cancelled_guest: { tone: 'muted', label: 'Canceled by you', detail: 'You canceled this trip.' },
+  cancelled_host: { tone: 'destructive', label: 'Canceled by host', detail: 'The host canceled. We’ll cover the price difference on a replacement car.' },
+  cancelled_system: { tone: 'muted', label: 'Cancelled', detail: 'This booking was canceled.' },
 };
 
 /** Statuses the trip page offers "Cancel trip" for (wider than the list: unpaid holds can be dropped too). */
@@ -95,8 +95,8 @@ export const TRIP_STAGE: Record<string, number> = {
 };
 
 export const TRIP_STEPS = [
-  { title: 'Trip requested', detail: 'Your dates are held and your card is authorised.' },
-  { title: 'Verify your identity', detail: 'Photograph your licence and take a selfie. Nothing is charged until this passes, and it must be done a few hours before pickup or the booking is released.' },
+  { title: 'Trip requested', detail: 'Your dates are held and your card is authorized.' },
+  { title: 'Verify your identity', detail: 'Photograph your license and take a selfie. Nothing is charged until this passes, and it must be done a few hours before pickup or the booking is released.' },
   { title: 'Host approval', detail: 'The host reviews and accepts your request.' },
   { title: 'Payment confirmed', detail: 'Your card is charged and the trip is locked in.' },
   { title: 'Pickup day', detail: 'We will communicate with you all the required information close to your pickup time.' },
@@ -121,7 +121,7 @@ export const CANCEL_REASON_LABEL: Record<CancelReasonCode, string> = {
   plans_changed: 'My plans changed',
   flight_delayed: 'My flight is delayed or I’m running late',
   found_other_car: 'I need a different car',
-  flight_cancelled: 'My flight was cancelled',
+  flight_cancelled: 'My flight was canceled',
   weather: 'Bad weather',
   health: 'Illness or emergency',
   price: 'I found a better price',
@@ -129,7 +129,7 @@ export const CANCEL_REASON_LABEL: Record<CancelReasonCode, string> = {
 };
 
 export const EXCEPTION_REASON_LABEL: Record<ExceptionReasonCode, string> = {
-  flight_cancelled: 'My flight was cancelled',
+  flight_cancelled: 'My flight was canceled',
   weather: 'Bad weather made travel unsafe',
   health: 'Illness or emergency',
   other: 'Something else outside my control',

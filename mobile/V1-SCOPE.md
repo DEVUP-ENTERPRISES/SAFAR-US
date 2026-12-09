@@ -14,7 +14,7 @@ Nothing below is `verified` yet: that needs a device run against the live API wi
 | `/` | Home tab | built |
 | `/search` | Search tab | built |
 | `/vehicles/[id]` | `vehicles/[id]` (with ask-the-host) | built |
-| `/vehicles/[id]` checkout | `vehicles/[id]/checkout` | built |
+| `/vehicles/[id]` booking (Wheelbase) | `vehicles/[id]/book`: live Wheelbase price, delivery, extras, promo, then Wheelbase checkout in the in-app browser; old `checkout` route redirects here | built |
 | `/hosts/[id]` | `hosts/[id]` | built |
 | `/compare` | `compare` (tray on every car card) | built |
 | `/wishlist` | Saved tab | built |

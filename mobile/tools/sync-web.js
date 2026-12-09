@@ -78,6 +78,7 @@ const ENTRIES = [
   'features/claims/api.ts',
   'features/claims/status.ts',
   'features/claims/claim-trips.ts',
+  'features/wheelbase/api.ts',
   'features/support/api.ts',
   'features/contact/api.ts',
   'features/contact/content.ts',

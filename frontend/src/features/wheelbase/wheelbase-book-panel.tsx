@@ -16,7 +16,8 @@ import { accountApi } from '@/features/account/api';
 import { ContactStep } from '@/features/account/booking-readiness';
 import { eligibilityApi } from '@/features/account/eligibility-api';
 import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
-import { wheelbaseApi, takenDays, priceBeforeProtection, openCheckoutTab, goToCheckout, type TripChoice, type WbDeliveryAddress } from './api';
+import { wheelbaseApi, takenDays, priceBeforeProtection, type TripChoice, type WbDeliveryAddress } from './api';
+import { openCheckoutTab, goToCheckout } from './checkout-tab';
 
 const day = (iso: string) => (iso ? iso.slice(0, 10) : '');
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

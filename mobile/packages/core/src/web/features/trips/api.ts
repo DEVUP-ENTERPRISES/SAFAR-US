@@ -15,6 +15,8 @@ export interface TripPhoto {
   lng?: number;
   accuracyM?: number;
   role?: 'guest' | 'host';
+  /** Taken with the phone's location off. */
+  locationMissing?: boolean;
 }
 
 export interface PhaseState {
@@ -44,6 +46,8 @@ export interface InspectionState {
   plate?: string;
   role: 'guest' | 'host';
   requireLocation: boolean;
+  /** Angles that must each be photographed; absent on an older backend. */
+  requiredAngles?: string[];
   angles: InspectionAngle[];
   pre: PhaseState;
   post: PhaseState;
@@ -60,6 +64,7 @@ export interface PhotoMeta {
   accuracyM?: number;
   capturedAtClient?: string;
   sha256?: string;
+  noLocation?: true;
 }
 
 export interface Trip {
@@ -108,6 +113,7 @@ export const tripApi = {
     api.post<{ updated: boolean }>(`/trips/${id}/location`, { lng, lat }),
   /** Keyed by booking, so pickup photos work before the trip exists. */
   inspection: (bookingId: string) => api.get<InspectionState>(`/trips/booking/${bookingId}/inspection`),
+  damageCheck: (bookingId: string) => api.get<DamageCheck>(`/trips/booking/${bookingId}/damage-check`),
   addPhotos: (bookingId: string, phase: PhotoPhase, photos: PhotoMeta[]) =>
     api.post<InspectionState>(`/trips/booking/${bookingId}/photos`, { phase, photos }),
   reportDamage: (id: string, description: string, photos: string[]) =>
@@ -147,5 +153,18 @@ export interface ApproachState {
   /** How to find the car once you are at the pin. Access code only reaches the
    *  guest, and only once they are on their way. */
   pickup?: { instructions?: string; spotPhotoUrl?: string; accessCode?: string } | null;
+  /** True when the car is brought to the guest. */
+  delivery?: boolean;
+  stage?: 'confirmed' | 'on_way' | 'arriving' | 'arrived' | 'handed_over';
+  /** Who is bringing the car; the phone reaches only the guest, only while it is coming. */
+  driver?: { name: string; avatarUrl?: string; phone?: string } | null;
+  car?: { title: string; plate?: string; color?: string; photoUrl?: string } | null;
+  destination?: { lat: number; lng: number; label?: string } | null;
 }
 
+/** Return photos compared with pickup photos automatically; a finding means the host takes a look, never an automatic charge. */
+export interface DamageCheck {
+  status: 'unavailable' | 'waiting_photos' | 'checking' | 'clear' | 'host_review';
+  checkedAt?: string;
+  photosCompared?: { pre: number; post: number };
+}

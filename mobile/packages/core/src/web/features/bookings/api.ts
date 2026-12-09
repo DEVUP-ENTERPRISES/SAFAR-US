@@ -59,6 +59,17 @@ export interface ShortenPreview {
   newEnd: string;
 }
 
+/** What the guest should do next on a booking, worked out on the server. */
+export interface NextStep {
+  key: string;
+  tone: 'action' | 'waiting' | 'info' | 'warning' | 'success';
+  title: string;
+  body: string;
+  dueAt?: string;
+  action?: { label: string; href: string };
+  steps: { label: string; done: boolean; current: boolean }[];
+}
+
 export const bookingApi = {
   /**
    * Prices a trip. The token is sent when there is one (membership pricing and
@@ -79,6 +90,7 @@ export const bookingApi = {
   getById: (id: string) => api.get<Booking>(`/bookings/${id}`),
   /** The original receipt plus one per extension. */
   receipts: (id: string) => api.get<BookingReceipts>(`/bookings/${id}/receipts`),
+  nextStep: (id: string) => api.get<NextStep>(`/bookings/${id}/next-step`),
   confirm: (id: string) => api.post<Booking>(`/bookings/${id}/confirm`),
   decline: (id: string) => api.post<Booking>(`/bookings/${id}/decline`),
   /** Either side reports the other's no-show; the server decides who may and when. */
@@ -111,10 +123,6 @@ export const bookingApi = {
   shortenPreview: (id: string, newEnd: string) =>
     api.get<ShortenPreview>(`/bookings/${id}/shorten-preview`, { newEnd }),
   shorten: (id: string, newEnd: string) => api.post<Booking>(`/bookings/${id}/shorten`, { newEnd }),
-  addDriver: (id: string, name: string, licenseNumber?: string) =>
-    api.post<Booking>(`/bookings/${id}/drivers`, { name, licenseNumber: licenseNumber || undefined }),
-  removeDriver: (id: string, name: string) =>
-    api.raw<Booking>(`/bookings/${id}/drivers/${encodeURIComponent(name)}`, { method: 'DELETE' }).then((r) => r.data),
 
   /** Replacement cars after a host cancellation, each priced net of the guarantee. */
   rebookingOptions: (id: string) => api.get<RebookingOptions>(`/bookings/${id}/rebooking-options`),

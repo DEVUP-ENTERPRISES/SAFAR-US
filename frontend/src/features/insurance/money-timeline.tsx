@@ -1,19 +1,7 @@
 import { cn } from '@/lib/utils/cn';
 
-export interface MoneyEntryView {
-  id: number;
-  kind: 'charge' | 'refund' | 'deposit_hold' | 'deposit_release' | 'payout' | 'other';
-  type: string;
-  label: string;
-  status: string;
-  scheduled: boolean;
-  amountCents: number;
-  refundedCents?: number;
-  dueAt?: string;
-  at?: string;
-  expectedAt?: string;
-  card?: string;
-}
+export type { MoneyEntryView } from './money-entry';
+import type { MoneyEntryView } from './money-entry';
 
 const usd = (cents: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 const day = (d?: string) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');

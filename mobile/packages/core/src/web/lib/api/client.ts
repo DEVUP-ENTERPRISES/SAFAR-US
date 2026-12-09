@@ -158,7 +158,7 @@ async function raw<T>(
     if (refreshed === "unavailable") {
       throw new ApiError(
         "SERVER_UNAVAILABLE",
-        "We can’t reach the server right now. You’re still signed in - try again in a moment.",
+        "We can’t reach the server right now. You’re still signed in — try again in a moment.",
         503,
       );
     }

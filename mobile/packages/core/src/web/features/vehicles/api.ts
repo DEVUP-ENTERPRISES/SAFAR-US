@@ -108,6 +108,9 @@ export interface VehicleInsights {
   upcoming: { bookingId: string; code: string; start: string; end: string; status: string; earnings: number }[];
 }
 
+/** Whether a host block on a Wheelbase car was copied to Wheelbase. */
+export type WheelbaseBlockSync = 'synced' | 'not_linked' | 'failed';
+
 export const vehicleApi = {
   /** Real cities/categories/trust numbers - nothing about supply is hardcoded. */
   facets: (city?: string) =>
@@ -161,7 +164,7 @@ export const vehicleApi = {
   similar: (id: string, start?: string, end?: string, limit = 8) =>
     api.get<Vehicle[]>(`/vehicles/${id}/similar`, { start, end, limit }, false),
   setAvailability: (id: string, start: string, end: string, action: 'block' | 'unblock') =>
-    api.raw<{ updated: boolean }>(`/vehicles/${id}/availability`, {
+    api.raw<{ updated: boolean; wheelbase?: WheelbaseBlockSync }>(`/vehicles/${id}/availability`, {
       method: 'PUT',
       body: { start, end, action },
     }).then((r) => r.data),

@@ -1,5 +1,6 @@
 // Generated from frontend/src/features/host/team-api.ts by mobile/tools/sync-web.js. Edit the web file, then run `npm run sync:api`.
 import { api } from '../../lib/api/client';
+import type { WheelbaseBlockSync } from '../vehicles/api';
 
 export type CaptainAbility =
   | 'trip:view'
@@ -14,7 +15,7 @@ export const ABILITY_LABELS: Record<CaptainAbility, { label: string; detail: str
   'trip:handover': { label: 'Do handovers', detail: 'Check-in and checkout, odometer, fuel, photos' },
   'trip:message': { label: 'Message guests', detail: 'Reply in the chat for their cars' },
   'calendar:manage': { label: 'Block dates', detail: 'Take a car off the calendar for servicing' },
-  'incident:report': { label: 'Report damage', detail: 'Raise damage and citations - cannot charge for them' },
+  'incident:report': { label: 'Report damage', detail: 'Raise damage and citations — cannot charge for them' },
 };
 
 export const CAPTAIN_ABILITIES: CaptainAbility[] = ['trip:view', 'trip:handover', 'trip:message', 'calendar:manage', 'incident:report'];
@@ -104,4 +105,28 @@ export const captainApi = {
       { token, password },
     ),
   queue: () => api.get<CaptainQueue | null>('/hosts/staff/me/queue'),
+  dashboard: () => api.get<CaptainDashboard | null>('/hosts/staff/me/dashboard'),
+  blockDates: (vehicleId: string, body: { start: string; end: string; action: 'block' | 'unblock' }) =>
+    api.post<{ updated: boolean; wheelbase?: WheelbaseBlockSync }>(`/hosts/staff/me/vehicles/${vehicleId}/availability`, body),
 };
+
+export interface CaptainJob {
+  kind: 'pickup' | 'return';
+  bookingId: string;
+  code: string;
+  at: string;
+  overdue: boolean;
+  guestName: string;
+  guestPhone?: string;
+  where?: string;
+  delivery?: { mode: string; flightNumber?: string; terminal?: string };
+  vehicle: { _id: string; label: string; plate?: string; photo?: string } | null;
+}
+
+export interface CaptainDashboard {
+  staff: Omit<Captain, 'hostId'>;
+  fleetName: string;
+  jobs: CaptainJob[];
+  counts: { today: number; overdue: number; out: number; cars: number };
+  cars: { _id: string; label: string; plate?: string; photo?: string; listed: boolean; outUntil?: string; nextPickup?: string }[];
+}
