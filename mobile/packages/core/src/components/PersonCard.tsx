@@ -32,7 +32,7 @@ export function PersonCard({ person, isLoading, isError, title = 'Who’s asking
           <Badge label={PERSON_KIND_LABEL[person.kind]} />
           <Badge label={IDENTITY_LABEL[person.identity]} tone={person.identity === 'verified' ? 'success' : 'warning'} />
           {blocked ? <Badge label={person.deleted ? 'Account deleted' : 'Can’t book right now'} tone="destructive" /> : null}
-          {person.licenceValid === false ? <Badge label="Licence expired" tone="destructive" /> : null}
+          {person.licenceValid === false ? <Badge label="License expired" tone="destructive" /> : null}
         </View>
         <View style={styles.stats}>
           {stats.map(([label, value]) => (

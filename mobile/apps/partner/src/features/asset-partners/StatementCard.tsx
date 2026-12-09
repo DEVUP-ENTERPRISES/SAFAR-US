@@ -31,7 +31,7 @@ export function StatementCard({ statement, compact = false }: { statement: Partn
         </View>
       ) : null}
       <Text variant="caption" tone="muted" style={{ marginTop: space.md }}>
-        Paid {formatDate(statement.payoutDate)} by {statement.payoutMethod}. Insurance and detailing are charged monthly per vehicle while it is in the programme, whether or not it was booked.
+        Paid {formatDate(statement.payoutDate)} by {statement.payoutMethod}. Insurance and detailing are charged monthly per vehicle while it is in the program, whether or not it was booked.
       </Text>
     </Card>
   );

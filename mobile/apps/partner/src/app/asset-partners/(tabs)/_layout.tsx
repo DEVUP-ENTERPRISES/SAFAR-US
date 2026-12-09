@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
 import { Car, FolderLock, LayoutDashboard, User, Wallet, Wrench } from 'lucide-react-native';
 import { fonts, useTheme } from '@catodrive/ui';
@@ -13,12 +14,13 @@ export default function AssetPartnerTabs() {
   return (
     <RequireAuth>
       <Tabs
+        screenListeners={{ tabPress: () => void Haptics.selectionAsync().catch(() => undefined) }}
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: c.primary,
           tabBarInactiveTintColor: c.mutedForeground,
           tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
-          tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 10 },
+          tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
         }}
       >
         <Tabs.Screen name="dashboard" options={{ title: 'Dashboard', tabBarIcon: ({ color }) => <LayoutDashboard size={22} color={color} /> }} />

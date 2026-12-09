@@ -49,7 +49,7 @@ export function SupportScreen({ helpPath = '/help' }: { helpPath?: string }) {
       <Card onPress={() => router.push(helpPath as never)}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <BookOpen size={20} color={c.primary} />
-          <Text style={{ flex: 1 }}><Text variant="label">Browse the help centre</Text> - answers to common questions, no waiting.</Text>
+          <Text style={{ flex: 1 }}><Text variant="label">Browse the Help Center</Text> - answers to common questions, no waiting.</Text>
           <ChevronRight size={18} color={c.mutedForeground} />
         </View>
       </Card>

@@ -1,9 +1,10 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { useTheme } from '../theme/theme';
 import { radius, space, TOUCH } from '../theme/tokens';
 import { Text } from './Text';
+import { usePressScale } from './usePressScale';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'ink';
 
@@ -31,13 +32,17 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
     ink: { bg: c.ink, fg: c.inkForeground, border: c.ink },
   }[variant];
   const off = disabled || loading;
+  const press = usePressScale(0.96);
   return (
+    <Animated.View style={[{ alignSelf: full ? 'stretch' : 'flex-start' }, press.style, style]}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       onPress={() => {
         void Haptics.selectionAsync().catch(() => undefined);
         onPress?.();
@@ -50,10 +55,8 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
           borderColor: palette.border,
           minHeight: size === 'sm' ? 40 : TOUCH + 4,
           paddingHorizontal: size === 'sm' ? space.md : space.xl,
-          alignSelf: full ? 'stretch' : 'flex-start',
-          opacity: off ? 0.55 : pressed ? 0.88 : 1,
+          opacity: off ? 0.55 : pressed ? 0.92 : 1,
         },
-        style,
       ]}
     >
       {loading ? (
@@ -67,6 +70,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
         </View>
       )}
     </Pressable>
+    </Animated.View>
   );
 }
 

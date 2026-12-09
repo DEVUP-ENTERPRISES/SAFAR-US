@@ -43,7 +43,7 @@ export default function PartnerDocumentsScreen() {
 
   return (
     <Screen
-      header={<ScreenHeader large title="Documents" subtitle="Insurance, registration and title for the cars in your programme." />}
+      header={<ScreenHeader large title="Documents" subtitle="Insurance, registration and title for the cars in your program." />}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
     >

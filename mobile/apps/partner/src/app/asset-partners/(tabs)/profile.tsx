@@ -58,7 +58,7 @@ export default function PartnerProfileScreen() {
       {me.isError || dash.isError ? <ErrorState message="We couldn’t load your profile." onRetry={() => { void me.refetch(); void dash.refetch(); }} /> : null}
       {me.isSuccess && dash.isSuccess && !partner ? (
         <Card>
-          <Text tone="muted">This opens once your application is approved and you’re enrolled in the programme.</Text>
+          <Text tone="muted">This opens once your application is approved and you’re enrolled in the program.</Text>
         </Card>
       ) : null}
       {partner && dash.data ? (
@@ -78,7 +78,7 @@ export default function PartnerProfileScreen() {
           {terms ? (
             <Card>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md }}>
-                <Text variant="heading" style={{ flex: 1 }}>Programme terms</Text>
+                <Text variant="heading" style={{ flex: 1 }}>Program terms</Text>
                 {terms.negotiated ? <Badge label="Negotiated" tone="warning" /> : null}
               </View>
               <View style={{ gap: space.sm }}>

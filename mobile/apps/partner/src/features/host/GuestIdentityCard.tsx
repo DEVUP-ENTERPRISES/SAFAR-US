@@ -65,7 +65,7 @@ export function GuestIdentityCard({ bookingId }: { bookingId: string }) {
             {s.photoAvailable ? (
               <Button title="See the guest’s photo" variant="outline" icon={<ScanFace size={16} color={c.foreground} />} loading={open.isPending} onPress={() => open.mutate()} />
             ) : (
-              <Text variant="caption" tone="muted">The guest’s photo isn’t available. Compare their name with their driving licence in person.</Text>
+              <Text variant="caption" tone="muted">The guest’s photo isn’t available. Compare their name with their driver’s license in person.</Text>
             )}
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <View style={{ flex: 1 }}>

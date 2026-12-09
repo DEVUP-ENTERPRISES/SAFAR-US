@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarFront, Heart, House, MessageSquare, Search, User } from 'lucide-react-native';
 import { fonts, useTheme } from '@catodrive/ui';
@@ -14,12 +15,13 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs
+        screenListeners={{ tabPress: () => void Haptics.selectionAsync().catch(() => undefined) }}
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: c.primary,
           tabBarInactiveTintColor: c.mutedForeground,
           tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
-          tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 10 },
+          tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
         }}
       >
         <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => <House size={22} color={color} /> }} />

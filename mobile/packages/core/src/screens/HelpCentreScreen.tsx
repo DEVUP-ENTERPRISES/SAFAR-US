@@ -19,7 +19,7 @@ export function HelpCentreScreen({ supportPath = '/support' }: { supportPath?: s
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.background }}>
-      <ScreenHeader title="Help centre" subtitle="Search or browse by topic." onBack={router.canGoBack() ? () => router.back() : undefined} />
+      <ScreenHeader title="Help Center" subtitle="Search or browse by topic." onBack={router.canGoBack() ? () => router.back() : undefined} />
       <FlatList
         data={articles.data ?? []}
         keyExtractor={(a) => a.slug}

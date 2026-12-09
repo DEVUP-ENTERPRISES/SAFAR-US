@@ -97,7 +97,7 @@ function Setup() {
                 <Camera size={16} color={c.primary} />
                 <Text variant="label" tone="primary">{photo.uploading ? 'Uploading…' : 'Profile photo (optional)'}</Text>
               </View>
-              <Text variant="caption" tone="muted">Optional, but a clear photo of your face helps hosts recognise you at handover.</Text>
+              <Text variant="caption" tone="muted">Optional, but a clear photo of your face helps hosts recognize you at handover.</Text>
             </View>
           </Pressable>
 

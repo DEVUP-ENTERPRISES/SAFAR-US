@@ -16,7 +16,7 @@ export function HelpArticleScreen({ supportPath = '/support' }: { supportPath?: 
   const [voted, setVoted] = useState<null | 'up' | 'down'>(null);
   const article = useQuery({ queryKey: ['kb-article', slug], queryFn: () => kbApi.get(slug), retry: false });
   const vote = useMutation({ mutationFn: (helpful: boolean) => kbApi.vote(slug, helpful), onSuccess: (_d, helpful) => setVoted(helpful ? 'up' : 'down') });
-  const header = <ScreenHeader title="Help centre" onBack={() => (router.canGoBack() ? router.back() : router.replace('/help'))} />;
+  const header = <ScreenHeader title="Help Center" onBack={() => (router.canGoBack() ? router.back() : router.replace('/help'))} />;
 
   if (article.isPending) return <Screen header={header}><Skeleton height={32} width="70%" /><Skeleton height={240} /></Screen>;
   if (article.isError || !article.data) return <Screen header={header}><ErrorState message="We couldn’t find that article." /></Screen>;

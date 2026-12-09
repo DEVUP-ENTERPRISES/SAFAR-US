@@ -81,7 +81,7 @@ function BookingDetail({ id }: { id: string }) {
   const onNoShow = async () => {
     const { ok } = await confirm({
       title: 'Report that the host didn’t show up?',
-      description: `You’ll be refunded the full ${formatMoney(p.total)}, this trip will be cancelled, and we’ll offer you a replacement car. Only report this if you were at the pickup point and the host never arrived.`,
+      description: `You’ll be refunded the full ${formatMoney(p.total)}, this trip will be canceled, and we’ll offer you a replacement car. Only report this if you were at the pickup point and the host never arrived.`,
       confirmLabel: 'Report no-show',
       tone: 'destructive',
     });

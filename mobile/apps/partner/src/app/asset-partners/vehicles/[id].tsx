@@ -36,7 +36,7 @@ function PartnerVehicle() {
               </View>
               <Text variant="title">{data.year} {data.make} {data.model}{data.trim ? ` ${data.trim}` : ''}</Text>
               {data.vin ? <Text variant="caption" tone="muted">VIN {data.vin}</Text> : null}
-              <Text variant="caption" tone="muted">In the programme since {formatDate(data.createdAt)}</Text>
+              <Text variant="caption" tone="muted">In the program since {formatDate(data.createdAt)}</Text>
             </View>
           </Card>
 

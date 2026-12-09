@@ -23,7 +23,7 @@ export default function PartnerVehiclesScreen() {
 
   return (
     <Screen
-      header={<ScreenHeader large title="Your vehicles" subtitle="Every car in the programme, and what each earned this month." />}
+      header={<ScreenHeader large title="Your vehicles" subtitle="Every car in the program, and what each earned this month." />}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
     >

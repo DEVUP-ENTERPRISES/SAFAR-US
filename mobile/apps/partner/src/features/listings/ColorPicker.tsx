@@ -36,7 +36,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (v: 
           );
         })}
       </View>
-      <Text variant="caption" tone="muted">{selected ? selected.label : 'Pick a colour'}</Text>
+      <Text variant="caption" tone="muted">{selected ? selected.label : 'Pick a color'}</Text>
     </View>
   );
 }

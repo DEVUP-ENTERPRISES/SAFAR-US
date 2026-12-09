@@ -69,7 +69,7 @@ export default function PartnerMaintenanceScreen() {
       </ScrollView>
       {q.isPending ? <SkeletonList rows={3} height={130} /> : null}
       {q.isError && isNotEnrolled(q.error) ? (
-        <EmptyState title="You’re not an Asset Partner yet" body="Maintenance approvals open once you’re enrolled in the programme." />
+        <EmptyState title="You’re not an Asset Partner yet" body="Maintenance approvals open once you’re enrolled in the program." />
       ) : null}
       {q.isError && !isNotEnrolled(q.error) && !data ? <ErrorState message="We couldn’t load your maintenance requests." onRetry={() => void q.refetch()} /> : null}
       {data && data.length === 0 ? (

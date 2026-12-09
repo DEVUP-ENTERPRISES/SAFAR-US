@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Tabs, useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { CarFront, LayoutDashboard, Menu, MessageSquare, Route, Wallet } from 'lucide-react-native';
 import { ErrorState, Screen, SkeletonList, fonts, useTheme } from '@catodrive/ui';
 import { RequireAuth } from '@catodrive/core';
@@ -35,12 +36,13 @@ function HostTabs() {
   }
   return (
     <Tabs
+      screenListeners={{ tabPress: () => void Haptics.selectionAsync().catch(() => undefined) }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.mutedForeground,
         tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 10 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: ({ color }) => <LayoutDashboard size={22} color={color} /> }} />

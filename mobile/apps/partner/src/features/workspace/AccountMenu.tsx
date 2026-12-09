@@ -37,7 +37,7 @@ export function AccountMenu({ current }: { current: Workspace }) {
         <MenuRow icon={icon(Bell)} label="Notifications" onPress={() => router.push('/account/notifications')} />
       </MenuSection>
       <MenuSection title="Help">
-        <MenuRow icon={icon(HelpCircle)} label="Help centre" onPress={() => router.push('/help')} />
+        <MenuRow icon={icon(HelpCircle)} label="Help Center" onPress={() => router.push('/help')} />
         <MenuRow icon={icon(LifeBuoy)} label="Support" onPress={() => router.push('/support')} />
         <MenuRow icon={icon(Mail)} label="Contact us" onPress={() => router.push('/contact')} />
       </MenuSection>

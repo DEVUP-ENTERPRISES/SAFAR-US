@@ -80,7 +80,7 @@ export function BookingReadiness({ hideWhenReady = true }: { hideWhenReady?: boo
         <View style={{ gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <IdCard size={16} color={c.primary} />
-            <Text variant="label">Verify your licence and identity</Text>
+            <Text variant="label">Verify your license and identity</Text>
           </View>
           <Button title={b.includes('identity_pending') ? 'Check status' : 'Verify now'} size="sm" full={false} onPress={() => router.push('/account/verify-identity')} />
         </View>

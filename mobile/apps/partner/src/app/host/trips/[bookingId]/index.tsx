@@ -232,7 +232,7 @@ function HostTripDetail({ bookingId }: { bookingId: string }) {
 
           <Section title="Trip info">
             <Card padded={false}>
-              <MenuRow icon={<IdCard size={20} color={c.mutedForeground} />} label="Driver's licence" value={t.licenseConfirmed ? '✓ Checked against the guest’s verified ID' : 'Checked automatically from the guest’s verified ID when the trip starts'} />
+              <MenuRow icon={<IdCard size={20} color={c.mutedForeground} />} label="Driver's license" value={t.licenseConfirmed ? '✓ Checked against the guest’s verified ID' : 'Checked automatically from the guest’s verified ID when the trip starts'} />
               <MenuRow icon={<Camera size={20} color={c.mutedForeground} />} label={`Trip photos (${t.photoCount})`} value="Document condition before and after" onPress={() => router.push(`/host/trips/${t.bookingId}/photos`)} />
               <MenuRow icon={<Receipt size={20} color={c.mutedForeground} />} label="Total earnings" value={formatMoney({ amount: t.earnings, currency: cur })} onPress={() => router.push(`/host/trips/${t.bookingId}/receipt`)} />
               <MenuRow icon={<FileText size={20} color={c.mutedForeground} />} label="Cancellation policy" onPress={() => setTab('help')} />
@@ -323,7 +323,7 @@ function HostTripDetail({ bookingId }: { bookingId: string }) {
         <>
           <Card>
             <Text variant="heading">Get help</Text>
-            <Text variant="caption" tone="muted" style={{ marginTop: 2 }}>Help centre and contact support</Text>
+            <Text variant="caption" tone="muted" style={{ marginTop: 2 }}>Help Center and contact support</Text>
             <Button title="Get help" icon={<LifeBuoy size={16} color={c.primaryForeground} />} style={{ marginTop: space.md }} onPress={() => router.push('/support')} />
           </Card>
           <Section title="Policy">
@@ -336,7 +336,7 @@ function HostTripDetail({ bookingId }: { bookingId: string }) {
               <MenuRow
                 icon={<ShieldCheck size={20} color={c.mutedForeground} />}
                 label="Protection plan"
-                value={`Confirm the licence and take pre-trip photos to stay covered · ${t.licenseConfirmed && t.photoCount > 0 ? 'Covered' : 'Action needed'}`}
+                value={`Confirm the license and take pre-trip photos to stay covered · ${t.licenseConfirmed && t.photoCount > 0 ? 'Covered' : 'Action needed'}`}
               />
             </Card>
           </Section>

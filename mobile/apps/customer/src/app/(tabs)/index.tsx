@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { ArrowRight, BadgeCheck, MapPin, ShieldCheck, Zap } from 'lucide-react-native';
+import { ArrowRight, CalendarCheck, CreditCard, KeyRound, Search, UserCheck } from 'lucide-react-native';
 import { Button, Card, Chip, Screen, Skeleton, Text, useTheme, radius, space } from '@catodrive/ui';
 import { openInAppBrowser, webUrl } from '@catodrive/core';
 import { useFacets, useTrending } from '@catodrive/core/web/features/vehicles/hooks';
@@ -11,16 +11,17 @@ import { SearchBar } from '@/features/search/SearchBar';
 import { VehicleCard } from '@/features/vehicles/VehicleCard';
 
 const STEPS = [
-  { image: require('../../../assets/images/catodrive-find-the-one.webp'), title: 'Find the one', body: 'Browse our premium managed fleet. Filter by price, vehicle type, or delivery - every car is operated by us.' },
-  { image: require('../../../assets/images/catodrive-book-in-seconds.webp'), title: 'Book in seconds', body: 'Reserve instantly with Instant Book. No back-and-forth, no waiting on anyone to approve.' },
-  { image: require('../../../assets/images/catodrive-hit-the-road.webp'), title: 'Hit the road', body: 'Pick it up or have our team deliver it - your door, hotel, or terminal. Keys in hand, on time.' },
+  { image: require('../../../assets/images/catodrive-find-the-one.webp'), title: 'Find the one', body: 'Browse our managed fleet by price, type or delivery. Every car is run by our own team.' },
+  { image: require('../../../assets/images/catodrive-book-in-seconds.webp'), title: 'Book in minutes', body: 'Pick your protection, check out securely and get your confirmation right away.' },
+  { image: require('../../../assets/images/catodrive-hit-the-road.webp'), title: 'Hit the road', body: 'Pick it up, or have our team bring it to your door, hotel or terminal. Keys in hand, on time.' },
 ];
 
-const WHY_ITEMS = [
-  { icon: MapPin, title: 'Curbside at the terminal', body: 'We deliver to DFW International and Love Field - no shuttle, no satellite lot, no queue.' },
-  { icon: ShieldCheck, title: 'Every car is managed by us', body: 'Not a marketplace. Every vehicle is owned by CatoDrive or our Asset Partners, and insured and maintained by CatoDrive.' },
-  { icon: Zap, title: 'Instant Book, always', body: 'Confirm in seconds. No host approval, no waiting. The reservation is live the moment you pay.' },
-  { icon: BadgeCheck, title: 'Up to $0 deductible', body: 'Choose a protection plan at checkout. Our Premier plan covers you completely - zero out-of-pocket.' },
+const FLOW = [
+  { icon: Search, label: 'Choose', body: 'The exact vehicle, with real photos and real details. Not a class or a placeholder.' },
+  { icon: CreditCard, label: 'Check out', body: 'Choose your protection and pay on our secure checkout. Every price is shown before you pay.' },
+  { icon: UserCheck, label: 'Verify', body: 'Your driver’s license and a selfie are checked online. No office visit, no line.' },
+  { icon: CalendarCheck, label: 'Confirmed', body: 'The car is held for your dates the moment you book. Nobody else can take it.' },
+  { icon: KeyRound, label: 'Drive', body: 'Meet us at pickup or get it delivered. Everything is on one reservation.' },
 ];
 
 function Eyebrow({ children }: { children: string }) {
@@ -43,8 +44,17 @@ export default function HomeScreen() {
   return (
     <Screen onRefresh={() => void Promise.all([facets.refetch(), trending.refetch()])} refreshing={facets.isRefetching || trending.isRefetching}>
       <View>
-        <View style={[styles.hero, { backgroundColor: c.ink }]} accessibilityRole="image" accessibilityLabel="CatoDrive: rent premium cars delivered to you">
+        <View style={[styles.hero, { backgroundColor: c.ink }]} accessibilityRole="header" accessibilityLabel="Skip the counter. The car comes to you.">
           <Image source={require('../../../assets/images/catodrive-hit-the-road.webp')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '35%' }} />
+          <View style={[StyleSheet.absoluteFill, styles.scrim]} />
+          <View style={styles.heroCopy}>
+            <View style={styles.heroBadge}>
+              <View style={[styles.dot, { backgroundColor: c.primary }]} />
+              <Text variant="small" style={styles.heroBadgeText}>DFW · AIRPORT DELIVERY</Text>
+            </View>
+            <Text variant="display" style={styles.heroTitle}>Skip the counter.{'\n'}<Text variant="display" style={[styles.heroTitle, { color: 'rgba(255,255,255,0.6)' }]}>The car comes to you.</Text></Text>
+            <Text style={styles.heroBody}>Premium cars, managed by our own team, delivered to your door, hotel or terminal.</Text>
+          </View>
         </View>
         <View style={styles.overlap}>
           <SearchBar onSearch={() => router.navigate('/search')} />
@@ -101,7 +111,7 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <Eyebrow>How it works</Eyebrow>
-        <Text variant="title">No counter. No queue. No paperwork.</Text>
+        <Text variant="title">No counter. No line. No paperwork.</Text>
         <Text tone="muted">Three steps from search to keys in hand.</Text>
         {STEPS.map((s, i) => (
           <View key={s.title} style={{ gap: space.sm }}>
@@ -117,26 +127,34 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <View style={styles.section}>
-        <Eyebrow>Why CatoDrive</Eyebrow>
-        <Text variant="title">A rental company that works the way you travel.</Text>
-        {WHY_ITEMS.map(({ icon: Icon, title, body }) => (
-          <Card key={title}>
-            <View style={[styles.whyIcon, { backgroundColor: c.primarySoft }]}>
-              <Icon size={22} color={c.primary} />
+      <View style={[styles.partner, { backgroundColor: c.ink }]}>
+        <Text variant="small" style={styles.panelEyebrow}>ONE RESERVATION, END TO END</Text>
+        <Text variant="display" style={{ color: '#fff' }}>Pick the exact car.{'\n'}Get it at the curb.</Text>
+        <Text style={styles.panelBody}>A real reservation on a real vehicle, held the moment you book it. Not a request form that somebody calls you back about.</Text>
+        <View style={{ marginTop: space.sm }}>
+          {FLOW.map(({ icon: Icon, label, body }, i) => (
+            <View key={label} style={styles.flowRow}>
+              <View style={styles.flowRail}>
+                <View style={[styles.flowIcon, { backgroundColor: c.primary }]}>
+                  <Icon size={18} color={c.primaryForeground} />
+                </View>
+                {i < FLOW.length - 1 ? <View style={styles.flowLine} /> : null}
+              </View>
+              <View style={styles.flowText}>
+                <Text variant="heading" style={{ color: '#fff' }}>{label}</Text>
+                <Text variant="caption" style={styles.panelBody}>{body}</Text>
+              </View>
             </View>
-            <Text variant="heading" style={{ marginTop: space.md }}>{title}</Text>
-            <Text tone="muted" style={{ marginTop: space.xs }}>{body}</Text>
-          </Card>
-        ))}
+          ))}
+        </View>
       </View>
 
       <View style={[styles.partner, { backgroundColor: c.ink }]}>
-        <Text variant="small" style={{ color: c.inkForeground, opacity: 0.8, letterSpacing: 2 }}>ASSET PARTNER PROGRAMME</Text>
+        <Text variant="small" style={styles.panelEyebrow}>ASSET PARTNER PROGRAM</Text>
         <Text variant="display" style={{ color: '#fff' }}>
           Your car can pay <Text variant="display" style={{ color: 'rgba(255,255,255,0.55)' }}>for itself.</Text>
         </Text>
-        <Text style={{ color: 'rgba(255,255,255,0.7)' }}>We list it, price it, deliver it and service it - with no calendar to manage, no guests to coordinate, no hassle.</Text>
+        <Text style={styles.panelBody}>We list it, price it, deliver it and service it. No calendar to manage and no guests to coordinate.</Text>
         <Button title="Become an Asset Partner" variant="secondary" icon={<ArrowRight size={18} color={c.foreground} />} onPress={() => void openInAppBrowser(webUrl('/asset-partners'))} />
       </View>
     </Screen>
@@ -144,12 +162,25 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { aspectRatio: 3 / 2, borderRadius: radius.xl + 10, overflow: 'hidden' },
+  hero: { aspectRatio: 4 / 5, maxHeight: 520, borderRadius: radius.xl + 10, overflow: 'hidden', justifyContent: 'flex-end' },
+  scrim: { backgroundColor: 'rgba(12,10,8,0.42)' },
+  heroCopy: { padding: space.xl, paddingBottom: 40 + space.xl, gap: space.md },
+  heroBadge: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: space.md, paddingVertical: 6 },
+  heroBadgeText: { color: '#fff', letterSpacing: 1.6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  heroTitle: { color: '#fff', fontSize: 36, lineHeight: 38 },
+  heroBody: { color: 'rgba(255,255,255,0.8)' },
+  panelEyebrow: { color: 'rgba(255,255,255,0.8)', letterSpacing: 2 },
+  panelBody: { color: 'rgba(255,255,255,0.7)' },
+  flowRow: { flexDirection: 'row', gap: space.md },
+  flowRail: { alignItems: 'center', width: 36 },
+  flowIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  flowLine: { flex: 1, width: 2, minHeight: 16, backgroundColor: 'rgba(255,255,255,0.14)', marginVertical: 4 },
+  flowText: { flex: 1, gap: 2, paddingBottom: space.lg },
   overlap: { marginTop: -40, marginHorizontal: space.sm },
   section: { gap: space.md, marginTop: space.md },
   stepImage: { width: '100%', aspectRatio: 16 / 10, borderRadius: radius.xl },
   stepHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   stepNum: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  whyIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   partner: { borderRadius: radius.xl + 6, padding: space.xl, gap: space.md, marginTop: space.md },
 });
