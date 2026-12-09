@@ -23,6 +23,7 @@ import { SwapOfferCard } from '@/features/trips/SwapOfferCard';
 import { TripDocumentsCard } from '@/features/trips/TripDocumentsCard';
 import { TripProgressCard } from '@/features/trips/TripProgressCard';
 import { TripChangesCard } from '@/features/trips/TripChangesCard';
+import { WheelbaseTripCard } from '@/features/wheelbase/WheelbaseTripCard';
 
 const TONE: Record<string, BadgeTone> = { default: 'primary', success: 'success', warning: 'warning', destructive: 'destructive', muted: 'neutral' };
 
@@ -70,6 +71,7 @@ function BookingDetail({ id }: { id: string }) {
   }
 
   const b = booking.data;
+  const onWheelbase = b.paymentProvider === 'wheelbase';
   const state = BOOKING_STATE[b.status] ?? { tone: 'muted' as const, label: b.status, detail: '' };
   const v = vehicle.data;
   const p = b.priceBreakdown;
@@ -121,14 +123,14 @@ function BookingDetail({ id }: { id: string }) {
           </View>
           <View style={styles.buttons}>
             <Button title="View listing" size="sm" variant="outline" full={false} onPress={() => router.push(`/vehicles/${b.vehicleId}`)} />
-            {b.status === 'pending_payment' ? <Button title="Complete payment" size="sm" full={false} loading={completePayment.isPending} onPress={() => completePayment.mutate(id)} /> : null}
+            {b.status === 'pending_payment' && !onWheelbase ? <Button title="Complete payment" size="sm" full={false} loading={completePayment.isPending} onPress={() => completePayment.mutate(id)} /> : null}
             {b.status === 'cancelled_host' ? <Button title="Find a replacement car" size="sm" full={false} onPress={() => router.push(`/bookings/${id}/rebook`)} /> : null}
           </View>
         </View>
       </Card>
 
       {b.status === 'pending_verification' ? <BookingReadiness /> : null}
-      {['paid', 'confirmed', 'in_progress', 'completed'].includes(b.status) ? <DepositCard bookingId={id} canPlace={['paid', 'confirmed'].includes(b.status)} /> : null}
+      {!onWheelbase && ['paid', 'confirmed', 'in_progress', 'completed'].includes(b.status) ? <DepositCard bookingId={id} canPlace={['paid', 'confirmed'].includes(b.status)} /> : null}
 
       <PushPrompt detail="Turn on notifications to hear the moment your identity clears, your host replies, or your trip status changes." successBody="We’ll alert you about your trips." />
 
@@ -145,6 +147,8 @@ function BookingDetail({ id }: { id: string }) {
         </Card>
       ) : null}
 
+      {onWheelbase && b.wheelbaseReservationId ? <WheelbaseTripCard bookingId={id} reservationId={b.wheelbaseReservationId} status={String(b.status)} /> : null}
+
       <TripProgressCard status={String(b.status)} pickupAt={b.period.start} onVerify={() => router.push('/account/verify-identity')} />
       <TrackingCard bookingId={id} role="guest" />
       {b.status === 'in_progress' ? <TripDocumentsCard bookingId={id} /> : null}
@@ -153,7 +157,7 @@ function BookingDetail({ id }: { id: string }) {
 
       <TripChangesCard booking={b} />
       <ExtensionHistory bookingId={id} extensions={b.extensions} />
-      {['paid', 'in_progress'].includes(b.status) ? (
+      {!onWheelbase && ['paid', 'in_progress'].includes(b.status) ? (
         <Card>
           <View style={[styles.row, { marginBottom: space.md }]}>
             <CalendarPlus size={18} color={c.primary} />

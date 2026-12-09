@@ -61,12 +61,12 @@ function TripsList() {
           </Pressable>
           <View style={styles.buttons}>
             {b.status === 'pending_payment' ? (
-              <Button title="Complete payment" size="sm" full={false} loading={completePayment.isPending && completePayment.variables === b._id} onPress={() => completePayment.mutate(b._id)} />
+              <Button title="Complete payment" size="sm" full={false} loading={completePayment.isPending && completePayment.variables === b._id} onPress={() => (b.paymentProvider === 'wheelbase' ? router.push(`/bookings/${b._id}`) : completePayment.mutate(b._id))} />
             ) : null}
             {b.status === 'paid' && !hostOnlyStart ? <Button title="Start trip" size="sm" full={false} loading={startTrip.isPending} onPress={() => startTrip.mutate(b._id)} /> : null}
             {b.status === 'in_progress' && b.tripId ? <Button title="Open trip" size="sm" full={false} onPress={() => router.push(`/trips/${b.tripId}`)} /> : null}
-            {['paid', 'in_progress'].includes(b.status) ? <Button title="Extend" size="sm" variant="outline" full={false} onPress={() => toggle(b._id, 'extend')} /> : null}
-            {b.status === 'paid' ? <Button title="Shorten" size="sm" variant="outline" full={false} onPress={() => toggle(b._id, 'shorten')} /> : null}
+            {b.paymentProvider !== 'wheelbase' && ['paid', 'in_progress'].includes(b.status) ? <Button title="Extend" size="sm" variant="outline" full={false} onPress={() => toggle(b._id, 'extend')} /> : null}
+            {b.paymentProvider !== 'wheelbase' && b.status === 'paid' ? <Button title="Shorten" size="sm" variant="outline" full={false} onPress={() => toggle(b._id, 'shorten')} /> : null}
             {['completed', 'cancelled'].includes(b.status) ? <Button title="Book again" size="sm" variant="outline" full={false} onPress={() => router.push(`/vehicles/${b.vehicleId}`)} /> : null}
             {CANCELLABLE.includes(b.status) ? <Button title="Cancel" size="sm" variant="ghost" full={false} loading={cancelTrip.isPending(b._id)} onPress={() => void cancelTrip.start(b)} /> : null}
           </View>
