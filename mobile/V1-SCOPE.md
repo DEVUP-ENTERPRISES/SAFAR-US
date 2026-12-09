@@ -19,7 +19,7 @@ Nothing below is `verified` yet: that needs a device run against the live API wi
 | `/compare` | `compare` (tray on every car card) | built |
 | `/wishlist` | Saved tab | built |
 | `/bookings` | Trips tab | built |
-| `/bookings/[id]` | `bookings/[id]` | built |
+| `/bookings/[id]` | `bookings/[id]` (Wheelbase bookings: finish checkout, license check, rental papers, payments, pay balance, extend via Wheelbase) | built |
 | `/bookings/[id]/receipt` | `bookings/[id]/receipt` | built |
 | `/bookings/[id]/rebook` | `bookings/[id]/rebook` | built |
 | `/trips/[id]` | `trips/[id]` | built |
