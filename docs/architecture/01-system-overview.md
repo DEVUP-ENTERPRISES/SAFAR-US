@@ -8,7 +8,7 @@ TURA is composed of **clients**, an **API edge**, a **modular monolith core**, a
 ```
                           ┌────────────────────────────────────────────┐
                           │                 CLIENTS                      │
-                          │  Flutter App (iOS/Android) · Admin Web (React)│
+                          │  Expo apps (iOS/Android) · Admin Web (React)  │
                           │  Future: Corporate Portal · Fleet SaaS Web    │
                           └───────────────┬──────────────────────────────┘
                                           │ HTTPS / WSS

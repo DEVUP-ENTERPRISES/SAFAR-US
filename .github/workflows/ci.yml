@@ -144,6 +144,30 @@ jobs:
           CATODRIVE_ASSET_IOC_SLUG: ci-build-slug
           CATODRIVE_INSURANCE_SLUG: ci-build-slug
 
+  mobile:
+    name: Mobile apps — web sync · boundaries · typecheck · bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      # The apps run copies of frontend/src files; this fails when they drift from the website.
+      - run: npm run check:api
+      - run: npm run check:boundaries
+      - run: npm run typecheck
+      # A JS bundle per app catches import and asset errors that tsc misses, without a native build.
+      - run: npx expo export --platform android --output-dir /tmp/customer-export
+        working-directory: mobile/apps/customer
+      - run: npx expo export --platform android --output-dir /tmp/partner-export
+        working-directory: mobile/apps/partner
+
   security:
     name: Dependency audit
     runs-on: ubuntu-latest

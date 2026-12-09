@@ -23,7 +23,7 @@ import { SwapOfferCard } from '@/features/trips/SwapOfferCard';
 import { TripDocumentsCard } from '@/features/trips/TripDocumentsCard';
 import { TripProgressCard } from '@/features/trips/TripProgressCard';
 import { TripChangesCard } from '@/features/trips/TripChangesCard';
-import { WheelbaseTripCard } from '@/features/wheelbase/WheelbaseTripCard';
+import { WheelbaseTripCard } from '@/features/wheelbase';
 
 const TONE: Record<string, BadgeTone> = { default: 'primary', success: 'success', warning: 'warning', destructive: 'destructive', muted: 'neutral' };
 

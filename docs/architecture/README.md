@@ -79,7 +79,7 @@ extraction playbook.
 | 13 | [13-search-engine.md](./13-search-engine.md) | Geo search, filters, ranking, recommendations |
 | 14 | [14-admin-panel.md](./14-admin-panel.md) | Admin/back-office architecture |
 | 15 | [15-realtime.md](./15-realtime.md) | Socket.IO design, presence, location streaming, scaling |
-| 16 | [16-mobile-app.md](./16-mobile-app.md) | Flutter app architecture (Clean Architecture) |
+| 16 | [16-mobile-app.md](./16-mobile-app.md) | React Native (Expo) apps: points to mobile/ARCHITECTURE.md |
 | 17 | [17-deployment-devops.md](./17-deployment-devops.md) | Infra, CI/CD, environments, observability |
 | 18 | [18-microservices-migration.md](./18-microservices-migration.md) | How each module becomes a service |
 | 19 | [19-coding-standards.md](./19-coding-standards.md) | TypeScript rules, patterns, DI, error model |

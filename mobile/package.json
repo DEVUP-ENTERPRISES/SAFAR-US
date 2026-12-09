@@ -14,7 +14,9 @@
     "customer": "npm run start -w catodrive-customer",
     "customer:clear": "npm run start -w catodrive-customer -- --clear",
     "partner": "npm run start -w catodrive-partner",
-    "partner:clear": "npm run start -w catodrive-partner -- --clear"
+    "partner:clear": "npm run start -w catodrive-partner -- --clear",
+    "check:boundaries": "node tools/check-boundaries.js",
+    "check": "npm run check:api && npm run check:boundaries && npm run typecheck"
   },
   "overrides": {
     "react": "19.2.3",
