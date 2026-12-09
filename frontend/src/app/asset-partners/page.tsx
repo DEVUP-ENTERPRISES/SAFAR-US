@@ -33,7 +33,7 @@ function statsFor(c: SiteClaims, net: string) {
     { key: 'revenue2026' as ClaimKey, prefix: '$', value: c.revenue2026.value ?? 0, suffix: '', decimals: 0, label: '2026 Revenue', comma: true, note: claimNote(c.revenue2026) },
     { key: 'ownerConservative' as ClaimKey, prefix: net, value: 0, suffix: '', decimals: 0, label: `Example net a month per car (${EXAMPLES_PERIOD})`, raw: true, note: 'Examples, not typical or guaranteed' },
     { key: 'fleet' as ClaimKey, prefix: '', value: c.fleet.value ?? 0, suffix: '+', decimals: 0, label: 'Vehicles Managed', note: claimNote(c.fleet) },
-    { key: 'trips' as ClaimKey, prefix: '', value: c.trips.value ?? 0, suffix: '+', decimals: 0, label: `Trips Completed · ${c.rating.display} on Turo`, comma: true, note: claimNote(c.trips) },
+    { key: 'trips' as ClaimKey, prefix: '', value: c.trips.value ?? 0, suffix: '+', decimals: 0, label: 'Trips Completed', comma: true, note: claimNote(c.trips) },
   ];
 }
 
@@ -193,7 +193,7 @@ export default function AssetPartnersPage() {
             <SectionEyebrow>Track record</SectionEyebrow>
             <h2 className="display mt-4 text-3xl sm:text-4xl lg:text-5xl">The numbers, unedited.</h2>
             <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-              Figures from our own fleet records — 4 years operating, All-Star Host on Turo, $0 outside capital.
+              Figures from our own fleet records — 4 years operating, $0 outside capital.
             </p>
           </Reveal>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

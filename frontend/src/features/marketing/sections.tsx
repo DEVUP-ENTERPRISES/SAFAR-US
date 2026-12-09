@@ -7,7 +7,7 @@ import { ArrowRight, TrendingUp, Briefcase, Building2, Users } from 'lucide-reac
 import { Reveal } from '@/components/ui/reveal';
 import { config } from '@/lib/config';
 import { useFacets } from '@/features/vehicles/hooks';
-import { EXAMPLES_PERIOD, OWNER_KEYS, asOfDate, claimNote, ownerNetRange } from '@/features/legal/claims';
+import { EXAMPLES_PERIOD, OWNER_KEYS, claimNote, ownerNetRange } from '@/features/legal/claims';
 import { useSiteClaims, type ClaimKey, type SiteClaims } from '@/features/legal/api';
 import { DisclosureNote } from '@/features/legal/disclosure-note';
 
@@ -33,7 +33,6 @@ type Stat = { key?: ClaimKey; prefix: string; value: number; suffix: string; dec
 
 const statsFrom = (c: SiteClaims): Stat[] => [
   { key: 'revenue2026', prefix: '$', value: c.revenue2026.value ?? 0, suffix: '', decimals: 0, label: '2026 Revenue', comma: true, sub: claimNote(c.revenue2026) },
-  { key: 'rating', prefix: '', value: c.rating.value ?? 0, suffix: '★', decimals: 2, label: 'Rating', sub: `${c.rating.label}, as of ${asOfDate(c.rating)}` },
   { key: 'fleet', prefix: '', value: c.fleet.value ?? 0, suffix: '+', decimals: 0, label: 'Vehicles Managed', sub: claimNote(c.fleet) },
   { key: 'trips', prefix: '', value: c.trips.value ?? 0, suffix: '+', decimals: 0, label: 'Trips Completed', comma: true, sub: claimNote(c.trips) },
 ];

@@ -50,7 +50,7 @@ function tractionFor(c: SiteClaims) {
   return [
     { key: "fleet" as ClaimKey | null, value: c.fleet.value ?? 0, prefix: "", suffix: "+", comma: false, label: "Vehicles managed", note: claimNote(c.fleet) as string | undefined },
     { key: "revenue2026" as ClaimKey | null, value: c.revenue2026.value ?? 0, prefix: "$", suffix: "", comma: true, label: "2026 revenue to date", note: claimNote(c.revenue2026) },
-    { key: "trips" as ClaimKey | null, value: c.trips.value ?? 0, prefix: "", suffix: "+", comma: true, label: `Completed trips · ${c.rating.display} on Turo`, note: claimNote(c.trips) },
+    { key: "trips" as ClaimKey | null, value: c.trips.value ?? 0, prefix: "", suffix: "+", comma: true, label: "Completed trips", note: claimNote(c.trips) },
     { key: null, value: 0, prefix: "$", suffix: "", comma: false, label: "Outside capital raised", note: undefined },
   ];
 }
@@ -345,8 +345,7 @@ export default function InvestorsPage() {
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
               {BRAND} is a bootstrapped, profitable fleet-management company
               operating{fleet} at DFW International and Love Field{earned ? ` — ${earned}` : ""} with zero outside capital. Four years of
-              operations. Institutional-grade fleet management, All-Star Host
-              status on Turo{has("trips") ? `, ${c.trips.display} trips completed` : ""}.
+              operations. Institutional-grade fleet management{has("trips") ? `, ${c.trips.display} trips completed` : ""}.
             </p>
           </Reveal>
 

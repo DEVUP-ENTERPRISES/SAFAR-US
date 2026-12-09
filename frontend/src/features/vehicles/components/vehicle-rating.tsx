@@ -2,27 +2,22 @@ import { Star, ShieldCheck, Zap, Truck, CalendarCheck, Award } from 'lucide-reac
 import type { Vehicle } from '../types';
 import { cn } from '@/lib/utils/cn';
 
-type RatingFields = Pick<Vehicle, 'ratingAvg' | 'ratingCount'> & { externalRating?: { source: string; rating: number; trips: number } };
+type RatingFields = Pick<Vehicle, 'ratingAvg' | 'ratingCount'>;
 
-/** CatoDrive's own rating once a car has real reviews here; otherwise a rating earned elsewhere with its source named; otherwise a short "New" tag. */
+// Only reviews earned on CatoDrive are shown; ratings from other platforms stay in admin.
 export function VehicleRating({ vehicle, className }: { vehicle: RatingFields; className?: string }) {
-  const own = vehicle.ratingCount > 0;
-  const ext = !own ? vehicle.externalRating : undefined;
-  if (!own && !ext) {
+  if (!(vehicle.ratingCount > 0)) {
     return (
       <span className={cn('inline-flex w-fit items-center rounded-full bg-primary/10 px-2.5 py-1 text-[12px] font-semibold text-primary ring-1 ring-primary/25', className)}>
         New
       </span>
     );
   }
-  const avg = own ? vehicle.ratingAvg : ext!.rating;
   return (
     <span className={cn('inline-flex items-center gap-1.5 font-semibold', className)}>
       <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-      <span className="numeric">{avg.toFixed(1)}</span>
-      <span className="font-medium text-muted-foreground">
-        {own ? `(${vehicle.ratingCount})` : `on ${ext!.source}${ext!.trips > 0 ? ` · ${ext!.trips} trips` : ''}`}
-      </span>
+      <span className="numeric">{vehicle.ratingAvg.toFixed(1)}</span>
+      <span className="font-medium text-muted-foreground">({vehicle.ratingCount})</span>
     </span>
   );
 }
