@@ -145,6 +145,19 @@ describe('per-photo rules', () => {
     expect(state.photos[0].lat).toBeUndefined();
   });
 
+  it('accepts a gallery upload without a location, keeps no position, and labels it Uploaded', async () => {
+    await tripService.addPhotos(GUEST, 'bk-1', 'pre', [photo({ lat: 33.5, lng: -97, fromGallery: true })]);
+    const state = await tripService.inspection(GUEST, 'bk-1');
+    expect(state.photos[0]).toMatchObject({ source: 'upload' });
+    expect(state.photos[0].lat).toBeUndefined();
+    expect(state.photos[0].locationMissing).toBeUndefined();
+  });
+
+  it('a live camera photo is still labelled camera', async () => {
+    await tripService.addPhotos(GUEST, 'bk-1', 'pre', [photo()]);
+    expect((await tripService.inspection(GUEST, 'bk-1')).photos[0]).toMatchObject({ source: 'camera' });
+  });
+
   it('rejects a photo taken too far from the car when a radius is set', async () => {
     const real = await platformConfigService.get();
     jest.spyOn(platformConfigService, 'get').mockResolvedValue({ ...real, inspection: { ...real.inspection, maxDistanceMeters: 200 } });

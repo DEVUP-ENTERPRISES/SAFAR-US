@@ -61,6 +61,8 @@ export interface PhotoInput {
   sha256?: string;
   // The person chose to continue with location off.
   noLocation?: true;
+  // Picked from the phone's gallery instead of taken live; kept, but labelled as weaker evidence.
+  fromGallery?: true;
 }
 
 export interface PhaseState {
@@ -187,9 +189,11 @@ export class InspectionService {
     for (const p of inputs) {
       this.checkKey(p, userId, seen);
       if (!ANGLE_IDS.includes(p.angle)) throw new ValidationError('Unknown photo angle');
-      const hasFix = this.validFix(p.lat, p.lng);
+      // Where the phone is now says nothing about where a gallery photo was taken, so it is neither required nor kept.
+      const fromGallery = p.fromGallery === true;
+      const hasFix = !fromGallery && this.validFix(p.lat, p.lng);
       // A guest with location off still gets the photo taken (never block a trip); it is flagged for staff instead.
-      if (cfg.requireLocation && !hasFix && !p.noLocation) throw new ConflictError('A location fix is required to take condition photos.', 'PHOTO_LOCATION_REQUIRED');
+      if (cfg.requireLocation && !fromGallery && !hasFix && !p.noLocation) throw new ConflictError('A location fix is required to take condition photos.', 'PHOTO_LOCATION_REQUIRED');
       if (hasFix && cfg.maxDistanceMeters > 0 && spot) {
         const meters = haversineKm(spot, { lat: p.lat!, lng: p.lng! }) * 1000;
         if (meters > cfg.maxDistanceMeters) {
@@ -206,8 +210,8 @@ export class InspectionService {
         ...(hasFix ? { lat: p.lat, lng: p.lng, accuracyM: p.accuracyM } : {}),
         ...(p.capturedAtClient ? { capturedAtClient: new Date(p.capturedAtClient) } : {}),
         ...(p.sha256 ? { sha256: p.sha256 } : {}),
-        source: 'camera',
-        ...(!hasFix ? { locationMissing: true } : {}),
+        source: fromGallery ? 'upload' : 'camera',
+        ...(!hasFix && !fromGallery ? { locationMissing: true } : {}),
       });
     }
 

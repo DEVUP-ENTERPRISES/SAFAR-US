@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { Image } from 'expo-image';
-import { Camera, Check, Clock, ShieldCheck } from 'lucide-react-native';
+import { Camera, Check, Clock, ShieldCheck, Upload } from 'lucide-react-native';
 import { Badge, Card, Skeleton, Text, useTheme, useToast, radius, space } from '@catodrive/ui';
 import { tripApi, type InspectionAngle, type PhotoPhase } from '../web/features/trips/api';
 import { useInspection } from '../web/features/trips/hooks';
@@ -21,9 +21,9 @@ const GROUPS = [
 ] as const;
 
 /**
- * Pickup or return condition photos, angle by angle. Photos come only from the
- * camera, carry the time and (when required) the place, and can't be changed
- * afterwards: the same baseline the website records.
+ * Pickup or return condition photos, angle by angle. Live camera photos carry the
+ * time and (when required) the place; a gallery photo is accepted but labelled
+ * Uploaded. Nothing can be changed afterwards: the same rules as the website.
  */
 export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phase: PhotoPhase }) {
   const router = useRouter();
@@ -84,6 +84,28 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
     }
   };
 
+  // Gallery photos skip the location fix: where the phone is now says nothing about where the photo was taken.
+  const upload = async (angle: InspectionAngle) => {
+    setBusy(angle.id);
+    try {
+      const picked = await pickPhotos('library');
+      if (!picked?.length) return;
+      const [uploaded] = await uploadPhotos('trip_photo', picked.slice(0, 1));
+      await tripApi.addPhotos(bookingId, phase, [
+        { url: uploaded.url, key: uploaded.key, angle: angle.id, capturedAtClient: new Date().toISOString(), sha256: uploaded.sha256, fromGallery: true },
+      ]);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['inspection', bookingId] }),
+        qc.invalidateQueries({ queryKey: ['trip'] }),
+        qc.invalidateQueries({ queryKey: ['host-trip'] }),
+      ]);
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof ApiError || err instanceof Error ? safeMessage(err.message) : 'That photo didn’t upload. Try again.' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <Card>
       <View style={styles.head}>
@@ -93,7 +115,7 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
       </View>
       <Text variant="caption" tone="muted">{angles.length} shots, about five minutes. Start at the front and walk counterclockwise so nothing gets skipped.</Text>
       <Text variant="caption" tone="muted">
-        {phase === 'pre' ? 'Take them before you drive off.' : 'Take them as you return the car.'} Photos are taken live, stamped with the time and place, and can’t be changed afterwards.
+        {phase === 'pre' ? 'Take them before you drive off.' : 'Take them as you return the car.'} Live photos are stamped with the time and place; uploaded ones are marked Uploaded. Nothing can be changed afterwards.
       </Text>
       {status ? (
         <View style={[styles.status, { backgroundColor: c.muted }]}>
@@ -115,13 +137,13 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
                 const done = need > 0 && shots.length >= need;
                 const canAdd = canShoot && (need === 0 || shots.length < need);
                 return (
+                  <View key={a.id} style={[styles.tile, { borderColor: done ? c.success : c.border, backgroundColor: c.card, opacity: canAdd || done ? 1 : 0.6 }]}>
                   <Pressable
-                    key={a.id}
                     accessibilityRole="button"
-                    accessibilityLabel={`${number}. ${a.label}${done ? ', done' : ''}`}
+                    accessibilityLabel={`Take photo ${number}. ${a.label}${done ? ', done' : ''}`}
                     disabled={!canAdd || !!busy}
                     onPress={() => void shoot(a)}
-                    style={[styles.tile, { borderColor: done ? c.success : c.border, backgroundColor: c.card, opacity: canAdd || done ? 1 : 0.6 }]}
+                    style={{ gap: 6 }}
                   >
                     {shots[0] ? <Image source={{ uri: shots[0].url }} style={styles.thumb} contentFit="cover" /> : (
                       <View style={[styles.thumb, styles.placeholder, { backgroundColor: c.muted }]}>
@@ -135,7 +157,19 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
                       <Text variant="caption" numberOfLines={2} style={{ flex: 1 }}>{a.label}</Text>
                     </View>
                     {a.hint ? <Text variant="small" tone="muted" numberOfLines={2}>{a.hint}</Text> : null}
+                    {shots[0]?.source === 'upload' ? <Text variant="small" tone="warning">Uploaded</Text> : null}
                   </Pressable>
+                  {canAdd && !done ? (
+                    <View style={styles.actions}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Take photo ${number}`} disabled={!!busy} onPress={() => void shoot(a)} hitSlop={6} style={styles.action}>
+                        <Camera size={14} color={c.primary} /><Text variant="small" style={{ color: c.primary }}>Take</Text>
+                      </Pressable>
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Upload photo ${number}`} disabled={!!busy} onPress={() => void upload(a)} hitSlop={6} style={styles.action}>
+                        <Upload size={14} color={c.primary} /><Text variant="small" style={{ color: c.primary }}>Upload</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                  </View>
                 );
               })}
             </View>
@@ -158,5 +192,7 @@ const styles = StyleSheet.create({
   thumb: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
   tileText: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: 2 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 },
   num: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

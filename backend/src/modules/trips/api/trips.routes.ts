@@ -102,6 +102,7 @@ const photoSchema = z
     capturedAtClient: z.string().datetime().optional(),
     sha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
     noLocation: z.literal(true).optional(),
+    fromGallery: z.literal(true).optional(),
   })
   .strict();
 const photosBody = z.object({ phase: z.enum(['pre', 'post']), photos: z.array(photoSchema).min(1).max(10) }).strict();

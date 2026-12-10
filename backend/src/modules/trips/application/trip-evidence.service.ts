@@ -115,7 +115,7 @@ export const tripEvidenceService = {
     const w = new Writer(doc, font, bold, `CatoDrive trip evidence | ${booking.code} | generated ${when(generated)} | confidential`);
 
     w.line('Trip evidence file', 18, bold);
-    w.line(`Booking ${booking.code}. Every time below is recorded by the server, in Central Time. Photos are taken live in the app, stamped with time and GPS at capture, and stored with a SHA-256 fingerprint; they cannot be edited or deleted after upload.`);
+    w.line(`Booking ${booking.code}. Every time below is recorded by the server, in Central Time. Photos are taken live in the app, stamped with time and GPS at capture, and stored with a SHA-256 fingerprint; they cannot be edited or deleted after upload. Photos marked UPLOADED were picked from the phone's gallery: their upload time and fingerprint are recorded, but not where or when they were taken.`);
 
     w.heading('Booking');
     w.pair('Status', booking.status);
@@ -175,7 +175,7 @@ export const tripEvidenceService = {
 
     w.heading(`Photo log (${photos.length})`);
     for (const p of photos) {
-      const loc = p.lat != null && p.lng != null ? `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} (+/-${Math.round(p.accuracyM ?? 0)} m)` : 'no location';
+      const loc = p.source === 'upload' ? 'UPLOADED from gallery' : p.lat != null && p.lng != null ? `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} (+/-${Math.round(p.accuracyM ?? 0)} m)` : 'no location';
       w.line(`${p.phase === 'pre' ? 'Pickup' : 'Return'} | ${angleLabel(p.angle)} | ${name(p.byUserId)} | ${when(p.at)} | ${loc} | sha256 ${p.sha256 ? p.sha256.slice(0, 16) + '...' : '-'}`, 7.5);
     }
 
@@ -200,7 +200,7 @@ export const tripEvidenceService = {
       const top = H - M - row * (cellH + 10);
       page.drawImage(img, { x, y: top - img.height * scale, width: img.width * scale, height: img.height * scale });
       page.drawText(clean(`${p.phase === 'pre' ? 'Pickup' : 'Return'} | ${angleLabel(p.angle)} | ${name(p.byUserId)}`), { x, y: top - img.height * scale - 11, size: 7.5, font: bold });
-      page.drawText(clean(`${when(p.at)}${p.lat != null ? ` | ${p.lat.toFixed(5)}, ${p.lng!.toFixed(5)}` : ' | no location'}`), { x, y: top - img.height * scale - 21, size: 7, font });
+      page.drawText(clean(`${when(p.at)}${p.source === 'upload' ? ' | UPLOADED' : p.lat != null ? ` | ${p.lat.toFixed(5)}, ${p.lng!.toFixed(5)}` : ' | no location'}`), { x, y: top - img.height * scale - 21, size: 7, font });
       col += 1;
       if (col === 2) {
         col = 0;

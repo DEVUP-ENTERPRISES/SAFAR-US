@@ -17,6 +17,8 @@ export interface TripPhoto {
   role?: 'guest' | 'host';
   /** Taken with the phone's location off. */
   locationMissing?: boolean;
+  /** camera = taken live in the app; upload = picked from the gallery. */
+  source?: 'camera' | 'upload';
 }
 
 export interface PhaseState {
@@ -65,6 +67,7 @@ export interface PhotoMeta {
   capturedAtClient?: string;
   sha256?: string;
   noLocation?: true;
+  fromGallery?: true;
 }
 
 export interface Trip {

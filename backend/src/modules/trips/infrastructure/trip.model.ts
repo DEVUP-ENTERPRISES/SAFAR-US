@@ -17,7 +17,8 @@ export interface TripPhoto {
   /** The phone's own clock — informational, never trusted. */
   capturedAtClient?: Date;
   sha256?: string;
-  source?: 'camera';
+  /** camera = taken live in the app; upload = picked from the phone's gallery, weaker evidence. */
+  source?: 'camera' | 'upload';
   /** Taken with the phone's location off; time stamp and hash still prove when and that it is unchanged. */
   locationMissing?: boolean;
 }
@@ -34,7 +35,7 @@ const photoFields = {
   accuracyM: Number,
   capturedAtClient: Date,
   sha256: String,
-  source: { type: String, enum: ['camera'] },
+  source: { type: String, enum: ['camera', 'upload'] },
   locationMissing: Boolean,
 };
 

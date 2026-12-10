@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, Check, Clock, Lock, ShieldCheck, X } from 'lucide-react';
+import { Camera, Check, Clock, Lock, ShieldCheck, Upload, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/format';
 import { uploadFiles } from '@/features/media/upload';
@@ -24,9 +25,9 @@ const GROUPS = [
 ] as const;
 
 /**
- * Condition photos for one phase, for guest and host alike. Every photo comes
- * from the in-app camera (no file picker), is stamped at capture, and is
- * read-only once uploaded. The server decides when the window is open and how
+ * Condition photos for one phase, for guest and host alike. Live camera photos
+ * are stamped with time and place at capture; a photo picked from the gallery is
+ * accepted but labelled Uploaded. Every photo is read-only once saved. The server decides when the window is open and how
  * many photos are needed; this only shows it. Keyed by booking, so pickup
  * photos work before the trip has started.
  */
@@ -44,6 +45,10 @@ export function InspectionPhotos({
   const { data: state, isLoading } = useInspection(bookingId);
   const [angleId, setAngleId] = useState<string | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const uploadFor = useRef<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const toast = useToast();
   const handled = useRef(0);
 
   const angles = state?.angles ?? [];
@@ -97,6 +102,37 @@ export function InspectionPhotos({
       qc.invalidateQueries({ queryKey: ['trip'] }),
       qc.invalidateQueries({ queryKey: ['host-trip'] }),
     ]);
+  };
+
+  const pickUpload = (id: string) => {
+    uploadFor.current = id;
+    fileRef.current?.click();
+  };
+
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    const id = uploadFor.current;
+    if (!file || !id) return;
+    if (!file.type.startsWith('image/')) return toast({ tone: 'error', title: 'Choose a photo', description: 'Only image files can be used as condition photos.' });
+    setUploadingId(id);
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const sha256 = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+      const [uploaded] = await uploadFiles('trip_photo', [file]);
+      await tripApi.addPhotos(bookingId, phase, [
+        { url: uploaded.url, key: uploaded.key, angle: id, sha256, capturedAtClient: new Date(file.lastModified || Date.now()).toISOString(), fromGallery: true },
+      ]);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['inspection', bookingId] }),
+        qc.invalidateQueries({ queryKey: ['trip'] }),
+        qc.invalidateQueries({ queryKey: ['host-trip'] }),
+      ]);
+    } catch {
+      toast({ tone: 'error', title: 'That photo didn’t upload', description: 'Check your connection and try again, or take it with the camera.' });
+    } finally {
+      setUploadingId(null);
+    }
   };
 
   const lockedLabel = win.open ? 'Limit reached' : win.reason === 'not_yet' ? `Opens ${formatDateTime(win.opensAt)}` : win.reason === 'no_trip' ? 'Opens once the trip starts' : 'Window closed';
@@ -170,15 +206,18 @@ export function InspectionPhotos({
                   const canAdd = canShoot && (need === 0 || shots.length < need);
                   const cover = done ? shots[0] : undefined;
                   return (
-                    <button
+                    <div
                       key={a.id}
+                      className={cn(
+                        'flex flex-col rounded-lg border bg-card p-3 transition-colors hover:border-primary/50',
+                        done ? 'border-success/50' : canAdd ? 'border-primary/40' : 'border-border',
+                      )}
+                    >
+                    <button
                       type="button"
                       onClick={() => (canAdd ? setAngleId(a.id) : setPreviewId(a.id))}
                       aria-label={canAdd ? `Take photo ${number}: ${a.label}` : `How to take photo ${number}: ${a.label}`}
-                      className={cn(
-                        'flex flex-col rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        done ? 'border-success/50' : canAdd ? 'border-primary/40' : 'border-border',
-                      )}
+                      className="flex flex-1 flex-col rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <div className="flex items-center justify-between">
                         <Camera className="h-4 w-4 text-muted-foreground" />
@@ -209,14 +248,23 @@ export function InspectionPhotos({
                         {required.has(a.id) && <span className="rounded-full bg-warning/15 px-1.5 py-0.5 text-xs font-bold text-warning">Required</span>}
                       </span>
                       {a.hint && <span className="mt-0.5 text-xs leading-snug text-muted-foreground">{a.hint}</span>}
-                      {cover && <span className="mt-1 text-xs font-semibold text-success">{cover.role === 'host' ? 'Host' : 'Guest'} photo{cover.locationMissing ? <span className="text-warning"> · no location</span> : null}</span>}
+                      {cover && <span className="mt-1 text-xs font-semibold text-success">{cover.role === 'host' ? 'Host' : 'Guest'} photo{cover.source === 'upload' ? <span className="text-warning"> · Uploaded</span> : cover.locationMissing ? <span className="text-warning"> · no location</span> : null}</span>}
                       {need === 0 && !shots.length && <span className="mt-1 text-xs font-semibold text-muted-foreground">Only if the car has marks</span>}
-                      {!done && (canAdd ? (
-                        <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary"><Camera className="h-3.5 w-3.5" aria-hidden /> Tap to take</span>
-                      ) : (
+                      {!done && !canAdd && (
                         <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden /> {lockedLabel}</span>
-                      ))}
+                      )}
                     </button>
+                    {!done && canAdd && (
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                        <button type="button" onClick={() => setAngleId(a.id)} className="inline-flex items-center gap-1 rounded-sm text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          <Camera className="h-3.5 w-3.5" aria-hidden /> Take
+                        </button>
+                        <button type="button" disabled={!!uploadingId} onClick={() => pickUpload(a.id)} aria-label={`Upload photo ${number}: ${a.label}`} className="inline-flex items-center gap-1 rounded-sm text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
+                          <Upload className="h-3.5 w-3.5" aria-hidden /> {uploadingId === a.id ? 'Uploading…' : 'Upload'}
+                        </button>
+                      </div>
+                    )}
+                    </div>
                   );
                 })}
               </div>
@@ -233,8 +281,10 @@ export function InspectionPhotos({
           </div>
         )}
 
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e)} />
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>Left and right are as if you were sitting in the driver’s seat. Card numbers match the shooting order.</p>
+          <p>Taking photos live is best: they are stamped with the time and place. Uploaded photos are accepted and marked Uploaded.</p>
           {/* The guide lives on the public site; host and operations panels open it there in a new tab. */}
           <a href={siteUrl('guest', '/help/photo-guide')} target="_blank" rel="noopener noreferrer" className="inline-flex font-semibold text-primary hover:underline">
             Why each shot matters
