@@ -52,6 +52,18 @@ type Draft = ListingDraft;
 
 const initial: Draft = INITIAL_LISTING_DRAFT;
 
+// A server field path as a sentence a host can act on.
+function listingFieldHint(field?: string): string {
+  const f = field ?? '';
+  if (f.startsWith('listing.deliveryLocations')) return 'One of your delivery spots is unfinished. Go back to Delivery and complete it or remove it.';
+  if (f.startsWith('location')) return 'Choose where guests pick up the car on the Details step.';
+  if (f.startsWith('photos')) return 'Check your photos on the Photos step.';
+  if (f.startsWith('pricing') || f.startsWith('mileageLimit')) return 'Check your prices on the Pricing step.';
+  if (f.startsWith('vin') || f.startsWith('licensePlate')) return 'Check the VIN and license plate on the first step.';
+  if (f.startsWith('listing')) return 'Check the title and description on the Details step.';
+  return 'Something on an earlier step needs a fix. Go back and check each step.';
+}
+
 export default function NewListingPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -604,17 +616,13 @@ export default function NewListingPage() {
                   useless "Validation failed". */}
               {create.isError && (
                 <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3">
-                  <p className="font-semibold text-destructive">
-                    {create.error instanceof ApiError ? create.error.message : 'Failed to create listing'}
+                  <p role="alert" className="font-semibold text-destructive">
+                    {create.error instanceof ApiError && create.error.code !== 'VALIDATION_ERROR' ? create.error.message : 'We couldn’t save your listing yet.'}
                   </p>
                   {create.error instanceof ApiError && !!create.error.details?.length && (
                     <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-destructive">
-                      {create.error.details.map((det, i) => (
-                        <li key={i}>
-                          {det.field ? <span className="font-mono">{det.field}</span> : null}
-                          {det.field ? ' — ' : ''}
-                          {det.issue}
-                        </li>
+                      {[...new Set(create.error.details.map((det) => listingFieldHint(det.field)))].map((hint) => (
+                        <li key={hint}>{hint}</li>
                       ))}
                     </ul>
                   )}

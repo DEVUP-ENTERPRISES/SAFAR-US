@@ -16,7 +16,19 @@ const deliverySchema = z
  * absent so a newly added location gets a stable identity bookings can
  * reference, and an edited one keeps the identity it already had.
  */
-const deliveryLocationSchema = z
+const KIND_NAME: Record<string, string> = { airport: 'Airport', hotel: 'Hotel', business: 'Business address', custom: 'Custom delivery' };
+
+// A spot saved without a name takes one from its address, then its kind, so one half-filled spot never fails the whole save.
+const nameDeliverySpot = (raw: unknown): unknown => {
+  if (!raw || typeof raw !== 'object') return raw;
+  const l = raw as { name?: unknown; address?: unknown; kind?: unknown };
+  const name = typeof l.name === 'string' ? l.name.trim() : '';
+  if (name.length >= 2) return raw;
+  const fromAddress = typeof l.address === 'string' ? l.address.split(',')[0].trim() : '';
+  return { ...l, name: fromAddress.length >= 2 ? fromAddress : KIND_NAME[String(l.kind)] ?? 'Delivery spot' };
+};
+
+const deliveryLocationSchema = z.preprocess(nameDeliverySpot, z
   .object({
     id: z.string().min(1).optional(),
     kind: z.enum(['airport', 'hotel', 'business', 'custom']),
@@ -40,7 +52,7 @@ const deliveryLocationSchema = z
   .refine((l) => l.kind !== 'custom' || (l.radiusMiles ?? 0) > 0, {
     message: 'A custom delivery location needs a radius in miles',
     path: ['radiusMiles'],
-  });
+  }));
 
 const photoSchema = z.object({
   url: z.string().url(),

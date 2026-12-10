@@ -169,7 +169,7 @@ export function createListingInput(d: ListingDraft, dailyMiles: number): CreateV
       minTripHours: 24,
       maxTripHours: 24 * 30,
       cancellationPolicy: d.cancellationPolicy,
-      deliveryLocations: d.deliveryLocations,
+      deliveryLocations: d.deliveryLocations.filter((l) => l.kind === 'custom' || l.name.trim() || l.address.trim()),
     },
     addOns: d.addOnCodes.map((code) => ({
       code,
