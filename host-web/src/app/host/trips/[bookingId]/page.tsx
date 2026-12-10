@@ -17,6 +17,7 @@ import { ReviewPrompt } from '@/features/reviews/components/review-prompt';
 import { TrackingPanel } from '@/features/trips/components/tracking-panel';
 import { HandoverPanel } from '@/features/trips/components/handover-panel';
 import { DamageReviewPanel } from '@/features/ai/components/damage-review-panel';
+import { DepositHoldControl } from '@/features/payments/deposit-hold-control';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/types';
@@ -427,6 +428,7 @@ export default function HostTripDetailPage() {
           {/* Post-trip: rate the guest, and file a damage claim if needed */}
           {finished && t.tripId && (
             <div className="mt-6 space-y-4">
+              {!t.wheelbase && <DepositHoldControl bookingId={t.bookingId} viewer="host" />}
               <DamageReviewPanel tripId={t.tripId} canRun />
               <ReviewPrompt bookingId={t.bookingId} role="host" subjectName={t.guest.name} />
             </div>

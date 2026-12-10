@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
+import { DepositHoldControl } from '@/features/payments/deposit-hold-control';
 import { TimedViewer } from '@/components/secure/timed-viewer';
 import { BookingStatusBadge } from '@/features/bookings/components/status-badge';
 import { STATUS_LABEL } from '@/features/bookings/status';
@@ -163,6 +164,7 @@ function PaymentsCard({ o }: { o: AdminBookingOverview }) {
           </>
         )}
       </div>
+      <div className="mb-2"><DepositHoldControl bookingId={o.booking.id} viewer="staff" /></div>
       {!o.payments.length && <p className="text-sm text-muted-foreground">No payments yet.</p>}
       <ul className="divide-y divide-border">
         {o.payments.map((pay) => (

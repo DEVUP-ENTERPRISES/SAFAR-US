@@ -79,7 +79,7 @@ export function FeesTab({ draft, set }: TabProps) {
             <Field label="Minimum ($)"><Input type="number" min={0} value={draft.deposit.minCents / 100} onChange={(e) => set((d) => { d.deposit!.minCents = Math.round(Number(e.target.value) * 100); })} /></Field>
             <Field label="Maximum ($)"><Input type="number" min={0} value={draft.deposit.maxCents / 100} onChange={(e) => set((d) => { d.deposit!.maxCents = Math.round(Number(e.target.value) * 100); })} /></Field>
             <Field label="Times the daily price" hint="2 = two days’ rent, kept between the minimum and maximum"><Input type="number" min={0} step="0.5" value={draft.deposit.multiplierBps / 10000} onChange={(e) => set((d) => { d.deposit!.multiplierBps = Math.round(Number(e.target.value) * 10000); })} /></Field>
-            <Field label="Release after the trip (hours)" hint="120 = 5 days"><Input type="number" min={0} max={720} value={draft.deposit.autoReleaseHours} onChange={(e) => set((d) => { d.deposit!.autoReleaseHours = Number(e.target.value); })} /></Field>
+            <Field label="Release after the trip (hours)" hint="72 = 3 days. A host or CatoDrive can stop it on a trip with damage."><Input type="number" min={0} max={720} value={draft.deposit.autoReleaseHours} onChange={(e) => set((d) => { d.deposit!.autoReleaseHours = Number(e.target.value); })} /></Field>
             <Field label="Guest can place it this many hours before pickup" hint="Card holds last about 7 days, so keep it under 160"><Input type="number" min={1} max={160} value={draft.deposit.selfServeWindowHours} onChange={(e) => set((d) => { d.deposit!.selfServeWindowHours = Number(e.target.value); })} /></Field>
           </CardContent>
         </Card>

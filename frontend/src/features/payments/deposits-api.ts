@@ -11,6 +11,8 @@ export interface DepositState {
   reason?: string | null;
   settledAt?: string | null;
   releaseHours?: number;
+  releasesAt?: string;
+  onHold?: { reason: string; at: string; byHost: boolean } | null;
   opensAt?: string;
   requiredAtHandover?: boolean;
 }
@@ -24,4 +26,6 @@ export type DepositSession =
 export const depositsApi = {
   get: (bookingId: string) => api.get<DepositState>(`/payments/deposits/${bookingId}`),
   session: (bookingId: string) => api.post<DepositSession>(`/bookings/${bookingId}/deposit-session`, {}),
+  hold: (bookingId: string, reason: string) => api.post<{ onHold: true }>(`/payments/deposits/${bookingId}/hold`, { reason }),
+  resume: (bookingId: string) => api.delete<{ onHold: false }>(`/payments/deposits/${bookingId}/hold`),
 };

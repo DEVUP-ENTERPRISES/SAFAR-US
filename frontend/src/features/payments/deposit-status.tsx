@@ -56,11 +56,19 @@ export function DepositStatus({ bookingId }: { bookingId: string }) {
             <p className="mt-1 text-sm text-muted-foreground">
               Held on your card, not charged. Your bank shows it as pending and it does not leave your account.
             </p>
-            <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0" />
-              Released after your trip ends and the damage window closes. Most banks clear it within a few days
-              of that.
-            </p>
+            {d.onHold ? (
+              <p className="mt-3 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                Kept on hold while a problem reported after your trip is checked: {d.onHold.reason}. Nothing is taken unless it is confirmed, and you will hear from us first.
+              </p>
+            ) : (
+              <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                {d.releasesAt
+                  ? `Released automatically on ${new Date(d.releasesAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}. Most banks clear it within a few days of that.`
+                  : 'Released after your trip ends and the damage window closes. Most banks clear it within a few days of that.'}
+              </p>
+            )}
           </>
         )}
 

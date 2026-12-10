@@ -45,7 +45,7 @@ export function DepositCard({ bookingId, canPlace }: { bookingId: string; canPla
 
   const d = q.data;
   if (!d || d.enabled === false || !d.amount || d.amount.amount <= 0) return null;
-  const days = Math.round((d.releaseHours ?? 120) / 24);
+  const days = Math.round((d.releaseHours ?? 72) / 24);
   const captured = d.captured?.amount ?? 0;
   const released = d.status === 'released';
   const placeable = canPlace && !d.held && !released && captured === 0 && (!d.opensAt || new Date(d.opensAt).getTime() <= Date.now());
@@ -76,7 +76,13 @@ export function DepositCard({ bookingId, canPlace }: { bookingId: string; canPla
             <Text variant="caption" tone="muted">Held on your card, not charged. Your bank shows it as pending and it does not leave your account.</Text>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <Clock size={14} color={c.mutedForeground} />
-              <Text variant="caption" tone="muted" style={{ flex: 1 }}>Released about {days} days after your trip unless there is a damage claim.</Text>
+              <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+                {d.onHold
+                  ? `Kept on hold while a problem reported after your trip is checked: ${d.onHold.reason}. Nothing is taken unless it is confirmed, and you will hear from us first.`
+                  : d.releasesAt
+                    ? `Released automatically on ${formatDate(d.releasesAt)} unless there is a damage claim.`
+                    : `Released about ${days} days after your trip unless there is a damage claim.`}
+              </Text>
             </View>
           </>
         ) : (

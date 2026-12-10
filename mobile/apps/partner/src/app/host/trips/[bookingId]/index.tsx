@@ -183,7 +183,7 @@ function HostTripDetail({ bookingId }: { bookingId: string }) {
       {tab === 'details' ? (
         <>
           <HandoverTimeline timeline={t.timeline} />
-          <HostDepositCard bookingId={bookingId} />
+          <HostDepositCard bookingId={bookingId} finished={finished} />
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <View style={{ flex: 1 }}>

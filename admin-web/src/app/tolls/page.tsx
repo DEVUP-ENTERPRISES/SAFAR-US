@@ -362,7 +362,7 @@ export default function TollsPage() {
                 </Field>
               </div>
               <p className="text-xs text-muted-foreground">
-                Guests without the pass pay their actual tolls, taken from their security deposit just before it is released (5 days after the trip). Tolls posted later go to their card.
+                Guests without the pass pay their actual tolls, taken from their security deposit just before it is released after the trip. Tolls posted later go to their card.
               </p>
             </div>
             <label className="flex cursor-pointer items-center gap-2 text-sm">

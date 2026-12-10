@@ -236,6 +236,23 @@ export class DepositService {
     return { waived: false };
   }
 
+  /** Stop the automatic release while a problem is checked. Only a hold still on the card can be stopped. */
+  async holdRelease(bookingId: string, by: string, role: 'host' | 'staff', reason: string): Promise<{ onHold: true }> {
+    const deposit = await this.forBooking(bookingId);
+    if (!deposit || deposit.status !== 'authorized') throw new ConflictError('The deposit is no longer held, so there is nothing to stop', 'DEPOSIT_NOT_HELD');
+    await PaymentModel.updateOne({ _id: deposit._id, status: 'authorized' }, { releaseHold: { by, role, reason, at: new Date() } });
+    logger.info({ bookingId, by, role }, 'deposit auto-release stopped');
+    return { onHold: true };
+  }
+
+  /** Let the automatic release run again; a deposit already past its window is freed on the next run. */
+  async resumeRelease(bookingId: string, by: string): Promise<{ onHold: false }> {
+    const deposit = await this.forBooking(bookingId);
+    if (deposit?.releaseHold) await PaymentModel.updateOne({ _id: deposit._id }, { releaseHold: null });
+    logger.info({ bookingId, by }, 'deposit auto-release resumed');
+    return { onHold: false };
+  }
+
   async release(bookingId: string, reason = 'Trip completed with no claim'): Promise<boolean> {
     const deposit = await this.forBooking(bookingId);
     if (!deposit) return false;
@@ -346,6 +363,7 @@ export class DepositService {
       type: 'deposit',
       status: 'authorized',
       deletedAt: null,
+      releaseHold: null,
     }).lean();
 
     let released = 0;

@@ -167,7 +167,7 @@ export class PlatformConfigService {
         minCents: 25000,
         maxCents: 100000,
         multiplierBps: 20000,
-        autoReleaseHours: 120, // 5 days, matching Turo
+        autoReleaseHours: 72,
         requiredAtHandover: true,
         selfServeWindowHours: 144,
         ...(doc.deposit ?? {}),

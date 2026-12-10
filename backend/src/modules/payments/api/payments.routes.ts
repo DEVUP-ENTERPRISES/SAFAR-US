@@ -93,6 +93,7 @@ router.get(
     const plan = {
       enabled: cfg.enabled,
       releaseHours: cfg.autoReleaseHours,
+      releasesAt: new Date(new Date(booking.period.end).getTime() + cfg.autoReleaseHours * 3_600_000),
       opensAt: new Date(new Date(booking.period.start).getTime() - cfg.selfServeWindowHours * 3_600_000),
       requiredAtHandover: cfg.requiredAtHandover,
     };
@@ -109,6 +110,7 @@ router.get(
       status: deposit.status,
       reason: deposit.releasedReason ?? null,
       settledAt: deposit.releasedAt ?? null,
+      onHold: deposit.releaseHold ? { reason: deposit.releaseHold.reason, at: deposit.releaseHold.at, byHost: deposit.releaseHold.role === 'host' } : null,
       ...plan,
     });
   }),
@@ -138,6 +140,34 @@ router.post(
       booking.hostId,
     );
     sendSuccess(res, { captured: taken });
+  }),
+);
+
+const canStopRelease = async (req: Request, bookingId: string): Promise<'host' | 'staff'> => {
+  const booking = await bookingService.getDoc(bookingId);
+  const p = req.principal!;
+  if (p.permissions.includes('*') || p.permissions.includes('claim:manage')) return 'staff';
+  if (await bookingService.isHostOwner(p.userId, booking.hostId)) return 'host';
+  throw new ForbiddenError('Only the host of this trip or CatoDrive can stop the deposit release');
+};
+
+/** Stop the automatic deposit release, e.g. the car came back damaged. */
+router.post(
+  '/deposits/:bookingId/hold',
+  authenticate,
+  validate({ body: z.object({ reason: z.string().trim().min(5).max(500) }) }),
+  asyncHandler(async (req, res) => {
+    const role = await canStopRelease(req, req.params.bookingId);
+    sendSuccess(res, await depositService.holdRelease(req.params.bookingId, req.principal!.userId, role, req.body.reason));
+  }),
+);
+
+router.delete(
+  '/deposits/:bookingId/hold',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    await canStopRelease(req, req.params.bookingId);
+    sendSuccess(res, await depositService.resumeRelease(req.params.bookingId, req.principal!.userId));
   }),
 );
 

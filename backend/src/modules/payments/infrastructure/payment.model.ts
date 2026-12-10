@@ -37,6 +37,8 @@ export interface PaymentDoc {
   /** Why a deposit was released or captured, and when — dispute evidence. */
   releasedReason?: string;
   releasedAt?: Date;
+  /** A host or operator stopped the automatic release, e.g. to report damage. */
+  releaseHold?: { by: string; role: 'host' | 'staff'; reason: string; at: Date } | null;
   idempotencyKey?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -66,6 +68,7 @@ const schema = new Schema<PaymentDoc>(
     ledgerTxnId: String,
     releasedReason: String,
     releasedAt: Date,
+    releaseHold: { type: new Schema({ by: String, role: String, reason: String, at: Date }, { _id: false }), default: null },
     idempotencyKey: String,
     deletedAt: { type: Date, default: null },
   },
