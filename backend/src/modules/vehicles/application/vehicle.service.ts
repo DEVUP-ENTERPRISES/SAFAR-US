@@ -155,7 +155,7 @@ export class VehicleService implements IVehicleContract {
     const fleetOwned = !!(await userRepository.findById(userId))?.roles?.includes('house_fleet');
     // A Dallas-area car with no delivery spots gets the standard ones, so guests pick a priced spot, never type one in.
     const deliveryLocations =
-      dto.listing.deliveryLocations ?? (isDallasArea(dto.location.lng, dto.location.lat) ? await buildDefaultDeliveryLocations() : undefined);
+      dto.listing.deliveryLocations ?? (isDallasArea(dto.location.lng, dto.location.lat) ? buildDefaultDeliveryLocations() : undefined);
     const listing = { ...dto.listing, cancellationPolicy: await platformCancellationPolicy() };
 
     const vehicle = await VehicleModel.create({
@@ -210,7 +210,7 @@ export class VehicleService implements IVehicleContract {
       .lean<Pick<VehicleDoc, '_id' | 'location' | 'listing'>[]>();
     const due = cars.filter((c) => isDallasArea(c.location?.coordinates?.[0], c.location?.coordinates?.[1]));
     if (!due.length) return 0;
-    const template = await buildDefaultDeliveryLocations();
+    const template = buildDefaultDeliveryLocations();
     for (const c of due) {
       const locations = normaliseDeliveryLocations(template);
       await VehicleModel.updateOne(

@@ -1,15 +1,10 @@
 import type { createVehicleSchema } from '../dto/vehicle.schemas';
-import { mapsProvider } from '../../maps/infrastructure/maps.provider';
-import { logger } from '../../../infrastructure/logging/logger';
 
-/**
- * The fleet's standard delivery spots, each with its own fee, so a guest picks from a real list instead of
- * typing any airport for free. Sub-locations (terminals, counters) are left for the host to add per car.
- */
+// Fixed coordinates: the geocoder cannot find airports by name, and these spots never move.
 const DEFAULT_DELIVERY_TEMPLATE = [
-  { kind: 'airport' as const, name: 'Dallas Love Field Airport', query: 'Dallas Love Field Airport (DAL), Dallas, TX', fee: 7500, minTripDays: 2, accessMethod: 'lockbox' as const, parkingRate: 'hourly' as const },
-  { kind: 'airport' as const, name: 'Dallas/Fort Worth International Airport', query: 'Dallas/Fort Worth International Airport (DFW), TX', fee: 5500, minTripDays: 2, accessMethod: 'lockbox' as const },
-  { kind: 'hotel' as const, name: 'Omni PGA Frisco Resort', query: 'Omni PGA Frisco Resort, Frisco, TX', fee: 10000, minTripDays: 0, accessMethod: 'remote_unlock' as const },
+  { kind: 'airport' as const, name: 'Dallas Love Field Airport', address: '8008 Herb Kelleher Way, Dallas, TX 75235', lat: 32.8439, lng: -96.8497, fee: 7500, minTripDays: 2, accessMethod: 'lockbox' as const, parkingRate: 'hourly' as const },
+  { kind: 'airport' as const, name: 'Dallas/Fort Worth International Airport', address: '2400 Aviation Dr, DFW Airport, TX 75261', lat: 32.8998, lng: -97.0403, fee: 8000, minTripDays: 2, accessMethod: 'lockbox' as const },
+  { kind: 'hotel' as const, name: 'Omni PGA Frisco Resort', address: '4341 PGA Parkway, Frisco, TX 75033', lat: 33.2129, lng: -96.8485, fee: 10000, minTripDays: 0, accessMethod: 'remote_unlock' as const },
 ] as const;
 
 // The standard spots are Dallas-area; a car further than this from DFW does not get them.
@@ -26,22 +21,9 @@ export function isDallasArea(lng?: number, lat?: number): boolean {
 
 type Locations =NonNullable<ReturnType<typeof createVehicleSchema.parse>['listing']['deliveryLocations']>;
 
-/** Geocodes the standard spots once; a spot that can't be found is left out rather than placed wrongly. */
-export async function buildDefaultDeliveryLocations(): Promise<Locations> {
-  const geocoded = await Promise.all(
-    DEFAULT_DELIVERY_TEMPLATE.map(async (t) => {
-      try {
-        const [hit] = await mapsProvider.geocode(t.query);
-        return hit ? { ...t, address: hit.formatted ?? t.query, lat: hit.lat, lng: hit.lng, enabled: true } : null;
-      } catch (err) {
-        logger.warn(`Default delivery geocode failed for "${t.name}": ${(err as Error).message}`);
-        return null;
-      }
-    }),
-  );
-  const located = geocoded.filter((g): g is NonNullable<typeof g> => g !== null).map(({ query: _query, ...loc }) => loc);
+export function buildDefaultDeliveryLocations(): Locations {
   return [
-    ...located,
+    ...DEFAULT_DELIVERY_TEMPLATE.map((t) => ({ ...t, enabled: true })),
     { kind: 'custom', name: 'Custom delivery', address: '', fee: 10000, minTripDays: 0, accessMethod: 'in_person', radiusMiles: 20, enabled: true },
   ] as Locations;
 }

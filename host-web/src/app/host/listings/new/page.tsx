@@ -19,6 +19,7 @@ import { useToast } from '@/components/ui/toast';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { LocationSearch } from '@/features/maps/components/location-search';
+import { PICKUP_PRESETS } from '@/features/maps/pickup-presets';
 import { ColorPicker } from '@/features/vehicles/components/color-picker';
 import { FeaturePicker } from '@/features/vehicles/components/feature-picker';
 import { US_STATES } from '@/lib/data/us-states';
@@ -299,7 +300,8 @@ export default function NewListingPage() {
                 hint={d.city ? `Listed in ${d.city}` : 'Search any address — you are not limited to a fixed list of cities.'}
               >
                 <LocationSearch
-                  placeholder="Start typing an address or city"
+                  presets={PICKUP_PRESETS}
+                  placeholder="Pick an airport or type an address"
                   onPick={(loc) => {
                     setD((prev) => ({
                       ...prev,

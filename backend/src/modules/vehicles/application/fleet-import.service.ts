@@ -97,7 +97,7 @@ export const fleetImportService = {
     const alreadyById = new Map(existing.map((e) => [e.vin, e._id]));
 
     // Geocoded lazily, once, only if a new car actually needs it.
-    let defaultDeliveryLocations: Awaited<ReturnType<typeof buildDefaultDeliveryLocations>> | null = null;
+    let defaultDeliveryLocations: ReturnType<typeof buildDefaultDeliveryLocations> | null = null;
 
     const results: ImportResult[] = [];
 
@@ -179,7 +179,7 @@ export const fleetImportService = {
         dailyPrice = suggestion?.suggested ?? 4500;
       }
 
-      if (!defaultDeliveryLocations) defaultDeliveryLocations = await buildDefaultDeliveryLocations();
+      if (!defaultDeliveryLocations) defaultDeliveryLocations = buildDefaultDeliveryLocations();
 
       const label = `${d.year} ${d.make} ${d.model}${d.trim ? ` ${d.trim}` : ''}`;
       try {
