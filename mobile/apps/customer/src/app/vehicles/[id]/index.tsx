@@ -185,7 +185,7 @@ export default function VehicleScreen() {
 
           <View style={styles.section}>
             <Heading>Payment options</Heading>
-            <InfoItem icon={ClipboardList} title="Pay on secure checkout" detail="You pay on Wheelbase, our booking and insurance partner, after you see the full total." />
+            <InfoItem icon={ClipboardList} title="Pay on secure checkout" detail={v.wheelbaseBooking ? "You pay on Wheelbase, our booking and insurance partner, after you see the full total." : "You see the full total before you pay. Instant Book trips are paid in full and confirmed right away."} />
           </View>
 
           <View style={styles.section}>
@@ -203,7 +203,11 @@ export default function VehicleScreen() {
 
           <View style={styles.section}>
             <Heading>Insurance & protection</Heading>
-            <InfoItem icon={ShieldCheck} title="Every trip is insured" detail="Choose your protection plan at checkout. The refundable security deposit is held at checkout and released after the trip." />
+            {v.wheelbaseBooking ? (
+              <InfoItem icon={ShieldCheck} title="Every trip is insured" detail="Choose your protection plan at checkout. The refundable security deposit is held at checkout and released after the trip." />
+            ) : (
+              <InfoItem icon={ShieldCheck} title="Bring your own insurance" detail="This car is booked on CatoDrive checkout without a protection plan. Your own auto insurance must cover the trip." />
+            )}
           </View>
 
           <View style={styles.section}>

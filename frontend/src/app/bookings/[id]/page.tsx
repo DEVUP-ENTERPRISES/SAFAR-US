@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowLeft, Calendar, MapPin, Shuffle, MessageSquare, Receipt, Car, ShieldCheck, XCircle, Lock, Bell,
+  ArrowLeft, Calendar, CalendarPlus, MapPin, Shuffle, MessageSquare, Receipt, Car, ShieldCheck, XCircle, Lock, Bell,
 } from 'lucide-react';
 import { AuthGuard } from '@/components/layout/auth-guard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,8 +22,13 @@ import { useLocationStreaming } from '@/features/trips/location-streaming';
 import { cn } from '@/lib/utils/cn';
 import { ChatPanel } from '@/features/messaging/chat-panel';
 import { bookingApi } from '@/features/bookings/api';
+import { useCompletePayment } from '@/features/bookings/hooks';
 import { claimsApi } from '@/features/claims/api';
 import { vehicleApi } from '@/features/vehicles/api';
+import { DepositStatus } from '@/features/payments/deposit-status';
+import { DepositCard } from '@/features/payments/deposit-card';
+import { PayNow } from '@/features/payments/pay-now';
+import { ExtendTrip } from '@/features/bookings/components/extend-trip';
 import { IncidentalCharges } from '@/features/bookings/components/incidental-charges';
 import { PickupCode } from '@/features/bookings/components/pickup-code';
 import { DriverManager } from '@/features/bookings/components/driver-manager';
@@ -81,6 +86,15 @@ function BookingDetail({ id }: { id: string }) {
     retry: false,
   });
 
+  const completePayment = useCompletePayment();
+  // Back from a pay-later or bank page: ask the server to check Stripe now rather than waiting for the webhook.
+  const bookingStatus = booking.data?.status;
+  useEffect(() => {
+    if (bookingStatus === 'pending_payment' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paid') === '1') {
+      completePayment.mutate(id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookingStatus, id]);
   const noShow = useMutation({
     mutationFn: () => bookingApi.noShow(id, 'host'),
     onSuccess: () => {
@@ -206,10 +220,22 @@ function BookingDetail({ id }: { id: string }) {
             </div>
 
             {b.status === 'pending_verification' && <BookingReadiness className="mt-4" />}
+            {!onWheelbase && ['paid', 'confirmed', 'in_progress', 'completed'].includes(b.status) && <div className="mt-4"><DepositCard bookingId={id} isGuest /></div>}
+            {b.status === 'pending_payment' && completePayment.data?.outcome === 'checkout' && completePayment.data.clientSecret && (
+              <div className="mt-4 space-y-2 rounded-xl border border-primary/30 p-3">
+                <p className="text-sm font-semibold">Pay to confirm your trip</p>
+                <PayNow clientSecret={completePayment.data.clientSecret} returnPath={`/bookings/${id}?paid=1`} onPaid={() => { completePayment.reset(); window.location.reload(); }} />
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               <Link href={`/vehicles/${b.vehicleId}`}>
                 <Button variant="outline" size="sm">View listing</Button>
               </Link>
+              {b.status === 'pending_payment' && !onWheelbase && (
+                <Button id="pay" size="sm" className="scroll-mt-20" loading={completePayment.isPending} onClick={() => completePayment.mutate(id)}>
+                  Complete payment
+                </Button>
+              )}
               {b.status === 'cancelled_host' && (
                 <Button size="sm" onClick={() => router.push(`/bookings/${id}/rebook`)}>
                   Find a replacement car
@@ -269,7 +295,16 @@ function BookingDetail({ id }: { id: string }) {
       <div className="grid min-w-0 gap-6 lg:grid-cols-3 lg:items-start">
         {/* ── Main column ──────────────────────────────────────────────── */}
         <div className="min-w-0 space-y-6 lg:col-span-2">
+          {!onWheelbase && <DepositStatus bookingId={id} />}
+
           <ExtensionHistory bookingId={id} extensions={b.extensions} />
+
+          {!onWheelbase && ['paid', 'in_progress'].includes(b.status) && (
+            <Card>
+              <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><CalendarPlus className="h-5 w-5 text-primary" /> Extend your trip</CardTitle></CardHeader>
+              <CardContent><ExtendTrip booking={b} /></CardContent>
+            </Card>
+          )}
 
           {/* Post-trip charges, itemised and disputable. */}
           {(b.incidentals?.length ?? 0) > 0 && (

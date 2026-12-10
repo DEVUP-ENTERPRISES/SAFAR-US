@@ -31,6 +31,9 @@ export interface ListingDraft {
   title: string;
   description: string;
   instantBook: boolean;
+  depositRequired: boolean;
+  /** Dollars; empty uses CatoDrive's standard amount. */
+  depositAmount: string;
   cancellationPolicy: 'flexible' | 'moderate' | 'strict';
   dailyPrice: number;
   cleaningFee: number;
@@ -58,7 +61,7 @@ export const INITIAL_LISTING_DRAFT: ListingDraft = {
   transmission: 'automatic', fuelType: 'petrol', seats: 5,
   city: '', address: '', pickupNotes: '', lng: null, lat: null, color: '', doors: 4, features: [],
   vin: '', licensePlate: '', licensePlateState: '', odometerMiles: '', standardsAgreed: false,
-  photos: [], title: '', description: '', instantBook: true, cancellationPolicy: 'moderate',
+  photos: [], title: '', description: '', instantBook: true, depositRequired: true, depositAmount: '', cancellationPolicy: 'moderate',
   dailyPrice: 65, cleaningFee: 0, weekendPct: 20, weeklyDiscountPct: 10, monthlyDiscountPct: 20,
   earlyBirdPct: 5, lastMinutePct: 0,
   deliveryLocations: [],
@@ -160,6 +163,8 @@ export function createListingInput(d: ListingDraft, dailyMiles: number): CreateV
       title: d.title || `${d.make} ${d.model} ${d.year}`,
       description: d.description,
       instantBook: d.instantBook,
+      depositRequired: d.depositRequired,
+      ...(d.depositRequired && Number(d.depositAmount) > 0 ? { depositAmountCents: Math.round(Number(d.depositAmount) * 100) } : {}),
       minTripHours: 24,
       maxTripHours: 24 * 30,
       cancellationPolicy: d.cancellationPolicy,

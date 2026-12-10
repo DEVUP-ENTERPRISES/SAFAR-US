@@ -22,7 +22,7 @@ export interface ProtectionPlan {
 /** A resolved plan with the commission CatoDrive keeps on an insurer's premium. */
 export type ResolvedProtectionPlan = ProtectionPlan & { commissionBps?: number };
 
-const NO_PROTECTION: ProtectionPlan = { code: 'none', label: 'No protection', description: '', pricePerDay: 0 };
+export const NO_PROTECTION: ProtectionPlan = { code: 'none', label: 'No protection', description: '', pricePerDay: 0 };
 
 /** CatoDrive's tiers, plus every insurer plan that may be sold on this car when one is given. */
 export async function listProtectionPlans(vehicle?: PlanVehicle): Promise<ProtectionPlan[]> {

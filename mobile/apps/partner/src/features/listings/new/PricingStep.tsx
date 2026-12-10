@@ -51,6 +51,13 @@ export function PricingStep({ errors }: { errors: Record<string, string> }) {
         <Text style={{ flex: 1 }}>Enable instant booking (guests book without approval)</Text>
         <Switch value={d.instantBook} onValueChange={(v) => set('instantBook', v)} trackColor={{ true: c.primary, false: c.muted }} accessibilityLabel="Instant booking" />
       </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Text style={{ flex: 1 }}>Ask for a refundable security deposit at pickup</Text>
+        <Switch value={d.depositRequired} onValueChange={(v) => set('depositRequired', v)} trackColor={{ true: c.primary, false: c.muted }} accessibilityLabel="Ask for a security deposit" />
+      </View>
+      {d.depositRequired ? (
+        <Input label="Deposit amount ($)" hint="Leave empty to use CatoDrive’s standard amount." keyboardType="number-pad" value={d.depositAmount} onChangeText={(t) => set('depositAmount', t.replace(/[^0-9]/g, ''))} />
+      ) : null}
     </View>
   );
 }

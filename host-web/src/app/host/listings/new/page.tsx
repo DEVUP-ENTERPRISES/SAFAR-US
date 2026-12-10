@@ -456,6 +456,15 @@ export default function NewListingPage() {
                 <input type="checkbox" checked={d.instantBook} onChange={(e) => set('instantBook', e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" />
                 Enable instant booking (guests book without approval)
               </label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" checked={d.depositRequired} onChange={(e) => set('depositRequired', e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" />
+                Ask for a refundable security deposit at pickup
+              </label>
+              {d.depositRequired && (
+                <Field label="Deposit amount ($)" hint="Leave empty to use CatoDrive’s standard amount." className="sm:col-span-2">
+                  <Input type="number" min={0} step="1" value={d.depositAmount} onChange={(e) => set('depositAmount', e.target.value)} />
+                </Field>
+              )}
             </div>
           )}
 
@@ -568,6 +577,7 @@ export default function NewListingPage() {
               <Row label="VIN" value={d.vin || 'Not set'} />
               <Row label="Daily price" value={`$${d.dailyPrice}`} />
               <Row label="Instant book" value={d.instantBook ? 'Yes' : 'No'} />
+              <Row label="Security deposit" value={d.depositRequired ? (Number(d.depositAmount) > 0 ? `$${d.depositAmount}` : 'Standard amount') : 'No'} />
               {/* Anything still missing, with a link back to the step that owns it. */}
               {allBlockers.length > 0 && (
                 <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3">

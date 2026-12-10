@@ -836,7 +836,7 @@ const schema = new Schema<PlatformConfigDoc>(
     serviceFee: {
       bps: { type: Number, default: 0 }, // off until an admin sets it
       maxCents: { type: Number, default: 0 }, // 0 = uncapped
-      flatCents: { type: Number, default: 250 }, // $2.50 per booking
+      flatCents: { type: Number, default: 499 }, // $4.99 per booking
     },
     tax: {
       bps: { type: Number, default: 0 },

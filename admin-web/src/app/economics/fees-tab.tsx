@@ -38,11 +38,11 @@ export function FeesTab({ draft, set }: TabProps) {
               onChange={(e) => set((d) => { d.serviceFee.bps = toBps(e.target.value); })}
             />
           </Field>
-          <Field label="Flat fee per booking ($)" hint="Added to every new booking, on top of the percent. Extensions do not pay it again.">
+          <Field label="Platform fee per booking ($)" hint="Flat fee added to every new CatoDrive-checkout booking, on top of the percent. Extensions do not pay it again.">
             <Input
               type="number"
               min={0}
-              step="0.25"
+              step="0.01"
               value={(draft.serviceFee.flatCents ?? 0) / 100}
               onChange={(e) => set((d) => { d.serviceFee.flatCents = Math.round(Number(e.target.value) * 100); })}
             />

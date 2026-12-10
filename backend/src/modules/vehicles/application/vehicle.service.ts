@@ -241,13 +241,12 @@ export class VehicleService implements IVehicleContract {
   }
 
   /** Tells the car page up front whether the car can be booked, and whether checkout happens on Wheelbase. */
-  private async bookingMode(v: VehicleDoc, listed: boolean): Promise<{ bookable: boolean; wheelbaseBooking: { rentalId: number | null } | null }> {
+  private async bookingMode(v: VehicleDoc, listed: boolean): Promise<{ bookable: boolean; wheelbaseBooking: { rentalId: number } | null }> {
     const { isInsuredForBooking, wheelbaseInsuranceService } = await import('../../insurance/application/wheelbase-insurance.service');
-    const [{ insurance }, viaWheelbase] = await Promise.all([platformConfigService.get(), wheelbaseInsuranceService.booksThroughWheelbase()]);
-    const rentalId = v.wheelbase?.rentalId ?? null;
+    const [{ insurance }, viaWheelbase] = await Promise.all([platformConfigService.get(), wheelbaseInsuranceService.carBooksOnWheelbase(v.wheelbase)]);
     return {
-      bookable: listed && isInsuredForBooking(v.wheelbase, insurance.requireApproved) && (!viaWheelbase || rentalId !== null),
-      wheelbaseBooking: viaWheelbase ? { rentalId } : null,
+      bookable: listed && isInsuredForBooking(v.wheelbase, insurance.requireApproved),
+      wheelbaseBooking: viaWheelbase ? { rentalId: v.wheelbase!.rentalId } : null,
     };
   }
 
@@ -738,6 +737,7 @@ export class VehicleService implements IVehicleContract {
       currency: v.pricing.currency,
       dailyPrice: v.pricing.dailyPrice, // deposit is sized off this
       bookable: v.status === 'listed' && v.verificationStatus === 'verified',
+      wheelbase: v.wheelbase ? { rentalId: v.wheelbase.rentalId ?? null, live: v.wheelbase.live } : null,
     };
   }
 

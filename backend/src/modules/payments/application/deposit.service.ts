@@ -2,6 +2,7 @@ import { PaymentModel } from '../infrastructure/payment.model';
 import { PaymentMethodModel } from '../infrastructure/payment-method.model';
 import { paymentMethodService } from './payment-method.service';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
+import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
 import { paymentGateway } from '../infrastructure/gateway.provider';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { trustScoreService } from '../../risk/application/trust-score.service';
@@ -38,8 +39,11 @@ export class DepositService {
   async amountFor(dailyPrice: number, currency: string, guestId?: string, bookingId?: string): Promise<Money> {
     const cfg = await platformConfigService.get();
     if (bookingId && (await BookingModel.exists({ _id: bookingId, 'depositWaiver.at': { $exists: true } }))) return { amount: 0, currency };
+    const carDeposit = bookingId ? await this.carDeposit(bookingId) : null;
+    // The host chose not to ask for a deposit on this car.
+    if (carDeposit?.required === false) return { amount: 0, currency };
     const scaled = Math.round((dailyPrice * cfg.deposit.multiplierBps) / 10000);
-    let amount = Math.min(Math.max(scaled, cfg.deposit.minCents), cfg.deposit.maxCents);
+    let amount = carDeposit?.amountCents ? carDeposit.amountCents : Math.min(Math.max(scaled, cfg.deposit.minCents), cfg.deposit.maxCents);
 
     // Reputation actually does something: a proven guest carries a smaller hold,
     // a Gold guest none at all. The discount is applied after the clamp so a
@@ -54,6 +58,14 @@ export class DepositService {
       }
     }
     return { amount, currency };
+  }
+
+  /** The host's deposit choice for the car on this booking. */
+  async carDeposit(bookingId: string): Promise<{ required: boolean; amountCents?: number } | null> {
+    const b = await BookingModel.findById(bookingId).select('vehicleId').lean<{ vehicleId?: string }>();
+    if (!b?.vehicleId) return null;
+    const v = await VehicleModel.findById(b.vehicleId).select('listing.depositRequired listing.depositAmountCents').lean<{ listing?: { depositRequired?: boolean; depositAmountCents?: number } }>();
+    return v ? { required: v.listing?.depositRequired !== false, amountCents: v.listing?.depositAmountCents || undefined } : null;
   }
 
   async isEnabled(): Promise<boolean> {

@@ -181,16 +181,17 @@ describe('what guests and hosts see', () => {
   const insuredCar = (id: string, insuranceState?: string, hostId = TEST_HOST_ID) =>
     VehicleModel.collection.insertOne({
       _id: id as never, status: 'listed', verificationStatus: 'verified', hostId, deletedAt: null,
-      year: 2024, make: 'Buick', model: 'Envista', pricing: { dailyPrice: 50 },
+      year: 2024, make: 'Buick', model: 'Envista', pricing: { dailyPrice: 50, currency: 'USD' },
+      listing: { instantBook: true, cancellationPolicy: 'flexible', minTripHours: 1, maxTripHours: 720 },
       location: { type: 'Point', coordinates: [-96.8, 32.78], city: 'Dallas', state: 'TX' },
       ...(insuranceState ? { wheelbase: { rentalId: 1, name: 'Car', linkedBy: 'admin', insuranceState, found: true, syncedAt: new Date() } } : {}),
     });
 
-  it('guests only see the cars they could book, and see every car once the rule is off', async () => {
+  it('guests only see the cars they could book (unlinked cars book on CatoDrive checkout), and see every car once the rule is off', async () => {
     await insuredCar('approved', 'approved');
     await insuredCar('pending', 'pending');
     await insuredCar('unlinked');
-    expect((await searchService.recommendFor('nobody')).map((v) => v._id)).toEqual(['approved']);
+    expect((await searchService.recommendFor('nobody')).map((v) => v._id).sort()).toEqual(['approved', 'unlinked']);
 
     insuranceCfg = { requireApproved: false };
     expect((await searchService.recommendFor('nobody')).map((v) => v._id).sort()).toEqual(['approved', 'pending', 'unlinked']);
@@ -203,13 +204,13 @@ describe('what guests and hosts see', () => {
     expect(await vehicleService.getForViewer(undefined, 'pending')).toMatchObject({ bookable: false });
   });
 
-  it('the car page says checkout is on Wheelbase while that is switched on, and a car with no Wheelbase listing cannot be booked', async () => {
+  it('the car page says checkout is on Wheelbase for a linked car, and on CatoDrive for a car with no Wheelbase listing', async () => {
     await insuredCar('approved', 'approved');
     await insuredCar('unlinked');
     const on = jest.spyOn(wheelbaseInsuranceService, 'booksThroughWheelbase').mockResolvedValue(true);
     insuranceCfg = { requireApproved: false };
     expect(await vehicleService.getForViewer(undefined, 'approved')).toMatchObject({ bookable: true, wheelbaseBooking: { rentalId: 1 } });
-    expect(await vehicleService.getForViewer(undefined, 'unlinked')).toMatchObject({ bookable: false, wheelbaseBooking: { rentalId: null } });
+    expect(await vehicleService.getForViewer(undefined, 'unlinked')).toMatchObject({ bookable: true, wheelbaseBooking: null });
     expect(JSON.stringify(await vehicleService.getForViewer(undefined, 'approved'))).not.toContain('dealerId');
 
     on.mockResolvedValue(false);
@@ -231,6 +232,21 @@ describe('what guests and hosts see', () => {
     expect(await BookingModel.countDocuments()).toBe(0);
   });
 
+  it('a car with no Wheelbase listing books on CatoDrive checkout only once the guest confirms their own insurance', async () => {
+    await insuredCar('unlinked');
+    const real = await platformConfigService.get();
+    jest.spyOn(platformConfigService, 'get').mockImplementation(async () => ({
+      ...real,
+      booking: { ...real.booking, guestBookingsEnabled: true },
+      insurance: { ...real.insurance, wheelbaseDealerId: '1' },
+    }));
+    jest.spyOn(wheelbaseInsuranceService, 'booksThroughWheelbase').mockResolvedValue(true);
+    const start = new Date(Date.now() + 72 * HOUR).toISOString();
+    const end = new Date(Date.now() + 96 * HOUR).toISOString();
+    await expect(bookingService.create('g', { vehicleId: 'unlinked', start, end } as never)).rejects.toMatchObject({ code: 'OWN_INSURANCE_REQUIRED' });
+    expect(await BookingModel.countDocuments()).toBe(0);
+  });
+
   it('a host sees only its own cars, each with its status', async () => {
     await insuredCar('mine-ok', 'approved');
     await insuredCar('mine-unlinked');
@@ -238,7 +254,7 @@ describe('what guests and hosts see', () => {
     const r = await wheelbaseInsuranceService.forHost(TEST_HOST_ID);
     expect(r.cars.map((c) => [c.id, c.insurance, c.bookable]).sort()).toEqual([
       ['mine-ok', 'approved', true],
-      ['mine-unlinked', 'not_linked', false],
+      ['mine-unlinked', 'not_linked', true],
     ]);
   });
 

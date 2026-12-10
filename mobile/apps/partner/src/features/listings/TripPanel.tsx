@@ -26,6 +26,16 @@ export function TripPanel({ vehicle, onSave, saving }: { vehicle: Vehicle; onSav
         </View>
         <Switch value={form.instantBook} onValueChange={(v) => setForm((f) => ({ ...f, instantBook: v }))} trackColor={{ true: c.primary, false: c.muted }} accessibilityLabel="Instant Book" />
       </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="label">Ask for a security deposit</Text>
+          <Text variant="caption" tone="muted">A refundable hold on the guest’s card at pickup, released after the trip if there are no charges.</Text>
+        </View>
+        <Switch value={form.depositRequired} onValueChange={(v) => setForm((f) => ({ ...f, depositRequired: v }))} trackColor={{ true: c.primary, false: c.muted }} accessibilityLabel="Ask for a security deposit" />
+      </View>
+      {form.depositRequired ? (
+        <Input label="Deposit amount ($)" hint="Leave empty to use CatoDrive’s standard amount for this car." keyboardType="number-pad" value={form.depositAmount} onChangeText={(t) => setForm((f) => ({ ...f, depositAmount: t.replace(/[^0-9]/g, '') }))} />
+      ) : null}
       <Input label="Minimum trip (hours)" hint="As low as 1 hour for quick, local trips." keyboardType="number-pad" value={form.minHours} onChangeText={set('minHours')} />
       <Input label="Maximum trip (days)" keyboardType="number-pad" value={form.maxDays} onChangeText={set('maxDays')} />
       <Input label="Turnaround (days)" hint="Buffer kept free after each trip" keyboardType="number-pad" value={form.turnaround} onChangeText={set('turnaround')} />

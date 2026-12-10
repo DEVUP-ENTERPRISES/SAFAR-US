@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Lock, ShieldCheck } from 'lucide-react-native';
 import {
@@ -100,7 +100,9 @@ function Book() {
   }
   const v = vehicle.data;
   if (vehicle.isError || !v) return <Screen header={<ScreenHeader title="Book" onBack={() => router.back()} />}><ErrorState message="We couldn't load this car." onRetry={() => void vehicle.refetch()} /></Screen>;
-  if (!v.wheelbaseBooking?.rentalId || v.bookable === false) {
+  // Cars not on Wheelbase book through CatoDrive checkout.
+  if (v.bookable !== false && !v.wheelbaseBooking?.rentalId) return <Redirect href={`/vehicles/${id}/checkout`} />;
+  if (v.bookable === false) {
     return (
       <Screen header={<ScreenHeader title="Book" subtitle={`${v.year} ${v.make} ${v.model}`} onBack={() => router.back()} />}>
         <Card>

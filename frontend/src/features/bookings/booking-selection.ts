@@ -51,7 +51,7 @@ export function tripDays(start: string, end: string): number | undefined {
 }
 
 /** The quote and booking request for these choices; the wallet only applies to Instant Book. */
-export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instantBook: boolean; termsVersion?: string }): QuoteInput {
+export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instantBook: boolean; termsVersion?: string; ownInsuranceConfirmed?: boolean }): QuoteInput {
   return {
     vehicleId,
     start: localToIso(c.start),
@@ -62,6 +62,7 @@ export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instan
     useWallet: c.payWithWallet && ctx.instantBook,
     payWith: c.payOther ? ('other' as const) : undefined,
     acceptedTermsVersion: ctx.termsVersion,
+    ...(ctx.ownInsuranceConfirmed ? { ownInsuranceConfirmed: true } : {}),
     delivery:
       c.deliveryMode && c.deliveryAddress.trim()
         ? {

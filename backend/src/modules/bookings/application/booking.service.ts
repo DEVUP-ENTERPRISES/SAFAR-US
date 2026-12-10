@@ -227,10 +227,6 @@ export class BookingService {
     if (bookingCfg.guestBookingsEnabled === false) {
       throw new ConflictError(bookingCfg.guestBookingsPausedMessage || 'We’re not taking new bookings right now. Please check back soon.', 'BOOKINGS_PAUSED');
     }
-    // Wheelbase collects the money and carries the insurance, so while it is switched on every trip books through /wheelbase/bookings.
-    if (await wheelbaseInsuranceService.booksThroughWheelbase()) {
-      throw new ConflictError('Please book this car from its page.', 'BOOK_ON_WHEELBASE');
-    }
 
     // Namespaced by guest so one user's key can never match, or read, another user's booking.
     const scopedKey = idempotencyKey ? `${guestId}:${idempotencyKey}` : undefined;
@@ -255,6 +251,13 @@ export class BookingService {
     const { start, end } = this.parsePeriod(dto.start, dto.end);
     const vehicle = await vehicleService.getForBooking(dto.vehicleId);
     if (!vehicle.bookable) throw new ConflictError('Vehicle is not bookable', 'NOT_BOOKABLE');
+    // A car linked to Wheelbase is paid and insured there, so it books through /wheelbase/bookings only.
+    if (await wheelbaseInsuranceService.carBooksOnWheelbase(vehicle.wheelbase)) {
+      throw new ConflictError('Please book this car from its page.', 'BOOK_ON_WHEELBASE');
+    }
+    if (!vehicle.wheelbase?.rentalId && !dto.ownInsuranceConfirmed) {
+      throw new ConflictError('Please confirm you have your own car insurance for this trip.', 'OWN_INSURANCE_REQUIRED');
+    }
 
     // Legal gate: never let a paying trip start on a car whose insurance or
     // registration has lapsed. The hourly compliance sweep pauses such cars, but
@@ -323,6 +326,10 @@ export class BookingService {
     const { verificationCutoffHours } = (await platformConfigService.get()).booking;
     if (!eligibility.eligible && start.getTime() - verificationCutoffHours * HOUR_MS <= Date.now()) {
       throw new ConflictError('This trip starts soon, so please verify your ID before booking. It takes about two minutes, and we’ll bring you right back.', 'IDENTITY_REQUIRED');
+    }
+    // Instant Book charges the full amount at booking, so the guest is verified first rather than paying for a trip they may not clear.
+    if (!eligibility.eligible && vehicle.instantBook) {
+      throw new ConflictError('Please verify your ID before booking. It takes about two minutes, and we’ll bring you right back.', 'IDENTITY_REQUIRED');
     }
     // The car's insurance must cover this trip: approved in Wheelbase (when required) and the driver old enough.
     await wheelbaseInsuranceService.assertInsurable(dto.vehicleId, guestId, start);
@@ -400,7 +407,8 @@ export class BookingService {
     // request the host approves, protecting hosts from unvetted instant trips.
     // Proven guests instant-book as normal.
     const trustPerks = await trustScoreService.perks(guestId);
-    const effectiveInstant = vehicle.instantBook && trustPerks.instantBookEligible;
+    // A verified guest paying in full up front is vetted enough to skip host approval.
+    const effectiveInstant = vehicle.instantBook && (trustPerks.instantBookEligible || eligibility.eligible);
 
     // Reserve the slot BEFORE talking to the gateway (prevents double-booking
     // during the payment round-trip). Roll back on any downstream failure.

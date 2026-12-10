@@ -30,7 +30,7 @@ describe('a CATO Plus member quote', () => {
     const guest = await pricingService.quote({ vehicleId: 'v1', start, end, guestId: 'plain-guest' });
     const member = await pricingService.quote({ vehicleId: 'v1', start, end, guestId: 'member' });
 
-    expect(guest.serviceFee.amount).toBe(250);
+    expect(guest.serviceFee.amount).toBe(499);
     expect(member.serviceFee.amount).toBe(0);
     expect(member.discount.amount).toBe(Math.round(guest.base.amount * 0.1));
     expect(member.total.amount).toBeLessThan(guest.total.amount);

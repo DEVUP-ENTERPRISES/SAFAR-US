@@ -212,4 +212,6 @@ export interface QuoteInput {
   /** The Terms & Conditions version the guest accepted. Required by the booking
    *  create endpoint (a booking is a contract); ignored by the quote endpoint. */
   acceptedTermsVersion?: string;
+  /** CatoDrive checkout: the guest confirms their own car insurance covers the trip. */
+  ownInsuranceConfirmed?: boolean;
 }

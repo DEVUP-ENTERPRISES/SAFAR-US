@@ -1,0 +1,470 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { ShieldCheck, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { useToast } from '@/components/ui/toast';
+import { ApiError } from '@/lib/api/types';
+import { cn } from '@/lib/utils/cn';
+import { formatClock, formatMoney, kmToMiles, perKmToPerMile } from '@/lib/utils/format';
+import { useAuthStore } from '@/features/auth/store';
+import { usePlatformConfig, describeCancellation, leadMinutes } from '@/features/platform/config';
+import { DisclosureNote } from '@/features/legal/disclosure-note';
+import { DailyPrice, MemberBanner, ProBadge } from '@/features/subscriptions/member-ui';
+import { useMembership } from '@/features/subscriptions/hooks';
+import { walletApi } from '@/features/wallet/api';
+import { AddCard } from '@/features/payments/add-card';
+import { PayNow } from '@/features/payments/pay-now';
+import { confirmCardPayment } from '@/features/payments/confirm-payment';
+import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
+import { TripDatesField } from '@/features/vehicles/components/trip-dates-field';
+import type { Vehicle } from '@/features/vehicles/types';
+import { useQuote, useCreateBooking } from '../hooks';
+import { saveDraft, takeDraft } from '../booking-draft';
+import { bookingInput, canQuote as canQuoteChoices, type BookingChoices } from '../booking-selection';
+
+const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+
+type DeliveryMode = BookingChoices['deliveryMode'];
+
+/** CatoDrive checkout for cars not on Wheelbase: card payment, no protection plans, the guest drives on their own insurance. */
+export function OwnBookPanel({ v, dates, onDatesChange }: {
+  v: Vehicle;
+  dates: { start: string; end: string };
+  onDatesChange: (d: { start: string; end: string }) => void;
+}) {
+  const id = v._id;
+  const router = useRouter();
+  const toast = useToast();
+  const status = useAuthStore((s) => s.status);
+  const platformCfg = usePlatformConfig();
+  const membership = useMembership();
+  const quote = useQuote();
+  const createBooking = useCreateBooking();
+
+  const [start, setStart] = useState(dates.start ? `${dates.start}T10:00` : '');
+  const [end, setEnd] = useState(dates.end ? `${dates.end}T10:00` : '');
+  const [addOnCodes, setAddOnCodes] = useState<string[]>([]);
+  const [payWithWallet, setPayWithWallet] = useState(false);
+  const [payOther, setPayOther] = useState(false);
+  const [checkout, setCheckout] = useState<{ bookingId: string; clientSecret: string } | null>(null);
+  const [agreedTerms, setAgreedTerms] = useState(false);
+  const [ownInsurance, setOwnInsurance] = useState(false);
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('');
+  const [deliveryLocationId, setDeliveryLocationId] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [flightNumber, setFlightNumber] = useState('');
+  const [terminal, setTerminal] = useState('');
+  const [arrivesAt, setArrivesAt] = useState('');
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  // Dates picked on the page's calendar flow in; times picked here are kept.
+  useEffect(() => {
+    if (dates.start && dates.start !== start.slice(0, 10)) setStart(`${dates.start}T${start.slice(11, 16) || '10:00'}`);
+    if (dates.end && dates.end !== end.slice(0, 10)) setEnd(`${dates.end}T${end.slice(11, 16) || '10:00'}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dates.start, dates.end]);
+
+  // Back from sign-in or account setup: restore what the guest had chosen.
+  useEffect(() => {
+    const draft = takeDraft(id);
+    if (!draft) return;
+    setStart(draft.start);
+    setEnd(draft.end);
+    setAddOnCodes(draft.addOnCodes ?? []);
+    setPayWithWallet(!!draft.payWithWallet);
+    setDeliveryMode((draft.deliveryMode as DeliveryMode) || '');
+    setDeliveryAddress(draft.deliveryAddress ?? '');
+    setFlightNumber(draft.flightNumber ?? '');
+    setTerminal(draft.terminal ?? '');
+    setArrivesAt(draft.arrivesAt ?? '');
+    setCouponCode(draft.couponCode ?? '');
+    setAppliedCoupon(draft.couponCode ?? '');
+    toast({ tone: 'success', title: 'Picked up where you left off', description: 'Your dates and options are still here - check them and book.' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const wallet = useQuery({ queryKey: ['wallet', 'balance'], queryFn: () => walletApi.balance(), enabled: status === 'authenticated' });
+
+  const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
+  const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance });
+  const canQuote = canQuoteChoices(choices);
+  const draft = () => saveDraft({ vehicleId: id, start, end, addOnCodes, protectionPlan: 'none', payWithWallet, deliveryMode, deliveryAddress, flightNumber, terminal, arrivesAt, couponCode: appliedCoupon });
+
+  // The price recalculates by itself whenever anything that changes it changes.
+  const quoteKey = JSON.stringify([start, end, appliedCoupon, addOnCodes, deliveryMode, deliveryLocationId, deliveryAddress.trim(), flightNumber.trim(), terminal, arrivesAt]);
+  useEffect(() => {
+    if (!canQuote) return;
+    const t = setTimeout(() => {
+      quote.mutate(selection(), {
+        onError: (err) => {
+          // A promo that cannot be used must not hide the price: drop it, say why, and price without it.
+          if (appliedCoupon && err instanceof ApiError && err.details?.some((d) => d.field === 'couponCode')) {
+            setCouponError(err.message);
+            setAppliedCoupon('');
+          }
+        },
+      });
+    }, 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteKey, canQuote]);
+
+  const proceed = async () => {
+    let b;
+    try {
+      b = await createBooking.mutateAsync(selection());
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'PROFILE_INCOMPLETE') {
+        draft();
+        createBooking.reset();
+        router.push(`/account/setup?next=${encodeURIComponent(`/vehicles/${id}`)}`);
+      }
+      if (err instanceof ApiError && err.code === 'IDENTITY_REQUIRED') {
+        draft();
+        createBooking.reset();
+        toast({ tone: 'info', title: 'Verify your ID to book this trip', description: err.message });
+        router.push(`/account/verify-identity?next=${encodeURIComponent(`/vehicles/${id}`)}`);
+      }
+      return;
+    }
+    if (b.requiresPayment && b.clientSecret) {
+      setCheckout({ bookingId: b._id, clientSecret: b.clientSecret });
+      return;
+    }
+    if (b.requiresAction && b.clientSecret) {
+      const ok = await confirmCardPayment(b.clientSecret);
+      if (!ok) toast({ tone: 'error', title: 'Your bank did not approve the payment', description: 'The trip is held. Try again from your bookings, or use another card.' });
+    }
+    toast({ tone: 'success', title: 'Have a safe journey', description: 'All the best from CatoDrive.' });
+    router.push(`/bookings?highlight=${b._id}`);
+  };
+
+  const book = async () => {
+    if (status !== 'authenticated') {
+      draft();
+      return router.push(`/login?next=${encodeURIComponent(`/vehicles/${id}`)}`);
+    }
+    if (!agreedTerms || !ownInsurance) return;
+    await proceed();
+  };
+
+  const toggleAddOn = (code: string) => setAddOnCodes((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
+  const applyCoupon = () => { setCouponError(null); setAppliedCoupon(couponCode.trim()); };
+  const pickDates = (s2: string, e2: string) => {
+    setStart(s2);
+    setEnd(e2);
+    if (s2 && e2) onDatesChange({ start: s2.slice(0, 10), end: e2.slice(0, 10) });
+  };
+
+  const activeDeliveryLocations = (v.listing.deliveryLocations ?? []).filter((l) => l.enabled);
+  const cheapestDeliveryFee = activeDeliveryLocations.length ? Math.min(...activeDeliveryLocations.map((l) => l.fee)) : 0;
+  const picked = activeDeliveryLocations.find((l) => l.id === deliveryLocationId);
+  const days = start && end ? Math.max(1, Math.ceil((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000)) : undefined;
+  const cancelTerms = describeCancellation(v.listing.cancellationPolicy, platformCfg.data);
+  const signedIn = status === 'authenticated';
+
+  return (
+    <div className="space-y-6">
+      <span className="flex items-baseline gap-1">
+        <DailyPrice amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
+        <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
+      </span>
+
+      <div className="rounded-xl border border-border bg-card">
+        <TripDatesField
+          start={start}
+          end={end}
+          earliest={new Date(Date.now() + leadMinutes(platformCfg.data, v.listing?.advanceNoticeHours ?? 0) * 60_000)}
+          onChange={pickDates}
+        />
+        <div className="p-3">
+          <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Pickup &amp; return</label>
+          <div className="truncate text-sm font-medium">{v.location.address || v.location.city}</div>
+        </div>
+      </div>
+
+      {activeDeliveryLocations.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Delivery</p>
+            {picked && picked.fee > 0 ? (
+              <span className="text-xs text-muted-foreground">+{formatMoney({ amount: picked.fee, currency: v.pricing.currency })}</span>
+            ) : !picked && cheapestDeliveryFee > 0 ? (
+              <span className="text-xs text-muted-foreground">from {formatMoney({ amount: cheapestDeliveryFee, currency: v.pricing.currency })}</span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => { setDeliveryLocationId(''); setDeliveryMode(''); setDeliveryAddress(''); }}
+              className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', deliveryLocationId === '' ? 'border-primary bg-primary/10 text-primary' : 'border-border')}
+            >
+              Pick up myself
+            </button>
+            {activeDeliveryLocations.map((loc) => (
+              <button
+                key={loc.id}
+                type="button"
+                onClick={() => {
+                  setDeliveryLocationId(loc.id);
+                  setDeliveryMode(loc.kind === 'custom' ? 'home' : loc.kind);
+                  setDeliveryAddress(loc.kind === 'custom' ? '' : loc.address || loc.name);
+                }}
+                className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', deliveryLocationId === loc.id ? 'border-primary bg-primary/10 text-primary' : 'border-border')}
+              >
+                {loc.name}
+              </button>
+            ))}
+          </div>
+          {picked && (
+            <div className="space-y-2">
+              {picked.minTripDays > 0 && !!days && days < picked.minTripDays && (
+                <p className="text-xs font-medium text-destructive">{picked.name} delivery needs a trip of at least {picked.minTripDays} days.</p>
+              )}
+              {picked.kind === 'custom' && (
+                <Input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder={`Delivery address (within ${picked.radiusMiles ?? 20} miles)`} />
+              )}
+              {picked.kind === 'airport' && (
+                <>
+                  <DisclosureNote ids={['airport']} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input value={flightNumber} onChange={(e) => setFlightNumber(e.target.value.toUpperCase())} placeholder="Flight no. (AA123)" />
+                    <Input value={terminal} onChange={(e) => setTerminal(e.target.value)} placeholder="Terminal (opt.)" />
+                  </div>
+                  <label className="block text-xs font-medium text-muted-foreground">
+                    Flight lands {start ? `on ${new Date(start).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : ''} at
+                    <Select
+                      className="mt-1"
+                      value={arrivesAt ? arrivesAt.slice(11, 16) : ''}
+                      onChange={(e) => setArrivesAt(e.target.value && start ? `${start.slice(0, 10)}T${e.target.value}` : '')}
+                    >
+                      <option value="">Choose landing time</option>
+                      {LANDING_TIMES.map((t) => <option key={t} value={t}>{formatClock(t)}</option>)}
+                    </Select>
+                  </label>
+                  <p className="text-xs text-muted-foreground">Your host meets your flight. If it’s delayed, your pickup window moves with it.</p>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {v.addOns && v.addOns.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-medium">Extras</p>
+          {v.addOns.map((a) => (
+            <label key={a.code} className="flex cursor-pointer items-center justify-between gap-2 text-sm">
+              <span className="flex items-center gap-2">
+                <input type="checkbox" checked={addOnCodes.includes(a.code)} onChange={() => toggleAddOn(a.code)} className="accent-[hsl(var(--primary))]" />
+                {a.label}
+              </span>
+              <span className="tabular-nums text-muted-foreground">
+                {formatMoney({ amount: a.amount, currency: v.pricing.currency })}{a.priceType === 'per_day' ? '/day' : ''}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold text-muted-foreground">Promo code</label>
+        <div className="flex gap-2">
+          <Input value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} placeholder="Optional" className="h-10" />
+          <Button variant="outline" className="shrink-0" type="button" disabled={!couponCode.trim() || couponCode.trim() === appliedCoupon} loading={quote.isPending && !!appliedCoupon} onClick={applyCoupon}>
+            {appliedCoupon && couponCode.trim() === appliedCoupon ? 'Applied' : 'Apply'}
+          </Button>
+        </div>
+        {couponError && <p role="alert" className="text-xs text-destructive">{couponError}</p>}
+      </div>
+
+      <MemberBanner />
+
+      {!canQuote && (
+        <p className="rounded-lg border border-dashed border-border p-3 text-center text-sm text-muted-foreground">
+          {start && end ? 'Add the delivery details to see your total.' : 'Pick your dates to see the total.'}
+        </p>
+      )}
+      {canQuote && quote.isPending && !quote.data && (
+        <div className="space-y-2 rounded-lg border border-border p-3" aria-busy="true">
+          {[0, 1, 2].map((i) => <div key={i} className="h-4 animate-pulse rounded bg-muted" />)}
+        </div>
+      )}
+      {quote.isError && !couponError && (
+        <p role="alert" className="text-sm text-destructive">{quote.error instanceof ApiError ? quote.error.message : 'We could not price this trip. Please try again.'}</p>
+      )}
+      {quote.isError && quote.error instanceof ApiError && quote.error.code === 'NOT_AVAILABLE' && start && end && (
+        <WatchDatesButton vehicleId={id} start={start} end={end} signedIn={signedIn} />
+      )}
+      {quote.data && canQuote && (
+        <div className={cn('space-y-1.5 rounded-lg border border-border p-3 text-sm transition-opacity', quote.isPending && 'opacity-60')} aria-live="polite">
+          <Row label={`${quote.data.days} ${quote.data.days === 1 ? 'day' : 'days'}`} value={formatMoney(quote.data.base)} />
+          {quote.data.delivery?.amount > 0 && <Row label="Delivery" value={formatMoney(quote.data.delivery)} />}
+          {quote.data.selectedAddOns?.map((a) => <Row key={a.code} label={a.label} value={formatMoney(a.amount)} />)}
+          {quote.data.serviceFee?.amount > 0 && <Row label="Platform fee" value={formatMoney(quote.data.serviceFee)} />}
+          {quote.data.serviceFee?.amount === 0 && membership.benefits?.waiveServiceFee && <Row label="Platform fee" value="Waived · PRO" />}
+          {quote.data.discount.amount > 0 && <Row label="Discount" value={`−${formatMoney(quote.data.discount)}`} />}
+          {quote.data.tax?.amount > 0 && <Row label="Taxes" value={formatMoney(quote.data.tax)} />}
+          <div className="mt-2 flex justify-between border-t border-border pt-2 font-semibold tabular-nums">
+            <span>Total</span><span>{formatMoney(quote.data.total)}</span>
+          </div>
+          <div className="space-y-1 pt-1 text-xs text-muted-foreground">
+            {v.mileageLimit?.perDayKm ? (
+              <p>
+                {kmToMiles(v.mileageLimit.perDayKm * quote.data.days).toLocaleString()} miles included
+                {v.mileageLimit.overageFeePerKm ? ` · ${formatMoney({ amount: perKmToPerMile(v.mileageLimit.overageFeePerKm), currency: v.pricing.currency })}/mile after` : ''}
+              </p>
+            ) : null}
+            {(() => {
+              const rule = platformCfg.data?.cancellation?.[v.listing.cancellationPolicy];
+              if (!rule || !start) return null;
+              const deadline = new Date(new Date(start).getTime() - rule.fullBeforeHours * 3_600_000);
+              return deadline.getTime() > Date.now() ? (
+                <p className="font-medium text-success">
+                  Free cancellation until {deadline.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                </p>
+              ) : null;
+            })()}
+          </div>
+          {quote.data.memberSavings && quote.data.memberSavings.amount > 0 && (
+            <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-warning/15 px-2.5 py-1.5 text-label font-semibold text-warning">
+              <ProBadge /> You save {formatMoney(quote.data.memberSavings)} on this trip
+            </p>
+          )}
+          {quote.data.memberOffer && (
+            <Link href="/membership" className="mt-3 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm transition-colors hover:border-primary/60">
+              <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+              <span className="min-w-0">
+                Save <span className="font-semibold">{formatMoney(quote.data.memberOffer.savings)}</span> on this trip with {quote.data.memberOffer.planName}
+                <span className="block text-xs text-muted-foreground">${(quote.data.memberOffer.monthlyCents / 100).toFixed(0)}/month, cancel any time</span>
+              </span>
+            </Link>
+          )}
+        </div>
+      )}
+
+      {quote.data && v.listing.instantBook && signedIn && (wallet.data?.balance ?? 0) > 0 && (() => {
+        const bal = wallet.data!.balance;
+        const applied = Math.min(bal, quote.data.total.amount);
+        const remaining = quote.data.total.amount - (payWithWallet ? applied : 0);
+        return (
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+            <input type="checkbox" checked={payWithWallet} onChange={(e) => setPayWithWallet(e.target.checked)} className="mt-0.5 accent-[hsl(var(--primary))]" />
+            <span className="flex-1">
+              <span className="font-medium">Pay with CatoDrive Wallet</span>
+              <span className="ms-1 text-muted-foreground">({formatMoney({ amount: bal, currency: quote.data.total.currency })} available)</span>
+              {payWithWallet && (
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {formatMoney({ amount: applied, currency: quote.data.total.currency })} from wallet
+                  {remaining > 0 && <> · {formatMoney({ amount: remaining, currency: quote.data.total.currency })} on card</>}
+                </span>
+              )}
+            </span>
+          </label>
+        );
+      })()}
+      {platformCfg.data?.checkout?.otherMethodsEnabled && v.listing.instantBook && signedIn && (
+        <div className="grid grid-cols-2 gap-2 text-sm" role="radiogroup" aria-label="How to pay">
+          {[
+            { other: false, title: 'Saved card', sub: 'One tap' },
+            { other: true, title: 'Other ways', sub: 'Apple Pay, Google Pay, Klarna, Cash App…' },
+          ].map((o) => (
+            <button key={o.title} type="button" role="radio" aria-checked={payOther === o.other} onClick={() => setPayOther(o.other)}
+              className={cn('rounded-xl border p-3 text-start transition-colors', payOther === o.other ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40')}>
+              <span className="block font-semibold">{o.title}</span>
+              <span className="block text-xs text-muted-foreground">{o.sub}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {checkout && (
+        <div className="space-y-2 rounded-xl border border-primary/30 p-3">
+          <p className="text-sm font-semibold">Pay to confirm your trip</p>
+          <PayNow clientSecret={checkout.clientSecret} returnPath={`/bookings/${checkout.bookingId}?paid=1`} onPaid={() => router.push(`/bookings?highlight=${checkout.bookingId}`)} />
+        </div>
+      )}
+      {createBooking.isError && (
+        createBooking.error instanceof ApiError && (createBooking.error.code === 'PAYMENT_METHOD_REQUIRED' || createBooking.error.code === 'CARD_DECLINED') ? (
+          <div className="space-y-3 rounded-xl border border-border p-3">
+            <p className={cn('text-sm font-medium', createBooking.error.code === 'CARD_DECLINED' && 'text-destructive')}>{createBooking.error.message}</p>
+            {createBooking.error.code === 'CARD_DECLINED' && <p className="text-xs text-muted-foreground">Use another card:</p>}
+            <AddCard onSaved={() => { createBooking.reset(); void book(); }} />
+          </div>
+        ) : (
+          <p role="alert" className="text-sm text-destructive">{createBooking.error instanceof ApiError ? createBooking.error.message : 'We could not book this trip. Please try again.'}</p>
+        )
+      )}
+
+      {signedIn && (
+        <div className="space-y-2">
+          <div className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
+            <p>
+              <span className="font-semibold">Bring your own car insurance.</span>{' '}
+              <span className="text-muted-foreground">This trip does not include a protection plan. Your own auto insurance must cover you while you drive this car.</span>
+            </p>
+          </div>
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+            <input type="checkbox" checked={ownInsurance} onChange={(e) => setOwnInsurance(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]" />
+            <span>I confirm I have my own valid car insurance that covers me on this trip.</span>
+          </label>
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+            <input type="checkbox" checked={agreedTerms} onChange={(e) => setAgreedTerms(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]" />
+            <span>
+              I have read, understood and agree with the{' '}
+              <a href={platformCfg.data?.legal?.privacyUrl || '/privacy'} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">privacy policy</a>{' '}
+              and all other{' '}
+              <a href={platformCfg.data?.legal?.termsUrl || '/terms'} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">terms and conditions</a>{' '}
+              of CatoDrive Inc. I also agree to receive communication via email, phone, etc. as and when required during the rental period or till any billing/incident issues are resolved.
+            </span>
+          </label>
+        </div>
+      )}
+
+      <Button
+        className="w-full rounded-xl py-6 text-base font-bold"
+        size="lg"
+        disabled={!quote.data || !canQuote || quote.isPending || (signedIn && (!agreedTerms || !ownInsurance))}
+        loading={createBooking.isPending}
+        onClick={book}
+      >
+        {!signedIn ? 'Sign in to book' : v.listing.instantBook ? 'Book and pay now' : 'Request to book'}
+      </Button>
+      <p className="text-center text-sm font-medium text-muted-foreground">
+        {v.listing.instantBook ? 'Instant book: you pay the full amount now and your trip is confirmed right away.' : 'You won’t be charged until the host accepts.'}
+      </p>
+      <p className="text-center text-xs text-muted-foreground">
+        {v.listing.depositRequired === false
+          ? 'No security deposit on this car.'
+          : v.listing.depositAmountCents
+            ? `A refundable ${formatMoney({ amount: v.listing.depositAmountCents, currency: v.pricing.currency })} security deposit is held on your card at pickup and released after the trip.`
+            : 'A refundable security deposit is held on your card at pickup and released after the trip.'}
+      </p>
+      {v.insurance?.minRenterAge ? (
+        <p className="text-center text-xs text-muted-foreground">Drivers must be {v.insurance.minRenterAge} or older.</p>
+      ) : null}
+
+      <div className="mt-4 border-t border-border pt-4">
+        <p className="text-sm font-medium">{cancelTerms.title} cancellation</p>
+        <p className="mt-0.5 text-label text-muted-foreground">{cancelTerms.detail || 'Refunds follow the host’s cancellation policy.'}</p>
+      </div>
+      <DisclosureNote ids={['pricing']} />
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between text-muted-foreground">
+      <span>{label}</span><span className="tabular-nums text-foreground">{value}</span>
+    </div>
+  );
+}

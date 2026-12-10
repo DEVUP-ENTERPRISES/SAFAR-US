@@ -28,6 +28,7 @@ import { PhotoLightbox } from '@/features/vehicles/components/photo-lightbox';
 import { useSearchBar, keepFuture, localStamp } from '@/features/search/search-store';
 import { reviewsApi } from '@/features/reviews/api';
 import { WheelbaseBookPanel, type TripDates } from '@/features/wheelbase/wheelbase-book-panel';
+import { OwnBookPanel } from '@/features/bookings/components/own-book-panel';
 import { wheelbaseApi, takenDays } from '@/features/wheelbase/api';
 
 
@@ -551,9 +552,12 @@ export default function VehicleDetailPage() {
               className="mx-auto block h-1.5 w-11 rounded-full bg-muted-foreground/30 transition-colors hover:bg-muted-foreground/50"
             />
           </div>
-          {v.wheelbaseBooking?.rentalId && v.bookable !== false ? (
+          {v.bookable === false ? null : v.wheelbaseBooking?.rentalId ? (
             <WheelbaseBookPanel bare vehicleId={v._id} advanceNoticeHours={v.listing?.advanceNoticeHours ?? 0} dates={trip} onDatesChange={setTrip} />
           ) : (
+            <OwnBookPanel v={v} dates={trip} onDatesChange={setTrip} />
+          )}
+          {v.bookable === false && (
             <div role="status" className="space-y-2">
               <p className="flex items-center gap-2 font-semibold"><CalendarX2 className="h-5 w-5 text-muted-foreground" aria-hidden />Not bookable right now</p>
               <p className="text-sm text-muted-foreground">This car can’t take new trips at the moment. Pick another car, or check back soon.</p>
@@ -577,7 +581,7 @@ export default function VehicleDetailPage() {
             <DailyPrice amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-xl font-bold" />
             <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
           </div>
-          <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">Taxes and protection at checkout</p>
+          <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">{v.wheelbaseBooking ? "Taxes and protection at checkout" : "Taxes and fees at checkout"}</p>
         </div>
         {/* Always opens the sheet - never books straight from here. The guest
             has to see what they are agreeing to and what it costs. */}

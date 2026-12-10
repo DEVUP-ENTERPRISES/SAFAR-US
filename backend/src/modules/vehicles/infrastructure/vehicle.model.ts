@@ -155,6 +155,10 @@ export interface VehicleDoc {
     title: string;
     description: string;
     instantBook: boolean;
+    /** Host's choice: hold a security deposit on this car's trips. Unset counts as yes. */
+    depositRequired?: boolean;
+    /** Host's fixed deposit in cents; unset uses the platform's formula. */
+    depositAmountCents?: number;
     minTripHours: number;
     /**
      * Days kept free after a trip ends, for cleaning, refuelling or servicing.
@@ -323,6 +327,8 @@ const schema = new Schema<VehicleDoc>(
       title: { type: String, required: true },
       description: { type: String, default: '' },
       instantBook: { type: Boolean, default: false },
+      depositRequired: { type: Boolean, default: true },
+      depositAmountCents: { type: Number, min: 0, max: 1_000_000 },
       minTripHours: { type: Number, default: 24 },
       turnaroundDays: { type: Number, default: 0, min: 0, max: 7 },
       maxTripHours: { type: Number, default: 24 * 30 },

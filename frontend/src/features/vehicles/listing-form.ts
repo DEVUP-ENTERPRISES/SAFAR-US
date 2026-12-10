@@ -26,6 +26,9 @@ export function fmtRange(from: string, to: string): string {
 
 export interface TripPrefsForm {
   instantBook: boolean;
+  depositRequired: boolean;
+  /** Dollars; empty uses CatoDrive's standard amount. */
+  depositAmount: string;
   minHours: string;
   maxDays: string;
   turnaround: string;
@@ -37,6 +40,8 @@ export function tripPrefsForm(v: Vehicle): TripPrefsForm {
   const l = v.listing;
   return {
     instantBook: !!l?.instantBook,
+    depositRequired: l?.depositRequired !== false,
+    depositAmount: l?.depositAmountCents ? String(l.depositAmountCents / 100) : '',
     minHours: String(l?.minTripHours ?? 24),
     // Max trip length is in days; hosts do not need hour precision for how long a trip can run.
     maxDays: String(Math.max(1, Math.round((l?.maxTripHours ?? 720) / 24))),
@@ -51,6 +56,8 @@ export function tripPrefsPatch(f: TripPrefsForm, dailyMiles: number): Record<str
   return {
     listing: {
       instantBook: f.instantBook,
+      depositRequired: f.depositRequired,
+      depositAmountCents: f.depositRequired && Number(f.depositAmount) > 0 ? Math.round(Number(f.depositAmount) * 100) : null,
       minTripHours: Math.min(720, Math.max(1, Number(f.minHours) || 1)),
       maxTripHours: Math.max(1, Number(f.maxDays) || 1) * 24,
       turnaroundDays: Math.min(7, Math.max(0, Number(f.turnaround) || 0)),

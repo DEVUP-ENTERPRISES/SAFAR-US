@@ -12,6 +12,8 @@ export interface VehicleForBooking {
   /** Minor units — the security deposit is sized off this. */
   dailyPrice: number;
   bookable: boolean;
+  /** Set when the car is linked to a Wheelbase listing; such cars book through Wheelbase checkout. */
+  wheelbase?: { rentalId?: number | null; live?: boolean } | null;
 }
 
 export interface IVehicleContract {

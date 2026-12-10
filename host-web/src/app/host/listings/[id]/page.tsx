@@ -707,6 +707,26 @@ function TripPanel({ vehicle, onSave, saving }: { vehicle: Vehicle; onSave: Save
         />
       </label>
 
+      <label className="flex items-center justify-between gap-4">
+        <span>
+          <span className="block text-sm font-medium">Ask for a security deposit</span>
+          <span className="block text-xs text-muted-foreground">
+            A refundable hold on the guest’s card at pickup, released after the trip if there are no charges.
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          checked={form.depositRequired}
+          onChange={(e) => setForm((p) => ({ ...p, depositRequired: e.target.checked }))}
+          className="h-5 w-5 shrink-0 accent-[var(--primary)]"
+        />
+      </label>
+      {form.depositRequired && (
+        <Field label="Deposit amount ($)" hint="Leave empty to use CatoDrive’s standard amount for this car.">
+          <Input type="number" min={0} step="1" value={form.depositAmount} onChange={(e) => setForm((p) => ({ ...p, depositAmount: e.target.value }))} />
+        </Field>
+      )}
+
       <div className="grid grid-cols-2 gap-3">
         <Field label="Minimum trip (hours)" hint="As low as 1 hour for quick, local trips.">
           <Input type="number" min={1} max={720} value={minHours} onChange={(e) => setMinHours(e.target.value)} />

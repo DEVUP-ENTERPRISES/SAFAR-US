@@ -23,6 +23,8 @@ export interface CreateVehicleInput {
     title: string;
     description: string;
     instantBook: boolean;
+    depositRequired?: boolean;
+    depositAmountCents?: number;
     minTripHours: number;
     maxTripHours: number;
     cancellationPolicy: 'flexible' | 'moderate' | 'strict';

@@ -55,6 +55,8 @@ export interface Vehicle {
     title: string;
     description: string;
     instantBook: boolean;
+    depositRequired?: boolean;
+    depositAmountCents?: number | null;
     minTripHours: number;
     maxTripHours: number;
     turnaroundDays?: number;

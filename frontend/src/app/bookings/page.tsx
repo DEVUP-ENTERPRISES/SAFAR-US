@@ -82,6 +82,11 @@ function BookingsList() {
                 {formatMoney(b.priceBreakdown.total)}
               </button>
               <div className="flex items-center gap-1">
+                {b.status === 'pending_payment' && b.paymentProvider !== 'wheelbase' && (
+                  <Button size="sm" onClick={() => router.push(`/bookings/${b._id}#pay`)}>
+                    Complete payment
+                  </Button>
+                )}
                 {b.status === 'paid' && !hostOnlyStart && (
                   <Button size="sm" loading={startTrip.isPending} onClick={() => startTrip.mutate(b._id)}>
                     Start trip

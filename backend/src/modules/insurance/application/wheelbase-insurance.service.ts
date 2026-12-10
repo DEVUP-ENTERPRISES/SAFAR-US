@@ -43,7 +43,14 @@ export function insuranceStatusOf(wb?: WheelbaseLink | null): InsuranceStatus {
 /** The booking rule, shared by checkout, pickup, search and the car page. */
 export function isInsuredForBooking(wb: WheelbaseLink | null | undefined, requireApproved: boolean): boolean {
   if (wb?.live === false) return false;
+  // A car with no Wheelbase listing books on CatoDrive checkout, where the guest drives on their own insurance.
+  if (!onWheelbase(wb)) return true;
   return !requireApproved || wb?.insuranceState === 'approved';
+}
+
+/** Whether a car is linked to a Wheelbase listing; linked cars book through Wheelbase checkout, the rest through ours. */
+export function onWheelbase(wb: { rentalId?: number | null } | null | undefined): boolean {
+  return wb?.rentalId != null;
 }
 
 const norm = (s?: string) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -424,6 +431,11 @@ export const wheelbaseInsuranceService = {
   },
 
   /** Whether new trips book through Wheelbase checkout: switched on by admin, with a dealer and an API key set. */
+  /** Whether this car's trips book through Wheelbase checkout: Wheelbase is switched on and the car is linked. */
+  async carBooksOnWheelbase(wb: { rentalId?: number | null } | null | undefined): Promise<boolean> {
+    return onWheelbase(wb) && (await this.booksThroughWheelbase());
+  },
+
   async booksThroughWheelbase(): Promise<boolean> {
     if (!wheelbaseApiConfigured()) return false;
     const { insurance } = await platformConfigService.get();
@@ -433,7 +445,9 @@ export const wheelbaseInsuranceService = {
   /** Added to every guest-facing car query so guests only see cars the booking rule would accept. */
   async guestVisibleFilter(): Promise<Record<string, unknown>> {
     const { insurance } = await platformConfigService.get();
-    return { 'wheelbase.live': { $ne: false }, ...(insurance?.requireApproved ? { 'wheelbase.insuranceState': 'approved' } : {}) };
+    // Unlinked cars book on CatoDrive checkout, so the Wheelbase approval rule only filters linked ones.
+    const approved = { $and: [{ $or: [{ 'wheelbase.rentalId': { $in: [null] } }, { 'wheelbase.insuranceState': 'approved' }] }] };
+    return { 'wheelbase.live': { $ne: false }, ...(insurance?.requireApproved ? approved : {}) };
   },
 
   /** The insurance rules at booking and at handover: the car must be approved (when required) and the driver old enough for its cover, by the verified ID's date of birth or else the profile's, at pickup. */
@@ -442,7 +456,7 @@ export const wheelbaseInsuranceService = {
     const car = await VehicleModel.findById(vehicleId).select('wheelbase').lean<Pick<VehicleDoc, 'wheelbase'>>();
     const wb = car?.wheelbase;
 
-    if (!isInsuredForBooking(wb, insurance.requireApproved)) {
+    if (!car || !isInsuredForBooking(wb, insurance.requireApproved)) {
       throw new ConflictError('This car isn’t available to book right now. Please choose another car.', 'INSURANCE_NOT_APPROVED');
     }
     const minAge = wb?.minRenterAge;

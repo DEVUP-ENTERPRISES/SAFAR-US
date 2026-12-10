@@ -22,6 +22,7 @@ export function ReviewStep({ minPhotos, createError }: { minPhotos: number; crea
           <KeyValue label="VIN" value={d.vin || 'Not set'} />
           <KeyValue label="Daily price" value={`$${d.dailyPrice}`} />
           <KeyValue label="Instant book" value={d.instantBook ? 'Yes' : 'No'} />
+          <KeyValue label="Security deposit" value={d.depositRequired ? (Number(d.depositAmount) > 0 ? `$${d.depositAmount}` : 'Standard amount') : 'No'} />
         </View>
       </Card>
       {blockers.length > 0 ? (

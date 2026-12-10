@@ -205,6 +205,10 @@ function assertTrip(start: string, end: string): void {
 /** Turns a Wheelbase refusal into words a guest can act on; anything unexpected stays a generic upstream error. */
 export function guestError(err: unknown, fallback: string): never {
   if (err instanceof WheelbaseApiError && err.status >= 400 && err.status < 500 && err.status !== 401 && err.status !== 403) {
+    // Wheelbase's default pickup time for today has gone by; say what to do instead.
+    if (/pickup time has already passed/i.test(err.upstreamMessage)) {
+      throw new ConflictError('Same-day pickup has closed for today on this car. Please choose tomorrow or a later date.', 'SAME_DAY_CLOSED');
+    }
     throw new ConflictError(err.upstreamMessage || fallback, 'WHEELBASE_REFUSED');
   }
   if (err instanceof WheelbaseApiError || err instanceof ExternalServiceError) {

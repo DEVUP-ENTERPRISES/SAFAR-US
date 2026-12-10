@@ -98,9 +98,14 @@ router.get(
       req.principal!.userId,
       tripEnd && !Number.isNaN(tripEnd.getTime()) ? tripEnd : undefined,
     );
-    // While every trip books through Wheelbase, its checkout checks the licence, so guests aren't sent through ours too.
+    // Wheelbase checkout checks the licence for linked cars; given a car that is not linked, ours does.
     const { wheelbaseInsuranceService } = await import('../../insurance/application/wheelbase-insurance.service');
-    const licenceBy = (await wheelbaseInsuranceService.booksThroughWheelbase()) ? 'wheelbase' : 'catodrive';
+    let viaWheelbase = await wheelbaseInsuranceService.booksThroughWheelbase();
+    if (viaWheelbase && typeof req.query.vehicleId === 'string') {
+      const car = await vehicleService.getForBooking(req.query.vehicleId).catch(() => null);
+      if (car) viaWheelbase = await wheelbaseInsuranceService.carBooksOnWheelbase(car.wheelbase);
+    }
+    const licenceBy = viaWheelbase ? 'wheelbase' : 'catodrive';
     const result = licenceBy === 'wheelbase' ? eligibilityService.withoutLicence(evaluated) : evaluated;
     sendSuccess(res, {
       ...result,

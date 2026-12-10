@@ -204,7 +204,7 @@ export class PlatformConfigService {
         exitSeparateApprover: true,
         ...(doc.assetPartner ?? {}),
       },
-      serviceFee: { bps: 0, maxCents: 0, flatCents: 250, ...(doc.serviceFee ?? {}) },
+      serviceFee: { bps: 0, maxCents: 0, flatCents: 499, ...(doc.serviceFee ?? {}) },
       tax: { bps: 0, ...(doc.tax ?? {}) },
       pricing: { earlyBirdMinDaysAhead: 30, lastMinuteMaxHoursAhead: 48, maxHostDiscountBps: 8000, ...(doc.pricing ?? {}) },
       cancellation: {
