@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/lib/api/types';
 import { cn } from '@/lib/utils/cn';
 import { useAuthStore } from '@/features/auth/store';
+import { BookingHelp } from '@/features/contact/booking-help';
 import { usePlatformConfig, leadMinutes, bookingsOpen } from '@/features/platform/config';
 import { TripDatesField } from '@/features/vehicles/components/trip-dates-field';
 import { accountApi } from '@/features/account/api';
@@ -289,6 +290,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDat
       <Button className="w-full" size="lg" disabled={!open.open || !q || taken || tooShort || quote.isFetching || (!!terms?.termsVersion && !agreed) || (status === 'authenticated' && !detailsReady)} loading={book.isPending} onClick={onBook}>
         {status === 'authenticated' ? 'Book this car' : 'Sign in to book'}
       </Button>
+      <BookingHelp vehicleId={vehicleId} start={start} end={end} problem={book.isError ? err(book.error) : quote.isError ? err(quote.error) : undefined} />
 
       <div className="space-y-2 text-xs text-muted-foreground">
         <p className="flex gap-2"><Lock className="h-3.5 w-3.5 shrink-0" />Next, on Wheelbase, our booking and insurance partner: choose your protection, pay, sign the rental agreement and confirm your driver’s license.</p>

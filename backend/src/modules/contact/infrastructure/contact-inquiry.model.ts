@@ -8,7 +8,7 @@ import { uuid } from '../../../shared/utils/uuid';
  * general) is a durable, admin-visible record, not something that only ever
  * lives in an inbox. No login required.
  */
-export const CONTACT_INTERESTS = ['asset_partner', 'investor', 'corporate', 'website_info', 'general', 'other'] as const;
+export const CONTACT_INTERESTS = ['asset_partner', 'investor', 'corporate', 'website_info', 'booking_help', 'general', 'other'] as const;
 export type ContactInterest = (typeof CONTACT_INTERESTS)[number];
 export type ContactStatus = 'new' | 'responded';
 

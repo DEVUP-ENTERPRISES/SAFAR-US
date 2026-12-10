@@ -25,6 +25,7 @@ import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
 import { TripDatesField } from '@/features/vehicles/components/trip-dates-field';
 import type { Vehicle } from '@/features/vehicles/types';
 import { useQuote, useCreateBooking } from '../hooks';
+import { BookingHelp } from '@/features/contact/booking-help';
 import { saveDraft, takeDraft } from '../booking-draft';
 import { bookingInput, canQuote as canQuoteChoices, type BookingChoices } from '../booking-selection';
 
@@ -441,6 +442,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
       <p className="text-center text-sm font-medium text-muted-foreground">
         {v.listing.instantBook ? 'Instant book: you pay the full amount now and your trip is confirmed right away.' : 'You won’t be charged until the host accepts.'}
       </p>
+      <BookingHelp vehicleId={id} start={start} end={end} problem={createBooking.error instanceof ApiError ? createBooking.error.message : quote.error instanceof ApiError ? quote.error.message : undefined} />
       <p className="text-center text-xs text-muted-foreground">
         {v.listing.depositRequired === false
           ? 'No security deposit on this car.'

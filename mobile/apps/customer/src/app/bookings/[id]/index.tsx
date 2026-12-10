@@ -207,7 +207,7 @@ function BookingDetail({ id }: { id: string }) {
           {p.delivery?.amount > 0 ? <KeyValue label="Delivery" value={formatMoney(p.delivery)} /> : null}
           {p.addOnsTotal?.amount > 0 ? <KeyValue label="Extras" value={formatMoney(p.addOnsTotal)} /> : null}
           {p.protection?.amount > 0 ? <KeyValue label="Protection" value={formatMoney(p.protection)} /> : null}
-          {p.serviceFee?.amount > 0 ? <KeyValue label="Service fee" value={formatMoney(p.serviceFee)} /> : null}
+          {p.serviceFee?.amount > 0 ? <KeyValue label="Platform fee" value={formatMoney(p.serviceFee)} /> : null}
           {p.discount?.amount > 0 ? <KeyValue label="Discount" value={`−${formatMoney(p.discount)}`} tone="success" /> : null}
           <KeyValue label="Total" value={formatMoney(p.total)} strong />
           <Button title="View full receipt" size="sm" variant="outline" onPress={() => router.push(`/bookings/${id}/receipt`)} />

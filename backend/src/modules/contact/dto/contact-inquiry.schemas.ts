@@ -11,6 +11,18 @@ export const createContactInquirySchema = z.object({
 
 export type CreateContactInquiryDto = z.infer<typeof createContactInquirySchema>;
 
+// A signed-in guest stuck while booking; who they are comes from their account, never the form.
+export const bookingHelpSchema = z.object({
+  vehicleId: z.string().trim().max(64).optional(),
+  start: z.string().trim().max(40).optional(),
+  end: z.string().trim().max(40).optional(),
+  problem: z.string().trim().max(300).optional(),
+  message: z.string().trim().max(1000).optional(),
+  page: z.string().trim().max(200).optional(),
+});
+
+export type BookingHelpDto = z.infer<typeof bookingHelpSchema>;
+
 export const respondContactInquirySchema = z.object({
   notes: z.string().trim().max(1000).optional(),
 });

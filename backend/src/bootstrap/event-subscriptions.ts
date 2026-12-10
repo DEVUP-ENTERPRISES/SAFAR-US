@@ -199,6 +199,17 @@ export function registerEventSubscribers(): void {
     }).catch((err) => logger.warn({ err, bookingId: p.bookingId }, 'deposit reminder failed'));
   });
 
+  eventBus.subscribe(EVENTS.BOOKING_HELP_REQUESTED, async (e) => {
+    const p = e.payload as { id: string; name: string; phone?: string; email?: string; car?: string; problem?: string };
+    await notifyStaff(
+      'support.booking_help',
+      `Call back: ${p.name} needs help booking`,
+      [p.phone ?? p.email, p.car, p.problem].filter(Boolean).join(' · ').slice(0, 300),
+      { inquiryId: p.id, link: `/contact/${p.id}` },
+      'high',
+    );
+  });
+
   eventBus.subscribe(EVENTS.OPS_REQUEST_FAILED, async (e) => {
     const p = e.payload as { code?: string; message?: string; path?: string; method?: string; area?: string; status?: number };
     await notifyStaff(

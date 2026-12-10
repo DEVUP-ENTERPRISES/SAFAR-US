@@ -373,7 +373,7 @@ function BookingDetail({ id }: { id: string }) {
               {p.delivery?.amount > 0 && <Row label="Delivery" value={formatMoney(p.delivery)} />}
               {p.addOnsTotal?.amount > 0 && <Row label="Extras" value={formatMoney(p.addOnsTotal)} />}
               {p.protection?.amount > 0 && <Row label="Protection" value={formatMoney(p.protection)} />}
-              {p.serviceFee?.amount > 0 && <Row label="Service fee" value={formatMoney(p.serviceFee)} />}
+              {p.serviceFee?.amount > 0 && <Row label="Platform fee" value={formatMoney(p.serviceFee)} />}
               {p.discount?.amount > 0 && <Row label="Discount" value={`−${formatMoney(p.discount)}`} />}
               <div className="border-t border-border pt-2.5">
                 <Row label="Total" value={formatMoney(p.total)} strong />

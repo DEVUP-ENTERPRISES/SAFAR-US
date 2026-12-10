@@ -94,6 +94,7 @@ export interface BookingDoc {
     /** The insurance partner covering the trip, and the part of `protection` owed to it. */
     protectionInsurer?: { id: string; name: string; share: MoneyField };
     selectedAddOns?: { code: string; label: string; amount: MoneyField }[];
+    serviceFee?: MoneyField;
     subtotal: MoneyField;
     commission: MoneyField;
     tax: MoneyField;
@@ -293,6 +294,7 @@ const schema = new Schema<BookingDoc>(
       protectionLabel: String,
       protectionInsurer: { _id: false, id: String, name: String, share: moneySchema },
       selectedAddOns: [{ code: String, label: String, amount: moneySchema }],
+      serviceFee: moneySchema,
       subtotal: moneySchema,
       commission: moneySchema,
       tax: moneySchema,

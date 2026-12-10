@@ -3,7 +3,11 @@ import {
   type ContactInquiryDoc,
   type ContactStatus,
 } from '../infrastructure/contact-inquiry.model';
-import type { CreateContactInquiryDto } from '../dto/contact-inquiry.schemas';
+import type { BookingHelpDto, CreateContactInquiryDto } from '../dto/contact-inquiry.schemas';
+import { UserModel } from '../../users/infrastructure/user.model';
+import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
+import { emit } from '../../../shared/events/event-bus';
+import { EVENTS } from '../../../core/events/event-names';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { channelProviders } from '../../notifications/infrastructure/channel.providers';
 import { NotFoundError } from '../../../core/errors/app-error';
@@ -14,6 +18,7 @@ const INTEREST_LABEL: Record<string, string> = {
   investor: 'Investor',
   corporate: 'Corporate Account',
   website_info: 'Website information',
+  booking_help: 'Booking help',
   general: 'General',
   other: 'Other',
 };
@@ -80,6 +85,54 @@ export class ContactInquiryService {
 
     logger.info({ id: doc._id, interest: dto.interest, email: dto.email }, '📬 New contact inquiry');
     return doc.toObject();
+  }
+
+  /** A guest stuck while booking asks us to reach them: their phone and email come from the account, and staff are alerted. */
+  async bookingHelp(userId: string, dto: BookingHelpDto, ctx: { ip?: string; userAgent?: string }): Promise<{ id: string; repeat: boolean }> {
+    // One open request per guest every 10 minutes, so repeated taps don't flood the team.
+    const recent = await ContactInquiryModel.findOne({ submittedByUserId: userId, interest: 'booking_help', status: 'new', createdAt: { $gte: new Date(Date.now() - 10 * 60_000) } }).select('_id').lean<{ _id: string }>();
+    if (recent) return { id: String(recent._id), repeat: true };
+
+    const user = await UserModel.findById(userId).select('firstName lastName email phone').lean<{ firstName?: string; lastName?: string; email?: string; phone?: string }>();
+    if (!user) throw new NotFoundError('User');
+    const car = dto.vehicleId ? await VehicleModel.findById(dto.vehicleId).select('year make model').lean<{ year?: number; make?: string; model?: string }>() : null;
+    const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || 'CatoDrive guest';
+    const carName = car ? `${car.year ?? ''} ${car.make ?? ''} ${car.model ?? ''}`.replace(/\s+/g, ' ').trim() : undefined;
+    const day = (iso?: string) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Chicago' }) : undefined);
+    const dates = dto.start ? `${day(dto.start)}${dto.end ? ` to ${day(dto.end)}` : ''} (Dallas time)` : undefined;
+    const message = [
+      'Needs help booking.',
+      carName && `Car: ${carName}${dto.vehicleId ? ` (${dto.vehicleId})` : ''}`,
+      dates && `Dates: ${dates}`,
+      dto.problem && `What they saw: ${dto.problem}`,
+      dto.message && `Their note: ${dto.message}`,
+      dto.page && `Page: ${dto.page}`,
+    ].filter(Boolean).join('\n');
+
+    const doc = await ContactInquiryModel.create({
+      fullName,
+      email: (user.email ?? `no-email+${userId}@catodrive.invalid`).toLowerCase(),
+      phone: user.phone,
+      interest: 'booking_help',
+      message,
+      status: 'new',
+      submittedByUserId: userId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+
+    const { contact } = await platformConfigService.get();
+    channelProviders.email
+      .send({
+        target: { userId: 'staff', email: contact.notifyEmail },
+        templateKey: 'contact.booking_help',
+        title: `Booking help needed: ${fullName}${user.phone ? `, ${user.phone}` : ''}`,
+        body: `${fullName} (${user.email ?? 'no email'}${user.phone ? `, ${user.phone}` : ''}) asked us to contact them.\n\n${message}\n\nOpen Admin > Contact to mark it handled.`,
+      })
+      .catch((err) => logger.warn({ err: (err as Error).message }, 'booking help staff email failed'));
+    emit(EVENTS.BOOKING_HELP_REQUESTED, String(doc._id), { id: String(doc._id), name: fullName, phone: user.phone, email: user.email, car: carName, problem: dto.problem });
+    logger.info({ id: doc._id, userId }, 'booking help requested');
+    return { id: String(doc._id), repeat: false };
   }
 
   async adminList(opts: { status?: ContactStatus; interest?: string; limit?: number; skip?: number }): Promise<{

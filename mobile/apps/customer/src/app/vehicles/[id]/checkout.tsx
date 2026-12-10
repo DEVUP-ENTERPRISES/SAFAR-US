@@ -9,6 +9,7 @@ import {
 } from '@catodrive/ui';
 import { RequireAuth, openInAppBrowser, webUrl } from '@catodrive/core';
 import { useVehicle } from '@catodrive/core/web/features/vehicles/hooks';
+import { BookingHelp } from '@/features/support/BookingHelp';
 import { useCreateBooking, useQuote } from '@catodrive/core/web/features/bookings/queries';
 import { bookingInput, canQuote, freeCancellationUntil, tripDays, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
 import { walletApi } from '@catodrive/core/web/features/wallet/api';
@@ -159,6 +160,7 @@ function Checkout() {
             onPress={() => void proceed()}
           />
           <Text variant="caption" tone="muted" center>{v.listing.instantBook ? 'Instant book: you pay the full amount now and your trip is confirmed right away.' : 'You won’t be charged until the host accepts.'}</Text>
+          <BookingHelp vehicleId={id} start={choices.start} end={choices.end} problem={createBooking.error instanceof ApiError ? createBooking.error.message : undefined} />
         </>
       }
     >

@@ -41,6 +41,7 @@ export const EVENTS = {
   BOOKING_CANCELLED: 'booking.cancelled',
   BOOKING_EXPIRED: 'booking.expired',
   OPS_REQUEST_FAILED: 'ops.request_failed',
+  BOOKING_HELP_REQUESTED: 'contact.booking_help',
   BOOKING_COMPLETED: 'booking.completed',
   BOOKING_REMINDER: 'booking.reminder',
   BOOKING_RETURN_SOON: 'booking.return_soon',

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { BookingHelp } from '@/features/support/BookingHelp';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Lock, ShieldCheck } from 'lucide-react-native';
 import {
@@ -129,6 +130,7 @@ function Book() {
           {book.isError ? <Text tone="destructive" accessibilityRole="alert">{errText(book.error)}</Text> : null}
           {!open.open ? <Text tone="muted">{open.message}</Text> : null}
           <Button title="Continue to secure checkout" loading={book.isPending} disabled={!canBook} onPress={() => book.mutate()} />
+          <BookingHelp vehicleId={id} start={from} end={to} problem={book.isError ? errText(book.error) : undefined} />
         </View>
       }
     >

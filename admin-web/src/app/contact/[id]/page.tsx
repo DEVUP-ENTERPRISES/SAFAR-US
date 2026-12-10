@@ -20,7 +20,7 @@ interface Inquiry {
   fullName: string;
   email: string;
   phone?: string;
-  interest: 'asset_partner' | 'investor' | 'corporate' | 'website_info' | 'general' | 'other';
+  interest: 'asset_partner' | 'investor' | 'corporate' | 'website_info' | 'booking_help' | 'general' | 'other';
   message: string;
   status: 'new' | 'responded';
   respondedBy?: string;
@@ -31,6 +31,7 @@ interface Inquiry {
 }
 
 const INTEREST_LABEL: Record<string, string> = {
+  booking_help: 'Booking help',
   asset_partner: 'Asset Partner', investor: 'Investor', corporate: 'Corporate', website_info: 'Website information', general: 'General', other: 'Other',
 };
 

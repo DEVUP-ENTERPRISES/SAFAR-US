@@ -56,7 +56,7 @@ export const adminBookingOverviewService = {
       price: pb
         ? {
             days: pb.days, base: pb.base, discount: pb.discount, cleaningFee: pb.cleaningFee, delivery: pb.delivery, addOnsTotal: pb.addOnsTotal,
-            protection: pb.protection, protectionPlan: pb.protectionLabel ?? pb.protectionPlan, serviceFee: (pb as { serviceFee?: typeof pb.tax }).serviceFee, tax: pb.tax, taxTotal: (pb as { taxTotal?: typeof pb.tax }).taxTotal,
+            protection: pb.protection, protectionPlan: pb.protectionLabel ?? pb.protectionPlan, serviceFee: pb.serviceFee, tax: pb.tax, taxTotal: (pb as { taxTotal?: typeof pb.tax }).taxTotal,
             total: pb.total, hostEarnings: pb.hostEarnings, commission: pb.commission,
           }
         : null,
