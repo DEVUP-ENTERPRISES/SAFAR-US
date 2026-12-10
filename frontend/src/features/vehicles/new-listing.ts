@@ -95,7 +95,7 @@ export function listingStepErrors(d: ListingDraft, step: number, minPhotos: numb
   }
   if (step === 1) {
     // A listing with no coordinates cannot be searched.
-    if (d.lng === null || d.lat === null) e.location = 'Pick a pickup location from the suggestions';
+    if (d.lng === null || d.lat === null) e.location = 'Choose an airport or an address from the list';
     else if (!d.city.trim()) e.location = 'That address has no city — pick a more specific one';
   }
   if (step === 2 && d.photos.length < minPhotos) {

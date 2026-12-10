@@ -301,6 +301,7 @@ export default function NewListingPage() {
               >
                 <LocationSearch
                   presets={PICKUP_PRESETS}
+                  autoResolve
                   placeholder="Pick an airport or type an address"
                   onPick={(loc) => {
                     setD((prev) => ({
