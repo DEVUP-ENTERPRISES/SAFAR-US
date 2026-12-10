@@ -59,7 +59,7 @@ export const VehicleCard = memo(function VehicleCard({ vehicle, width }: { vehic
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <View style={{ flex: 1 }}>
-            <Text variant="heading" numberOfLines={2}>{vehicle.make} {vehicle.model}</Text>
+            <Text variant="heading" numberOfLines={1}>{vehicle.make} {vehicle.model}</Text>
             <Text variant="caption" tone="muted" numberOfLines={1}>{vehicle.year} · {vehicle.location.city || '-'}</Text>
           </View>
           <VehicleRating vehicle={vehicle} />
