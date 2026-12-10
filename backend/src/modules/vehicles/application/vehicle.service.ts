@@ -230,11 +230,12 @@ export class VehicleService implements IVehicleContract {
   /** The full document for the owning host; everyone else gets the public projection. */
   async getForViewer(viewer: { userId: string; permissions: string[] } | undefined, vehicleId: string): Promise<VehicleDoc> {
     const v = await this.getById(vehicleId);
+    const listed = v.status === 'listed' && v.verificationStatus === 'verified';
     if (viewer) {
       const host = await hostService.getByUserId(viewer.userId);
-      if (host && host._id === v.hostId) return v;
+      // The owner previewing their car sees the same booking panel a guest would.
+      if (host && host._id === v.hostId) return { ...v, ...(await this.bookingMode(v, listed)) } as VehicleDoc;
     }
-    const listed = v.status === 'listed' && v.verificationStatus === 'verified';
     // A car off the marketplace stays visible only to people with a reason: staff, its fleet's staff, and guests who booked it.
     if (!listed && !(viewer && (await this.hasReasonToSee(viewer, v)))) throw new NotFoundError('Vehicle');
     return { ...toPublicVehicle(v), ...(await this.bookingMode(v, listed)) } as VehicleDoc;
