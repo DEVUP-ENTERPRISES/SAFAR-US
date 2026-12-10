@@ -58,6 +58,20 @@ export default function NewListingPage() {
   const notify = useToast();
   const [d, setD] = useState<Draft>(initial);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
+  const deliveryTouched = useRef(false);
+
+  // Pre-fills the standard airport spots for the pickup area; never overwrites spots the host has edited.
+  const fillDefaultDelivery = (lat: number, lng: number) =>
+    vehicleApi
+      .deliveryDefaults(lat, lng)
+      .then((spots) =>
+        setD((prev) => {
+          const untouched = !deliveryTouched.current && prev.deliveryLocations.every((l) => l.id.startsWith('default-'));
+          if (prev.deliveryLocations.length && !untouched) return prev;
+          return { ...prev, deliveryLocations: spots.map((s, i) => ({ ...s, id: `default-${i}-${Date.now()}` })) };
+        }),
+      )
+      .catch(() => undefined);
 
   // Restore whatever was in progress - refresh, back button, or a closed tab.
   // Runs once, before the first save effect can overwrite it.
@@ -311,6 +325,7 @@ export default function NewListingPage() {
                       city: loc.city || prev.city,
                       address: loc.label,
                     }));
+                    void fillDefaultDelivery(loc.lat, loc.lng);
                   }}
                 />
               </Field>
@@ -449,7 +464,7 @@ export default function NewListingPage() {
               <p className="text-sm text-muted-foreground">Offer delivery to earn more — each location can have its own fee.</p>
               <DeliveryLocationsEditor
                 value={d.deliveryLocations}
-                onChange={(next) => set('deliveryLocations', next)}
+                onChange={(next) => { deliveryTouched.current = true; set('deliveryLocations', next); }}
                 home={d.lat != null && d.lng != null ? { lat: d.lat, lng: d.lng, address: d.address, city: d.city } : undefined}
               />
 

@@ -8,10 +8,11 @@ import { useListingDraft } from './draft-store';
 export function DeliveryStep({ errors, dailyMiles }: { errors: Record<string, string>; dailyMiles: number }) {
   const d = useListingDraft((s) => s.draft);
   const set = useListingDraft((s) => s.set);
+  const setDelivery = useListingDraft((s) => s.setDelivery);
   return (
     <View style={{ gap: space.md }}>
       <Text tone="muted">Offer delivery to earn more - each location can have its own fee.</Text>
-      <DeliveryLocationsEditor value={d.deliveryLocations} onChange={(next) => set('deliveryLocations', next)} home={d.lat != null ? { address: d.address, city: d.city } : undefined} />
+      <DeliveryLocationsEditor value={d.deliveryLocations} onChange={setDelivery} home={d.lat != null ? { address: d.address, city: d.city } : undefined} />
       <Text variant="label">Extras you offer</Text>
       {Object.entries(ADDON_PRESETS).map(([code, a]) => (
         <Checkbox

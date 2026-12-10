@@ -18,6 +18,7 @@ import { authorize } from '../../../shared/middleware/authorize';
 import { validate } from '../../../shared/middleware/validate';
 import { sendCreated, sendSuccess } from '../../../shared/http/api-response';
 import { photoMatchService } from '../../ai/application/photo-match.service';
+import { defaultDeliveryFor } from '../application/default-delivery';
 import {
   createVehicleSchema,
   updateVehicleSchema,
@@ -50,6 +51,16 @@ router.get(
 
 // Smart Price AI — market-based daily price suggestion for hosts.
 /** Listing requirements the UI enforces client-side — single source of truth. */
+// The standard delivery spots for a pickup point, so the listing wizard can show them pre-filled.
+router.get(
+  '/delivery-defaults',
+  authenticate,
+  validate({ query: z.object({ lat: z.coerce.number().min(-90).max(90), lng: z.coerce.number().min(-180).max(180) }) }),
+  asyncHandler(async (req, res) => {
+    sendSuccess(res, defaultDeliveryFor(Number(req.query.lng), Number(req.query.lat)) ?? []);
+  }),
+);
+
 router.get(
   '/requirements',
   asyncHandler(async (_req, res) => {

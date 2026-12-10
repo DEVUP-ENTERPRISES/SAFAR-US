@@ -137,6 +137,7 @@ export const vehicleApi = {
       false,
     ),
   myVehicles: () => api.get<Vehicle[]>('/vehicles/me/list'),
+  deliveryDefaults: (lat: number, lng: number) => api.get<Omit<DeliveryLocation, 'id'>[]>('/vehicles/delivery-defaults', { lat, lng }),
   create: (input: CreateVehicleInput) => api.post<Vehicle>('/vehicles', input),
   submit: (id: string) => api.post<Vehicle>(`/vehicles/${id}/submit`),
   updatePricing: (id: string, patch: Record<string, unknown>) =>

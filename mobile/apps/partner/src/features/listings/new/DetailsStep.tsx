@@ -10,13 +10,17 @@ export function DetailsStep({ errors }: { errors: Record<string, string> }) {
   const d = useListingDraft((s) => s.draft);
   const set = useListingDraft((s) => s.set);
   const patch = useListingDraft((s) => s.patch);
+  const fillDefaultDelivery = useListingDraft((s) => s.fillDefaultDelivery);
   return (
     <View style={{ gap: space.md }}>
       <LocationSearch
         label="Where guests pick it up *"
         hint={errors.location ?? (d.city ? `Listed in ${d.city}` : 'Search any address - you are not limited to a fixed list of cities.')}
         placeholder="Start typing an address or city"
-        onPick={(loc) => patch((prev) => ({ ...prev, lat: loc.lat, lng: loc.lng, city: loc.city || prev.city, address: loc.label }))}
+        onPick={(loc) => {
+          patch((prev) => ({ ...prev, lat: loc.lat, lng: loc.lng, city: loc.city || prev.city, address: loc.label }));
+          void fillDefaultDelivery(loc.lat, loc.lng);
+        }}
       />
       {errors.location ? <Text variant="caption" tone="destructive">{errors.location}</Text> : null}
       <Input label="Pickup notes" hint="Optional - where exactly to meet, parking, gate codes" value={d.pickupNotes} onChangeText={(t) => set('pickupNotes', t)} placeholder="Garage level 2, spot 14" />
