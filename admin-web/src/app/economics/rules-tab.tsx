@@ -116,7 +116,7 @@ export function RulesTab({ draft, set }: TabProps) {
             <Input type="number" min={1} max={168} value={draft.booking.verificationReminderHours}
               onChange={(e) => set((d) => { d.booking.verificationReminderHours = Number(e.target.value); })} />
           </Field>
-          <Field label="Live location opens (minutes before)" hint="Before pickup and before return.">
+          <Field label="Live location opens (minutes before)" hint="Before pickup and before return. A late pickup keeps sharing for the same time after the pickup time, then it stops.">
             <Input type="number" min={5} max={240} value={draft.tracking.approachWindowMinutes}
               onChange={(e) => set((d) => { d.tracking.approachWindowMinutes = Number(e.target.value); })} />
           </Field>

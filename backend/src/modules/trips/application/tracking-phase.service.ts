@@ -144,6 +144,9 @@ export const trackingPhaseService = {
     // ── Handover approach: before the keys change hands ──────────────
     if (!trip?.checkin && start) {
       const opens = start.getTime() - approachMinutes * MIN;
+      // A late handover keeps sharing for the same window after pickup time, then it stops even if nobody started the trip.
+      const closes = start.getTime() + approachMinutes * MIN;
+      if (now >= closes) return OFF;
       if (now >= opens) {
         return {
           phase: 'approach',
@@ -153,7 +156,7 @@ export const trackingPhaseService = {
           reason: 'You are both sharing location until the car changes hands.',
           isException: false,
           opensAt: new Date(opens),
-          closesAt: start,
+          closesAt: new Date(closes),
         };
       }
       return { ...OFF, opensAt: new Date(opens) };

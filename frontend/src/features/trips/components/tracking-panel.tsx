@@ -131,8 +131,9 @@ export function TrackingPanel({
         {t.closesAt && !exception && (
           <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
-            Stops automatically at{' '}
-            {new Date(t.closesAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.
+            {t.phase === 'approach' ? 'Stops when the trip starts, or at ' : 'Stops automatically at '}
+            {new Date(t.closesAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+            {t.phase === 'approach' ? ' at the latest.' : '.'}
           </p>
         )}
       </CardContent>
