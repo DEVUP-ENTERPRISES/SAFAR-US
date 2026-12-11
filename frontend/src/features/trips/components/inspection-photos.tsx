@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/format';
 import { uploadFiles } from '@/features/media/upload';
+import { toJpeg } from '@/features/media/to-jpeg';
 import { tripApi, type InspectionAngle, type PhotoPhase } from '@/features/trips/api';
 import { useInspection } from '@/features/trips/hooks';
 import { LiveCamera, type CapturedShot } from './live-camera';
@@ -110,18 +111,19 @@ export function InspectionPhotos({
   };
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const picked = e.target.files?.[0];
     e.target.value = '';
     const id = uploadFor.current;
-    if (!file || !id) return;
-    if (!file.type.startsWith('image/')) return toast({ tone: 'error', title: 'Choose a photo', description: 'Only image files can be used as condition photos.' });
+    if (!picked || !id) return;
+    if (!picked.type.startsWith('image/')) return toast({ tone: 'error', title: 'Choose a photo', description: 'Only image files can be used as condition photos.' });
     setUploadingId(id);
     try {
+      const file = await toJpeg(picked);
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const sha256 = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
       const [uploaded] = await uploadFiles('trip_photo', [file]);
       await tripApi.addPhotos(bookingId, phase, [
-        { url: uploaded.url, key: uploaded.key, angle: id, sha256, capturedAtClient: new Date(file.lastModified || Date.now()).toISOString(), fromGallery: true },
+        { url: uploaded.url, key: uploaded.key, angle: id, sha256, capturedAtClient: new Date(picked.lastModified || Date.now()).toISOString(), fromGallery: true },
       ]);
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['inspection', bookingId] }),

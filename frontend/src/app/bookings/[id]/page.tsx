@@ -31,6 +31,7 @@ import { PayNow } from '@/features/payments/pay-now';
 import { ExtendTrip } from '@/features/bookings/components/extend-trip';
 import { IncidentalCharges } from '@/features/bookings/components/incidental-charges';
 import { PickupCode } from '@/features/bookings/components/pickup-code';
+import { HandoverSelfies } from '@/features/trips/components/handover-selfies';
 import { DriverManager } from '@/features/bookings/components/driver-manager';
 import { ExtensionHistory } from '@/features/bookings/components/extension-history';
 import { InspectionPhotos } from '@/features/trips/components/inspection-photos';
@@ -289,7 +290,9 @@ function BookingDetail({ id }: { id: string }) {
           their window. */}
       <TrackingPanel bookingId={id} role="guest" />
       {b.status === 'in_progress' && <TripDocuments bookingId={id} />}
-      {['paid', 'confirmed', 'in_progress'].includes(String(b.status)) && <div id="pickup-code" className="scroll-mt-20"><PickupCode bookingId={id} /></div>}
+      {['paid', 'confirmed', 'in_progress'].includes(String(b.status)) && (platformCfg.data?.handover?.pickupCodeRequired
+        ? <div id="pickup-code" className="scroll-mt-20"><PickupCode bookingId={id} /></div>
+        : <HandoverSelfies bookingId={id} />)}
       {b.status === 'paid' && !b.tripId && <div id="photos" className="scroll-mt-20"><InspectionPhotos bookingId={id} phase="pre" /></div>}
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-3 lg:items-start">

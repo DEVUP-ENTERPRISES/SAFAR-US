@@ -279,7 +279,7 @@ export const approachService = {
             priority: 'high',
             templateKey: 'trip.approach.near',
             title: party === 'host' ? `Your car is about ${mins} min away` : `Your guest is about ${mins} min away`,
-            body: party === 'host' ? 'Head out to meet it. Have your pickup code ready.' : 'They are almost at the pickup point.',
+            body: party === 'host' ? 'Head out to meet it, and take your pickup selfie if you haven’t yet.' : 'They are almost at the pickup point.',
             deepLink: party === 'host' ? guestLink(bookingId) : hostLink(bookingId),
             data: { bookingId, party },
           })

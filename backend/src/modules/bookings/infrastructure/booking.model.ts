@@ -74,6 +74,8 @@ export interface TripException {
   refund?: MoneyField;
 }
 
+export interface HandoverSelfie { url: string; key: string; at: Date }
+
 export interface BookingDoc {
   _id: string;
   code: string;
@@ -183,6 +185,8 @@ export interface BookingDoc {
   pickupVerifiedBy?: string;
   /** Staff set this booking to need no security deposit (e.g. CatoDrive's own trips). */
   depositWaiver?: { by: string; at: Date; reason: string };
+  /** The guest and the runner each take a selfie at pickup so both know who they are meeting. */
+  handoverSelfies?: { guest?: HandoverSelfie; host?: HandoverSelfie & { byUserId: string } };
   /** Wrong code entries since the code was issued; locks at handover.maxCodeAttempts. */
   pickupCodeAttempts?: number;
   /** Why this booking is held at pending_verification, for the guest's UI. */
@@ -396,6 +400,10 @@ const schema = new Schema<BookingDoc>(
     pickupVerifiedAt: Date,
     pickupVerifiedBy: String,
     depositWaiver: { by: String, at: Date, reason: String },
+    handoverSelfies: {
+      guest: { _id: false, url: String, key: String, at: Date },
+      host: { _id: false, url: String, key: String, at: Date, byUserId: String },
+    },
     pickupCodeAttempts: { type: Number, default: 0 },
     verificationBlockers: { type: [String], default: [] },
     holdId: String,

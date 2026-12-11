@@ -69,6 +69,7 @@ export function handoverGates(
     canStart,
     blocker,
     codeLocked: !!hv?.codeLocked,
+    codeRequired,
     sInspect: stepStatus(inspectDone, true, !inspectRequired),
     sCode: stepStatus(codeDone, inspectDone && verifyDone, !codeRequired),
     sOdo: stepStatus(odoDone, inspectDone && verifyDone && codeDone),

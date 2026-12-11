@@ -77,6 +77,8 @@ const verifyCode = async (code?: string) => {
 beforeEach(async () => {
   jest.restoreAllMocks();
   await clearTestDb();
+  // The pickup code is off by default now; these tests switch it on to keep its gate covered.
+  await setConfig({ pickupCodeRequired: true });
   jest.spyOn(depositService, 'isEnabled').mockResolvedValue(false);
   jest.spyOn(eligibilityService, 'evaluate').mockResolvedValue({ eligible: true, canRequest: true, blockers: [], awaitingReview: false });
   jest.spyOn(tripService as unknown as { isHost: () => Promise<boolean> }, 'isHost').mockImplementation(

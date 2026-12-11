@@ -233,3 +233,36 @@ describe('return-window prompt', () => {
     expect(await inspectionService.sweepReturnWindow()).toBe(0);
   });
 });
+
+describe('pickup selfie exchange', () => {
+  const RUNNER = 'runner-1';
+  const selfie = (owner: string) => { const k = key(owner); return { url: `https://cdn.test/${k}`, key: k }; };
+  beforeEach(() => {
+    jest.spyOn(tripService as unknown as { isHost: () => Promise<boolean> }, 'isHost').mockImplementation((async (u: string) => u === RUNNER) as never);
+  });
+
+  it('stays shut until shortly before pickup', async () => {
+    await seed(24);
+    expect(await tripService.handoverSelfies(GUEST, 'bk-1')).toMatchObject({ role: 'guest', open: false, mine: null, theirs: null });
+    await expect(tripService.addHandoverSelfie(GUEST, 'bk-1', selfie(GUEST))).rejects.toMatchObject({ code: 'SELFIE_NOT_OPEN' });
+  });
+
+  it('each side sees the other one’s selfie once taken', async () => {
+    await seed(1);
+    await tripService.addHandoverSelfie(GUEST, 'bk-1', selfie(GUEST));
+    const runnerView = await tripService.handoverSelfies(RUNNER, 'bk-1');
+    expect(runnerView).toMatchObject({ role: 'host', open: true, mine: null });
+    expect(runnerView.theirs?.url).toContain(`/${GUEST}/`);
+
+    await tripService.addHandoverSelfie(RUNNER, 'bk-1', selfie(RUNNER));
+    const guestView = await tripService.handoverSelfies(GUEST, 'bk-1');
+    expect(guestView.theirs?.url).toContain(`/${RUNNER}/`);
+    expect(guestView.mine?.url).toContain(`/${GUEST}/`);
+  });
+
+  it('refuses someone else’s upload and strangers', async () => {
+    await seed(1);
+    await expect(tripService.addHandoverSelfie(GUEST, 'bk-1', selfie(RUNNER))).rejects.toThrow(/does not belong/);
+    await expect(tripService.handoverSelfies('stranger', 'bk-1')).rejects.toThrow();
+  });
+});

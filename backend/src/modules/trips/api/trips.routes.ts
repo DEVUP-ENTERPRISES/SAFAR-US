@@ -116,6 +116,24 @@ router.get(
   }),
 );
 
+/** Pickup selfies: the guest and the runner each see who they are meeting. */
+router.get(
+  '/booking/:bookingId/handover-selfie',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    sendSuccess(res, await tripService.handoverSelfies(req.principal!.userId, req.params.bookingId));
+  }),
+);
+
+router.post(
+  '/booking/:bookingId/handover-selfie',
+  authenticate,
+  validate({ body: z.object({ url: z.string().min(1).max(1024), key: z.string().min(1).max(512) }).strict() }),
+  asyncHandler(async (req, res) => {
+    sendSuccess(res, await tripService.addHandoverSelfie(req.principal!.userId, req.params.bookingId, req.body));
+  }),
+);
+
 /** Condition photos for a booking: `pre` from the pickup window, `post` from the return window. */
 router.post(
   '/booking/:bookingId/photos',

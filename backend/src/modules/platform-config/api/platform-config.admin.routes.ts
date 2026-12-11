@@ -196,6 +196,7 @@ router.put(
         .object({
           hostInspectionRequired: z.boolean().optional(),
           pickupCodeRequired: z.boolean().optional(),
+          selfieOpensHours: z.number().min(0).max(48).optional(),
           maxCodeAttempts: z.number().int().min(1).max(20).optional(),
           hostOnlyStart: z.boolean().optional(),
           baselineRequiredForCharges: z.boolean().optional(),

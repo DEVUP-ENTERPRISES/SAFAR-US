@@ -113,6 +113,7 @@ export interface PlatformConfig {
   handover: {
     hostInspectionRequired: boolean;
     pickupCodeRequired: boolean;
+    selfieOpensHours?: number;
     maxCodeAttempts: number;
     hostOnlyStart: boolean;
     baselineRequiredForCharges: boolean;

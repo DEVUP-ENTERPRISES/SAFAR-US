@@ -117,7 +117,7 @@ describe('start re-checks the guest', () => {
     await TripModel.deleteMany({});
     jest.spyOn(eligibilityService, 'evaluate').mockResolvedValue({ eligible: false, canRequest: false, blockers: ['account_suspended'], awaitingReview: false });
     const cfg = await platformConfigService.get();
-    jest.spyOn(platformConfigService, 'get').mockResolvedValue({ ...cfg, handover: { ...cfg.handover, hostInspectionRequired: false } });
+    jest.spyOn(platformConfigService, 'get').mockResolvedValue({ ...cfg, handover: { ...cfg.handover, hostInspectionRequired: false, pickupCodeRequired: true } });
     await expect(tripService.start(hostP, 'bk-1', { odometerStart: 1 })).rejects.toMatchObject({ code: 'GUEST_NOT_ELIGIBLE' });
     await expect(tripService.start(adminP, 'bk-1', { odometerStart: 1 })).rejects.not.toMatchObject({ code: 'GUEST_NOT_ELIGIBLE' });
   });

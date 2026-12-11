@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, Car, Lock, MapPin, Receipt, ShieldCheck, Shuffle, XCircle } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import { Badge, Button, Card, ErrorState, KeyValue, Screen, ScreenHeader, Skeleton, Text, useConfirm, useTheme, useToast, radius, space, type BadgeTone } from '@catodrive/ui';
-import { ChatPanel, InspectionPhotos, RequireAuth, TrackingCard, PushPrompt, openInAppBrowser, webUrl } from '@catodrive/core';
+import { ChatPanel, HandoverSelfies, InspectionPhotos, RequireAuth, TrackingCard, PushPrompt, openInAppBrowser, webUrl } from '@catodrive/core';
 import { bookingApi } from '@catodrive/core/web/features/bookings/api';
 import { BOOKING_STATE, CHATTABLE, DETAIL_CANCELLABLE } from '@catodrive/core/web/features/bookings/status';
 import { claimsApi } from '@catodrive/core/web/features/claims/api';
@@ -152,7 +152,7 @@ function BookingDetail({ id }: { id: string }) {
       <TripProgressCard status={String(b.status)} pickupAt={b.period.start} onVerify={() => router.push('/account/verify-identity')} />
       <TrackingCard bookingId={id} role="guest" />
       {b.status === 'in_progress' ? <TripDocumentsCard bookingId={id} /> : null}
-      {['paid', 'confirmed', 'in_progress'].includes(String(b.status)) ? <PickupCodeCard bookingId={id} /> : null}
+      {['paid', 'confirmed', 'in_progress'].includes(String(b.status)) ? (cfg?.handover?.pickupCodeRequired ? <PickupCodeCard bookingId={id} /> : <HandoverSelfies bookingId={id} />) : null}
       {b.status === 'paid' && !b.tripId ? <InspectionPhotos bookingId={id} phase="pre" /> : null}
 
       <TripChangesCard booking={b} />

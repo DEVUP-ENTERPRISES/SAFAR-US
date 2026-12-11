@@ -26,6 +26,7 @@ import { formatMoney, formatDate, kmToMiles, perKmToPerMile } from '@/lib/utils/
 import { hostTripsApi } from '@/features/host/trips.api';
 import { TripMessages } from '@/features/host/components/trip-messages';
 import { VerifyPickup } from '@/features/bookings/components/pickup-code';
+import { HandoverSelfies } from '@/features/trips/components/handover-selfies';
 import { InspectionPhotos } from '@/features/trips/components/inspection-photos';
 import { HandoverTimeline } from '@/features/host/components/handover-timeline';
 import { HandoverStep } from '@/features/host/components/handover-step';
@@ -185,7 +186,7 @@ export default function HostTripDetailPage() {
   const unlimited = t.mileage.includedKm === 0;
   const started = t.status === 'in_progress';
   const finished = TRIP_FINISHED.includes(t.status);
-  const { insp, inspectDone, codeDone, canStart, blocker, codeLocked, sInspect, sCode, sOdo } = handoverGates(t, cfg?.handover, odoStart);
+  const { insp, inspectDone, codeDone, canStart, blocker, codeLocked, codeRequired, sInspect, sCode, sOdo } = handoverGates(t, cfg?.handover, odoStart);
 
   const doCheckIn = async () => {
     const { ok } = await confirm({
@@ -542,11 +543,13 @@ export default function HostTripDetailPage() {
               <HandoverStep
                 id="handover-code"
                 n={2}
-                title="Guest’s pickup code"
-                status={sCode}
+                title={codeRequired ? 'Guest’s pickup code' : 'Pickup selfies'}
+                status={codeRequired ? sCode : 'active'}
                 lockedReason={inspectDone ? 'The guest hasn’t finished ID verification yet.' : 'Take the pickup photos first.'}
               >
-                {codeDone ? (
+                {!codeRequired ? (
+                  <HandoverSelfies bookingId={t.bookingId} bare />
+                ) : codeDone ? (
                   <p className="text-sm font-medium text-success">Guest verified — you can hand over the keys.</p>
                 ) : (
                   <VerifyPickup

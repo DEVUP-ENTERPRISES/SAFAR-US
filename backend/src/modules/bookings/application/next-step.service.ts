@@ -47,6 +47,7 @@ export const nextStepService = {
     const end = new Date(b.period.end);
     const now = Date.now();
     const cfg = await platformConfigService.get();
+    const code = cfg.handover.pickupCodeRequired;
 
     if (String(b.status).startsWith('cancelled')) {
       const rebook = b.status === 'cancelled_host';
@@ -133,9 +134,10 @@ export const nextStepService = {
     const tracking = await trackingPhaseService.resolve(id).catch(() => null);
     if (tracking?.phase === 'approach') {
       if (b.delivery?.mode) {
-        return { key: 'delivery', tone: 'info', title: 'Your car is coming to you', body: 'Follow it live below. Have your pickup code ready when it arrives.', dueAt: start, action: { label: 'Show pickup code', href: `/bookings/${id}#pickup-code` }, steps: journey(1) };
+        return { key: 'delivery', tone: 'info', title: 'Your car is coming to you', body: code ? 'Follow it live below. Have your pickup code ready when it arrives.' : 'Follow it live below, and take your pickup selfie so your host knows it’s you.', dueAt: start, action: code ? { label: 'Show pickup code', href: `/bookings/${id}#pickup-code` } : { label: 'Take pickup selfie', href: `/bookings/${id}` }, steps: journey(1) };
       }
-      return { key: 'go', tone: 'action', title: 'Time to head to the car', body: b.approach?.guest?.onWayAt ? 'Your host knows you’re on the way. Show your pickup code when you get there.' : 'Tap “I’m on my way” below so your host knows, then show your pickup code at the car.', dueAt: start, action: { label: 'Show pickup code', href: `/bookings/${id}#pickup-code` }, steps: journey(1) };
+      const meet = code ? 'show your pickup code' : 'take your pickup selfie so your host knows it’s you';
+      return { key: 'go', tone: 'action', title: 'Time to head to the car', body: b.approach?.guest?.onWayAt ? `Your host knows you’re on the way. Before you get there, ${meet}.` : `Tap “I’m on my way” below so your host knows, then ${meet}.`, dueAt: start, action: code ? { label: 'Show pickup code', href: `/bookings/${id}#pickup-code` } : { label: 'Take pickup selfie', href: `/bookings/${id}` }, steps: journey(1) };
     }
     return { key: 'ready', tone: 'success', title: 'You’re all set', body: `Pickup ${fmt(start)}. We’ll remind you before it’s time to go.`, dueAt: start, steps: journey(1).map((s, i) => (i === 1 ? { ...s, done: true, current: false } : s)) };
   },

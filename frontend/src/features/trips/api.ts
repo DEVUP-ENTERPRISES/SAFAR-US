@@ -56,6 +56,15 @@ export interface InspectionState {
 }
 
 /** What the camera sends with each photo; the server sets the time and author itself. */
+/** The pickup selfie exchange: your own photo and the other side's. */
+export interface HandoverSelfies {
+  role: 'guest' | 'host';
+  open: boolean;
+  opensAt: string;
+  mine: { url: string; at: string } | null;
+  theirs: { url: string; at: string; name: string | null } | null;
+}
+
 export interface PhotoMeta {
   url: string;
   key: string;
@@ -115,6 +124,8 @@ export const tripApi = {
     api.post<{ updated: boolean }>(`/trips/${id}/location`, { lng, lat }),
   /** Keyed by booking, so pickup photos work before the trip exists. */
   inspection: (bookingId: string) => api.get<InspectionState>(`/trips/booking/${bookingId}/inspection`),
+  handoverSelfies: (bookingId: string) => api.get<HandoverSelfies>(`/trips/booking/${bookingId}/handover-selfie`),
+  addHandoverSelfie: (bookingId: string, photo: { url: string; key: string }) => api.post<HandoverSelfies>(`/trips/booking/${bookingId}/handover-selfie`, photo),
   damageCheck: (bookingId: string) => api.get<DamageCheck>(`/trips/booking/${bookingId}/damage-check`),
   addPhotos: (bookingId: string, phase: PhotoPhase, photos: PhotoMeta[]) =>
     api.post<InspectionState>(`/trips/booking/${bookingId}/photos`, { phase, photos }),

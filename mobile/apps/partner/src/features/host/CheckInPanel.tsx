@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { Button, Card, Input, Text, space, useConfirm, useTheme } from '@catodrive/ui';
-import { InspectionPhotos } from '@catodrive/core';
+import { HandoverSelfies, InspectionPhotos } from '@catodrive/core';
 import { usePlatformConfig } from '@catodrive/core/web/features/platform/config';
 import { START_ERRORS, handoverGates } from '@catodrive/core/web/features/host/trip-handover';
 import { hostTripsApi, type HostTrip } from '@catodrive/core/web/features/host/trips.api';
@@ -47,8 +47,10 @@ export function CheckInPanel({ t, onChanged }: { t: HostTrip; onChanged: () => v
         <HandoverStep n={1} title="Inspect the car" status={g.sInspect} summary={g.insp ? `${g.insp.taken}${g.insp.required > 0 ? ` / ${g.insp.required}` : ''} photos` : undefined}>
           <InspectionPhotos bookingId={t.bookingId} phase="pre" />
         </HandoverStep>
-        <HandoverStep n={2} title="Guest’s pickup code" status={g.sCode} lockedReason={g.inspectDone ? 'The guest hasn’t finished ID verification yet.' : 'Take the pickup photos first.'}>
-          {g.codeDone ? (
+        <HandoverStep n={2} title={g.codeRequired ? 'Guest’s pickup code' : 'Pickup selfies'} status={g.codeRequired ? g.sCode : 'active'} lockedReason={g.inspectDone ? 'The guest hasn’t finished ID verification yet.' : 'Take the pickup photos first.'}>
+          {!g.codeRequired ? (
+            <HandoverSelfies bookingId={t.bookingId} bare />
+          ) : g.codeDone ? (
             <Text variant="label" tone="success">Guest verified - you can hand over the keys.</Text>
           ) : (
             <VerifyPickup tripId={t.tripId} bookingId={t.bookingId} locked={g.codeLocked} onVerified={onChanged} />

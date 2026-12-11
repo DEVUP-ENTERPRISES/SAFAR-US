@@ -15,6 +15,7 @@ export { LegalConsent } from './screens/LegalConsent';
 export { SecureImage } from './components/SecureImage';
 export { ChatPanel } from './components/ChatPanel';
 export { InspectionPhotos } from './components/InspectionPhotos';
+export { HandoverSelfies } from './components/HandoverSelfies';
 export { TimedViewer, type TimedViewerProps } from './components/TimedViewer';
 export { TrackingCard } from './components/TrackingCard';
 export { ApproachStrip } from './components/ApproachStrip';

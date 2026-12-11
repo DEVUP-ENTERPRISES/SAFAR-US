@@ -287,8 +287,12 @@ export function RulesTab({ draft, set }: TabProps) {
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={draft.handover.pickupCodeRequired}
               onChange={(e) => set((d) => { d.handover.pickupCodeRequired = e.target.checked; })} />
-            Guest&apos;s pickup code required
+            Guest&apos;s pickup code required (off: guest and runner swap selfies instead)
           </label>
+          <Field label="Pickup selfies open (hours before pickup)" hint="Guest and runner can take their selfie from this time">
+            <Input type="number" min={0} max={48} value={draft.handover.selfieOpensHours ?? 2}
+              onChange={(e) => set((d) => { d.handover.selfieOpensHours = Number(e.target.value); })} />
+          </Field>
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={draft.handover.hostOnlyStart}
               onChange={(e) => set((d) => { d.handover.hostOnlyStart = e.target.checked; })} />

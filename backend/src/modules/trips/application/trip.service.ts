@@ -7,7 +7,7 @@ import { recallHoldService } from '../../vehicles/application/recall-hold.servic
 import { depositService } from '../../payments/application/deposit.service';
 import { vehicleService } from '../../vehicles/application/vehicle.service';
 import { VehicleModel, type VehicleDoc } from '../../vehicles/infrastructure/vehicle.model';
-import { AppError, NotFoundError, ConflictError, ForbiddenError } from '../../../core/errors/app-error';
+import { AppError, NotFoundError, ConflictError, ForbiddenError, ValidationError } from '../../../core/errors/app-error';
 import type { Principal } from '../../../core/types/common';
 import { emit } from '../../../shared/events/event-bus';
 import { EVENTS } from '../../../core/events/event-names';
@@ -398,6 +398,41 @@ export class TripService {
   /** Window, count and photo state for both phases, for either party of the booking. */
   async inspection(userId: string, bookingId: string): Promise<InspectionState> {
     return inspectionService.state(await this.bookingForParticipant(userId, bookingId), userId);
+  }
+
+  /** The selfie each side took for pickup: your own, the other side's, and whether you can take one now. */
+  async handoverSelfies(userId: string, bookingId: string) {
+    const booking = await this.bookingForParticipant(userId, bookingId);
+    const role: 'guest' | 'host' = booking.guestId === userId ? 'guest' : 'host';
+    const { handover } = await platformConfigService.get();
+    const opensAt = new Date(new Date(booking.period.start).getTime() - (handover.selfieOpensHours ?? 2) * 3_600_000);
+    const live = ['paid', 'confirmed', 'in_progress'].includes(booking.status);
+    const s = booking.handoverSelfies ?? {};
+    const theirs = role === 'guest' ? s.host : s.guest;
+    let theirName: string | undefined;
+    const otherId = role === 'guest' ? s.host?.byUserId : booking.guestId;
+    if (theirs && otherId) {
+      const { UserModel } = await import('../../users/infrastructure/user.model');
+      const u = await UserModel.findById(otherId).select('firstName').lean<{ firstName?: string }>();
+      theirName = u?.firstName;
+    }
+    const view = (x?: { url: string; at: Date }) => (x ? { url: x.url, at: x.at } : null);
+    return { role, open: live && Date.now() >= opensAt.getTime(), opensAt, mine: view(role === 'guest' ? s.guest : s.host), theirs: theirs ? { ...view(theirs)!, name: theirName ?? null } : null };
+  }
+
+  /** Save the caller's pickup selfie; a newer one replaces theirs until the trip ends. */
+  async addHandoverSelfie(userId: string, bookingId: string, photo: { url: string; key: string }) {
+    const state = await this.handoverSelfies(userId, bookingId);
+    if (!state.open) throw new ConflictError(`Selfies open ${state.opensAt.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Chicago' })} (Central Time).`, 'SELFIE_NOT_OPEN');
+    const { parseKey } = await import('../../../infrastructure/storage/storage.gateway');
+    const parsed = parseKey(photo.key);
+    if (!parsed || parsed.category !== 'trip_photo' || parsed.ownerId !== userId) throw new ForbiddenError('That upload does not belong to you');
+    if (!/\.jpe?g$/i.test(photo.key)) throw new ValidationError('Selfies must be JPEG images');
+    if (!photo.url.includes(photo.key) && !photo.url.includes(encodeURIComponent(photo.key))) throw new ValidationError('Photo URL does not match its upload');
+    const at = new Date();
+    const field = state.role === 'guest' ? { 'handoverSelfies.guest': { url: photo.url, key: photo.key, at } } : { 'handoverSelfies.host': { url: photo.url, key: photo.key, at, byUserId: userId } };
+    await BookingModel.updateOne({ _id: bookingId }, { $set: field });
+    return this.handoverSelfies(userId, bookingId);
   }
 
   private async bookingForParticipant(userId: string, bookingId: string) {

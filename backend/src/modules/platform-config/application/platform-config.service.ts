@@ -221,7 +221,7 @@ export class PlatformConfigService {
       },
       security: { cardAttemptsPerHour: 12, loginAttemptsPerAccount: 8, loginLockoutMinutes: 15, maxUploadMb: 12, uploadUrlsPerHour: 60, refreshRetryLeewaySeconds: 60, ...(doc.security ?? {}), smsAllowedPrefixes: doc.security?.smsAllowedPrefixes?.length ? doc.security.smsAllowedPrefixes : ['+1'] },
       handover: {
-        hostInspectionRequired: true, pickupCodeRequired: true, maxCodeAttempts: 5, hostOnlyStart: true, baselineRequiredForCharges: true, returnConfirmHours: 12,
+        hostInspectionRequired: true, pickupCodeRequired: false, selfieOpensHours: 2, maxCodeAttempts: 5, hostOnlyStart: true, baselineRequiredForCharges: true, returnConfirmHours: 12,
         ...(doc.handover ?? {}),
       },
       extension: {

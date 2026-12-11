@@ -558,6 +558,8 @@ export interface PlatformConfigDoc {
     hostInspectionRequired: boolean;
     /** The guest's pickup code must be verified before the trip can start. */
     pickupCodeRequired: boolean;
+    /** Hours before pickup that the guest and the runner can take their handover selfies. */
+    selfieOpensHours: number;
     /** Wrong pickup-code entries before the code locks until the guest generates a new one. */
     maxCodeAttempts: number;
     /** Only the host side (owner, captain, staff) starts a trip; a guest cannot start their own. */
@@ -1021,7 +1023,8 @@ const schema = new Schema<PlatformConfigDoc>(
     },
     handover: {
       hostInspectionRequired: { type: Boolean, default: true },
-      pickupCodeRequired: { type: Boolean, default: true },
+      pickupCodeRequired: { type: Boolean, default: false },
+      selfieOpensHours: { type: Number, default: 2 },
       maxCodeAttempts: { type: Number, default: 5 },
       hostOnlyStart: { type: Boolean, default: true },
       baselineRequiredForCharges: { type: Boolean, default: true },
