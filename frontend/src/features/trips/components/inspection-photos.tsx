@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/format';
 import { uploadFiles } from '@/features/media/upload';
 import { toJpeg } from '@/features/media/to-jpeg';
-import { tripApi, type InspectionAngle, type PhotoPhase } from '@/features/trips/api';
+import { tripApi, type InspectionAngle, type TripPhoto, type PhotoPhase } from '@/features/trips/api';
 import { useInspection } from '@/features/trips/hooks';
 import { LiveCamera, type CapturedShot } from './live-camera';
 import { ShotDiagram, ShotLegend } from './shot-diagram';
@@ -57,7 +57,7 @@ export function InspectionPhotos({
   const allTaken = useMemo(() => (state?.photos ?? []).filter((p) => p.phase === phase), [state?.photos, phase]);
   // Each side shoots its own set: the guest's photos never tick off the host's cards, or the other way round.
   const taken = useMemo(() => allTaken.filter((p) => !p.role || p.role === state?.role), [allTaken, state?.role]);
-  const otherSide = allTaken.length - taken.length;
+  const theirs = useMemo(() => allTaken.filter((p) => p.role && p.role !== state?.role), [allTaken, state?.role]);
   const shotsOf = (id: string) => taken.filter((p) => p.angle === id);
   const needOf = (a: InspectionAngle) => a.shots ?? 1;
   const required = new Set(state?.requiredAngles ?? []);
@@ -173,11 +173,6 @@ export function InspectionPhotos({
         <p className="text-xs text-muted-foreground">
           {phase === 'pre' ? 'Take them before you drive off.' : 'Take them as you return the car.'} Photos are taken live, stamped with the time and place, and can’t be changed afterwards.
         </p>
-        {otherSide > 0 && (
-          <p className="text-xs text-muted-foreground">
-            The {state.role === 'host' ? 'guest' : 'host'} also took {otherSide} photo{otherSide === 1 ? '' : 's'}. Yours are counted separately.
-          </p>
-        )}
       </CardHeader>
       <CardContent className="space-y-5">
         {status && (
@@ -283,6 +278,8 @@ export function InspectionPhotos({
           </div>
         )}
 
+        <TheirPhotos who={state.role === 'host' ? 'guest' : 'host'} phase={phase} photos={theirs} angles={angles} required={win.required} />
+
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e)} />
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>Left and right are as if you were sitting in the driver’s seat. Card numbers match the shooting order.</p>
@@ -332,6 +329,44 @@ export function InspectionPhotos({
         />
       )}
     </Card>
+  );
+}
+
+// The other side's photos for this phase, read-only, so host and guest can each check what the other recorded.
+function TheirPhotos({ who, phase, photos, angles, required }: { who: 'guest' | 'host'; phase: PhotoPhase; photos: TripPhoto[]; angles: InspectionAngle[]; required: number }) {
+  const label = (id: string) => {
+    const i = angles.findIndex((a) => a.id === id);
+    return i < 0 ? 'Condition photo' : `${i + 1}. ${angles[i].label}`;
+  };
+  const sorted = [...photos].sort((a, b) => angles.findIndex((x) => x.id === a.angle) - angles.findIndex((x) => x.id === b.angle));
+  const enough = required > 0 && photos.length >= required;
+  const Who = who === 'guest' ? 'Guest' : 'Host';
+  return (
+    <section className="space-y-3 border-t border-border pt-4" aria-label={`${Who}’s ${phase === 'pre' ? 'pickup' : 'return'} photos`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-base font-bold">{Who}’s {phase === 'pre' ? 'pickup' : 'return'} photos</h3>
+        <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums', enough ? 'bg-success/15 text-success' : photos.length ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
+          {photos.length}{required > 0 ? ` / ${required}` : ''} uploaded
+        </span>
+      </div>
+      {photos.length === 0 ? (
+        <p className="text-sm text-muted-foreground">The {who} hasn’t added any {phase === 'pre' ? 'pickup' : 'return'} photos yet.</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {sorted.map((p) => (
+            <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.url} alt={`${Who} photo: ${label(p.angle ?? '')}`} loading="lazy" className="aspect-[4/3] w-full rounded-lg border border-border object-cover group-hover:border-primary/50" />
+              <span className="text-xs font-semibold leading-snug">{label(p.angle ?? '')}</span>
+              <span className="text-xs text-muted-foreground">
+                {formatDateTime(p.at)}
+                {p.source === 'upload' ? <span className="text-warning"> · Uploaded</span> : p.locationMissing ? <span className="text-warning"> · no location</span> : null}
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

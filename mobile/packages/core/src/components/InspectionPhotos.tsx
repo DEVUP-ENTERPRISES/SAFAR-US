@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { Image } from 'expo-image';
-import { Camera, Check, Clock, ShieldCheck, Upload } from 'lucide-react-native';
+import { Camera, Check, Clock, ShieldCheck, Upload, X } from 'lucide-react-native';
 import { Badge, Card, Skeleton, Text, useTheme, useToast, radius, space } from '@catodrive/ui';
-import { tripApi, type InspectionAngle, type PhotoPhase } from '../web/features/trips/api';
+import { tripApi, type InspectionAngle, type PhotoPhase, type TripPhoto } from '../web/features/trips/api';
 import { useInspection } from '../web/features/trips/hooks';
 import { formatDateTime } from '../web/lib/utils/format';
 import { ApiError } from '../web/lib/api/types';
@@ -36,7 +36,10 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
   if (isPending || !state) return <Skeleton height={220} />;
   const win = state[phase];
   const angles = state.angles;
-  const taken = state.photos.filter((p) => p.phase === phase);
+  const allTaken = state.photos.filter((p) => p.phase === phase);
+  // Each side shoots its own set: the guest's photos never tick off the host's cards, or the other way round.
+  const taken = allTaken.filter((p) => !p.role || p.role === state.role);
+  const theirs = allTaken.filter((p) => p.role && p.role !== state.role);
   const shotsOf = (id: string) => taken.filter((p) => p.angle === id);
   const needOf = (a: InspectionAngle) => a.shots ?? 1;
   const canShoot = win.open && taken.length < win.max;
@@ -176,6 +179,7 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
           </View>
         );
       })}
+      <TheirPhotos who={state.role === 'host' ? 'guest' : 'host'} phase={phase} photos={theirs} angles={angles} required={win.required} />
       <View style={{ gap: 4, marginTop: space.md }}>
         <Text variant="caption" tone="muted">Left and right are as if you were sitting in the driver’s seat. Card numbers match the shooting order.</Text>
         <Text variant="caption" tone="primary" accessibilityRole="link" onPress={() => router.push('/help/photo-guide' as never)}>Why each shot matters</Text>
@@ -184,7 +188,53 @@ export function InspectionPhotos({ bookingId, phase }: { bookingId: string; phas
   );
 }
 
+// The other side's photos for this phase, read-only, so host and guest can each check what the other recorded.
+function TheirPhotos({ who, phase, photos, angles, required }: { who: 'guest' | 'host'; phase: PhotoPhase; photos: TripPhoto[]; angles: InspectionAngle[]; required: number }) {
+  const { c } = useTheme();
+  const [open, setOpen] = useState<TripPhoto | null>(null);
+  const label = (id?: string) => {
+    const i = angles.findIndex((a) => a.id === id);
+    return i < 0 ? 'Condition photo' : `${i + 1}. ${angles[i].label}`;
+  };
+  const sorted = [...photos].sort((a, b) => angles.findIndex((x) => x.id === a.angle) - angles.findIndex((x) => x.id === b.angle));
+  const Who = who === 'guest' ? 'Guest' : 'Host';
+  const what = phase === 'pre' ? 'pickup' : 'return';
+  return (
+    <View style={[styles.theirs, { borderTopColor: c.border }]}>
+      <View style={styles.head}>
+        <Text variant="label" style={{ flex: 1 }}>{Who}’s {what} photos</Text>
+        <Badge label={`${photos.length}${required > 0 ? ` / ${required}` : ''} uploaded`} tone={required > 0 && photos.length >= required ? 'success' : photos.length ? 'primary' : 'neutral'} />
+      </View>
+      {photos.length === 0 ? (
+        <Text variant="caption" tone="muted">The {who} hasn’t added any {what} photos yet.</Text>
+      ) : (
+        <View style={styles.grid}>
+          {sorted.map((p) => (
+            <Pressable key={p.url} accessibilityRole="imagebutton" accessibilityLabel={`${Who} photo: ${label(p.angle)}`} onPress={() => setOpen(p)} style={[styles.tile, { borderColor: c.border, backgroundColor: c.card }]}>
+              <Image source={{ uri: p.url }} style={styles.thumb} contentFit="cover" />
+              <Text variant="caption" numberOfLines={2}>{label(p.angle)}</Text>
+              <Text variant="small" tone="muted">{formatDateTime(p.at)}</Text>
+              {p.source === 'upload' ? <Text variant="small" tone="warning">Uploaded</Text> : p.locationMissing ? <Text variant="small" tone="warning">No location</Text> : null}
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+        <Pressable style={styles.viewer} onPress={() => setOpen(null)} accessibilityLabel="Close photo">
+          {open ? <Image source={{ uri: open.url }} style={styles.full} contentFit="contain" /> : null}
+          {open ? <Text variant="caption" style={{ color: '#fff' }}>{label(open.angle)} · {formatDateTime(open.at)}</Text> : null}
+          <View style={styles.close}><X size={24} color="#fff" /></View>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  theirs: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: space.md, paddingTop: space.md, gap: space.sm },
+  viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: space.md, gap: space.sm },
+  full: { width: '100%', height: '80%' },
+  close: { position: 'absolute', top: 48, right: 20 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.md, padding: space.sm, marginTop: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
