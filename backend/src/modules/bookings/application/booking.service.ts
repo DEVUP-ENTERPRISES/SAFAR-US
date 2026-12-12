@@ -3139,8 +3139,9 @@ export class BookingService {
 
   private assertDuration(start: Date, end: Date, minH: number, maxH: number): void {
     const hours = (end.getTime() - start.getTime()) / 3_600_000;
-    if (hours < minH) throw new ValidationError(`Minimum trip length is ${minH} hours`);
-    if (hours > maxH) throw new ValidationError(`Maximum trip length is ${maxH} hours`);
+    const span = (h: number) => (h >= 24 && h % 24 === 0 ? `${h / 24} day${h === 24 ? '' : 's'}` : `${h} hour${h === 1 ? '' : 's'}`);
+    if (hours < minH) throw new ValidationError(`This car needs at least ${span(minH)} per trip. Pick a later return time.`);
+    if (hours > maxH) throw new ValidationError(`This car can be booked for up to ${span(maxH)} at a time. Pick an earlier return date.`);
   }
 
   private async assertBookableWindow(vehicleId: string, start: Date, end: Date): Promise<void> {
