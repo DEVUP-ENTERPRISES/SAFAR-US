@@ -11,7 +11,7 @@ import { RequireAuth, openInAppBrowser, webUrl } from '@catodrive/core';
 import { useVehicle } from '@catodrive/core/web/features/vehicles/hooks';
 import { BookingHelp } from '@/features/support/BookingHelp';
 import { useCreateBooking, useQuote } from '@catodrive/core/web/features/bookings/queries';
-import { bookingInput, canQuote, freeCancellationUntil, tripDays, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
+import { bookingInput, canQuote, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
 import { walletApi } from '@catodrive/core/web/features/wallet/api';
 import { usePlatformConfig, describeCancellation } from '@catodrive/core/web/features/platform/config';
 import { useMembership } from '@catodrive/core/web/features/subscriptions/hooks';
@@ -61,7 +61,8 @@ function Checkout() {
   const quote = useQuote();
   const createBooking = useCreateBooking(knownCoords);
 
-  const ready = canQuote(choices);
+  const lengthIssue = tripLengthIssue(choices.start, choices.end, v?.listing.minTripHours, v?.listing.maxTripHours);
+  const ready = canQuote(choices) && !lengthIssue;
   const input = useMemo(() => (v && ready ? bookingInput(id, { ...choices, protectionPlan: 'none' }, { instantBook: v.listing.instantBook, termsVersion: cfg?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance }) : null), [v, ready, id, choices, cfg?.legal?.termsVersion, ownInsurance]);
   const quoteKey = input ? JSON.stringify({ ...input, useWallet: undefined, payWith: undefined, ownInsuranceConfirmed: undefined }) : '';
 
@@ -264,7 +265,12 @@ function Checkout() {
       </Section>
 
       <Section title="Price details">
-        {!ready ? (
+        {lengthIssue ? (
+          <View style={{ gap: space.sm }}>
+            <Text>{lengthIssue.message}</Text>
+            <Button label={lengthIssue.fixLabel} variant="outline" onPress={() => patch({ end: lengthIssue.fixEnd })} />
+          </View>
+        ) : !ready ? (
           <Text tone="muted">{choices.start && choices.end ? 'Add the delivery details to see your total.' : 'Pick your dates to see the total.'}</Text>
         ) : quote.isPending && !quote.data ? (
           <Skeleton height={120} />

@@ -45,6 +45,24 @@ export function deliveryReady(c: Pick<BookingChoices, 'deliveryMode' | 'delivery
 /** Dates picked and delivery complete: the quote can be asked for. */
 export const canQuote = (c: BookingChoices) => !!(c.start && c.end && deliveryReady(c));
 
+const span = (h: number) => (h >= 24 && h % 24 === 0 ? `${h / 24} day${h === 24 ? '' : 's'}` : `${h} hour${h === 1 ? '' : 's'}`);
+const pad = (n: number) => String(n).padStart(2, '0');
+const toLocal = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** A trip outside the car's length limits, with the nearest return time that fits; null when the dates are fine. */
+export function tripLengthIssue(start: string, end: string, minHours?: number, maxHours?: number): { message: string; fixEnd: string; fixLabel: string } | null {
+  if (!start || !end) return null;
+  const s = new Date(start).getTime();
+  const hours = (new Date(end).getTime() - s) / 3_600_000;
+  if (!(hours > 0)) return null;
+  const limit = maxHours && hours > maxHours ? maxHours : minHours && hours < minHours ? minHours : null;
+  if (!limit) return null;
+  const fix = new Date(s + limit * 3_600_000);
+  const fixLabel = `Return ${fix.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  const message = limit === maxHours ? `This car can be booked for up to ${span(limit)} at a time.` : `This car needs at least ${span(limit)} per trip.`;
+  return { message, fixEnd: toLocal(fix), fixLabel };
+}
+
 /** Whole days between two local date-times, at least one. */
 export function tripDays(start: string, end: string): number | undefined {
   return start && end ? Math.max(1, Math.ceil((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000)) : undefined;

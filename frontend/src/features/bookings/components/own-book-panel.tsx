@@ -27,7 +27,7 @@ import type { Vehicle } from '@/features/vehicles/types';
 import { useQuote, useCreateBooking } from '../hooks';
 import { BookingHelp } from '@/features/contact/booking-help';
 import { saveDraft, takeDraft } from '../booking-draft';
-import { bookingInput, canQuote as canQuoteChoices, type BookingChoices } from '../booking-selection';
+import { bookingInput, canQuote as canQuoteChoices, tripLengthIssue, type BookingChoices } from '../booking-selection';
 
 const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
@@ -96,7 +96,8 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
 
   const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
   const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance });
-  const canQuote = canQuoteChoices(choices);
+  const lengthIssue = tripLengthIssue(start, end, v.listing.minTripHours, v.listing.maxTripHours);
+  const canQuote = canQuoteChoices(choices) && !lengthIssue;
   const draft = () => saveDraft({ vehicleId: id, start, end, addOnCodes, protectionPlan: 'none', payWithWallet, deliveryMode, deliveryAddress, flightNumber, terminal, arrivesAt, couponCode: appliedCoupon });
 
   // The price recalculates by itself whenever anything that changes it changes.
@@ -299,7 +300,13 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
           {[0, 1, 2].map((i) => <div key={i} className="h-4 animate-pulse rounded bg-muted" />)}
         </div>
       )}
-      {quote.isError && !couponError && (
+      {lengthIssue && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 p-3 text-sm" role="status">
+          <span>{lengthIssue.message}</span>
+          <Button size="sm" variant="outline" type="button" onClick={() => setEnd(lengthIssue.fixEnd)}>{lengthIssue.fixLabel}</Button>
+        </div>
+      )}
+      {canQuote && quote.isError && !couponError && (
         <p role="alert" className="text-sm text-destructive">{quote.error instanceof ApiError ? quote.error.message : 'We could not price this trip. Please try again.'}</p>
       )}
       {quote.isError && quote.error instanceof ApiError && quote.error.code === 'NOT_AVAILABLE' && start && end && (
