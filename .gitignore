@@ -39,3 +39,6 @@ Thumbs.db
 # get-ride-in or main. This entry is a structural guard: even if the folder
 # is ever present in this working tree by accident, it can never be staged.
 get-your-ride/
+
+# Credentials index (names only, never values)
+vault/
