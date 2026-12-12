@@ -5,6 +5,7 @@ export interface PriceBreakdown {
   base: Money;
   cleaningFee: Money;
   discount: Money;
+  discountLines?: { kind: string; label: string; bps?: number; amount: Money }[];
   addOnsTotal: Money;
   delivery: Money; // host delivers the car to the guest — accrues to the host
   /**

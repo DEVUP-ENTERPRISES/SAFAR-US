@@ -10,6 +10,8 @@ export interface PriceBreakdown {
   base: Money;
   cleaningFee: Money;
   discount: Money;
+  /** Each discount by name; they add up to `discount`. */
+  discountLines?: { kind: string; label: string; bps?: number; amount: Money }[];
   addOnsTotal: Money;
   delivery: Money;
   protection: Money;

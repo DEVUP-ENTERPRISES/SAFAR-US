@@ -5,14 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { CalendarDays, CreditCard, Plane, Sparkles } from 'lucide-react-native';
 import {
-  BottomSheet, Button, Card, Checkbox, Chip, Divider, ErrorState, Input, KeyValue, RadioCard, Screen, ScreenHeader, Section, Skeleton, Text, useTheme, useToast, space,
+  Badge, BottomSheet, Button, Card, Checkbox, Chip, Divider, ErrorState, Input, KeyValue, RadioCard, Screen, ScreenHeader, Section, Skeleton, Text, useTheme, useToast, space,
 } from '@catodrive/ui';
 import { RequireAuth, openInAppBrowser, webUrl } from '@catodrive/core';
 import { useVehicle } from '@catodrive/core/web/features/vehicles/hooks';
 import { BookingHelp } from '@/features/support/BookingHelp';
 import { useCreateBooking, useQuote } from '@catodrive/core/web/features/bookings/queries';
-import { bookingInput, canQuote, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
-import { HOLIDAY_SALE, holidaySaleActive } from '@catodrive/core/web/features/promo/holiday-sale';
+import { addDaysLocal, bookingInput, canQuote, discountNudge, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
+import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@catodrive/core/web/features/promo/holiday-sale';
 import { walletApi } from '@catodrive/core/web/features/wallet/api';
 import { usePlatformConfig, describeCancellation } from '@catodrive/core/web/features/platform/config';
 import { useMembership } from '@catodrive/core/web/features/subscriptions/hooks';
@@ -286,15 +286,44 @@ function Checkout() {
         ) : q ? (
           <Card>
             <View style={{ gap: space.sm }}>
+              {q.discount.amount > 0 ? (
+                <View style={{ backgroundColor: c.successSoft, borderRadius: 12, padding: space.sm, gap: 2 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+                    <Text variant="heading" tone="success">You save {formatMoney(q.discount)}</Text>
+                    <Badge label={`${Math.round((q.discount.amount / Math.max(1, q.base.amount)) * 100)}% off`} tone="success" />
+                  </View>
+                  {choices.appliedCoupon === HOLIDAY_SALE.code && holidaySaleActive() ? (
+                    <Text variant="caption" tone="destructive">🎄 Christmas price · {holidaySaleTimeLeft()}</Text>
+                  ) : (
+                    <Text variant="caption" tone="muted">Already taken off your total below.</Text>
+                  )}
+                </View>
+              ) : null}
               <KeyValue label={`${q.days} ${q.days === 1 ? 'day' : 'days'}`} value={formatMoney(q.base)} />
               {q.cleaningFee.amount > 0 ? <KeyValue label="Cleaning fee" value={formatMoney(q.cleaningFee)} /> : null}
               {q.delivery?.amount > 0 ? <KeyValue label="Delivery" value={formatMoney(q.delivery)} /> : null}
               {q.selectedAddOns?.map((a) => <KeyValue key={a.code} label={a.label} value={formatMoney(a.amount)} />)}
               {q.serviceFee?.amount > 0 ? <KeyValue label="Platform fee" value={formatMoney(q.serviceFee)} /> : null}
               {q.serviceFee?.amount === 0 && membership.benefits?.waiveServiceFee ? <KeyValue label="Platform fee" value="Waived · PRO" /> : null}
-              {q.discount.amount > 0 ? <KeyValue label="Discount" value={`−${formatMoney(q.discount)}`} tone="success" /> : null}
+              {(q.discountLines?.length ? q.discountLines : q.discount.amount > 0 ? [{ kind: 'trip', label: 'Discount', amount: q.discount }] : []).map((d: { kind: string; label: string; bps?: number; amount: { amount: number; currency: string } }) => (
+                <KeyValue
+                  key={d.kind + d.label}
+                  label={`${d.kind === 'coupon' && choices.appliedCoupon === HOLIDAY_SALE.code ? `🎄 ${HOLIDAY_SALE.name}` : d.label}${d.bps ? ` (${Math.round(d.bps / 100)}%)` : ''}`}
+                  value={`−${formatMoney(d.amount)}`}
+                  tone="success"
+                />
+              ))}
               <Divider />
               <KeyValue label="Total" value={formatMoney(q.total)} strong />
+              {(() => {
+                const n = discountNudge(q.days, v.pricing.weeklyDiscountBps, v.pricing.monthlyDiscountBps);
+                if (!n || !choices.end) return null;
+                return (
+                  <Pressable accessibilityRole="button" onPress={() => patch({ end: addDaysLocal(choices.end, n.addDays) })} style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: c.success, borderRadius: 12, padding: space.sm, backgroundColor: c.successSoft }}>
+                    <Text variant="caption">Add {n.addDays} more day{n.addDays === 1 ? '' : 's'} and get <Text variant="caption" tone="success" style={{ fontWeight: '700' }}>{n.pct}% off</Text> the whole trip ({n.kind} rate) →</Text>
+                  </Pressable>
+                );
+              })()}
               {v.mileageLimit?.perDayKm ? (
                 <Text variant="caption" tone="muted">
                   {kmToMiles(v.mileageLimit.perDayKm * q.days).toLocaleString()} miles included

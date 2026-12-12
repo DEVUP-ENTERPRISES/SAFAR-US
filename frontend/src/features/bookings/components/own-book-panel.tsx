@@ -27,8 +27,8 @@ import type { Vehicle } from '@/features/vehicles/types';
 import { useQuote, useCreateBooking } from '../hooks';
 import { BookingHelp } from '@/features/contact/booking-help';
 import { saveDraft, takeDraft } from '../booking-draft';
-import { bookingInput, canQuote as canQuoteChoices, tripLengthIssue, type BookingChoices } from '../booking-selection';
-import { HOLIDAY_SALE, holidaySaleActive } from '@/features/promo/holiday-sale';
+import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge, tripLengthIssue, type BookingChoices } from '../booking-selection';
+import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
 
 const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
@@ -318,16 +318,46 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
       )}
       {quote.data && canQuote && (
         <div className={cn('space-y-1.5 rounded-lg border border-border p-3 text-sm transition-opacity', quote.isPending && 'opacity-60')} aria-live="polite">
+          {quote.data.discount.amount > 0 && (
+            <div className="relative -mx-3 -mt-3 mb-3 overflow-hidden rounded-t-lg border-b border-success/30 bg-gradient-to-r from-success/20 via-success/10 to-transparent px-3 py-3">
+              <p className="flex items-baseline gap-2">
+                <span className="font-display text-xl font-extrabold text-success tabular-nums">You save {formatMoney(quote.data.discount)}</span>
+                <span className="rounded-full bg-success px-2 py-0.5 text-xs font-bold text-success-foreground tabular-nums">
+                  {Math.round((quote.data.discount.amount / Math.max(1, quote.data.base.amount)) * 100)}% off
+                </span>
+              </p>
+              {appliedCoupon === HOLIDAY_SALE.code && holidaySaleActive() ? (
+                <p className="mt-0.5 text-xs font-semibold text-destructive">🎄 Christmas price · {holidaySaleTimeLeft()}</p>
+              ) : (
+                <p className="mt-0.5 text-xs text-muted-foreground">Already taken off your total below.</p>
+              )}
+            </div>
+          )}
           <Row label={`${quote.data.days} ${quote.data.days === 1 ? 'day' : 'days'}`} value={formatMoney(quote.data.base)} />
           {quote.data.delivery?.amount > 0 && <Row label="Delivery" value={formatMoney(quote.data.delivery)} />}
           {quote.data.selectedAddOns?.map((a) => <Row key={a.code} label={a.label} value={formatMoney(a.amount)} />)}
           {quote.data.serviceFee?.amount > 0 && <Row label="Platform fee" value={formatMoney(quote.data.serviceFee)} />}
           {quote.data.serviceFee?.amount === 0 && membership.benefits?.waiveServiceFee && <Row label="Platform fee" value="Waived · PRO" />}
-          {quote.data.discount.amount > 0 && <Row label="Discount" value={`−${formatMoney(quote.data.discount)}`} />}
+          {(quote.data.discountLines?.length ? quote.data.discountLines : quote.data.discount.amount > 0 ? [{ kind: 'trip', label: 'Discount', amount: quote.data.discount }] : []).map((d: { kind: string; label: string; bps?: number; amount: { amount: number; currency: string } }) => (
+            <div key={d.kind + d.label} className="flex justify-between font-medium text-success">
+              <span>{d.kind === 'coupon' && appliedCoupon === HOLIDAY_SALE.code ? `🎄 ${HOLIDAY_SALE.name}` : d.label}{d.bps ? ` (${Math.round(d.bps / 100)}%)` : ''}</span>
+              <span className="tabular-nums">−{formatMoney(d.amount)}</span>
+            </div>
+          ))}
           {quote.data.tax?.amount > 0 && <Row label="Taxes" value={formatMoney(quote.data.tax)} />}
-          <div className="mt-2 flex justify-between border-t border-border pt-2 font-semibold tabular-nums">
-            <span>Total</span><span>{formatMoney(quote.data.total)}</span>
+          <div className="mt-2 flex items-baseline justify-between border-t border-border pt-2 tabular-nums">
+            <span className="font-semibold">Total</span><span className="font-display text-xl font-extrabold">{formatMoney(quote.data.total)}</span>
           </div>
+          {(() => {
+            const n = discountNudge(quote.data.days, v.pricing.weeklyDiscountBps, v.pricing.monthlyDiscountBps);
+            if (!n || !end) return null;
+            return (
+              <button type="button" onClick={() => setEnd(addDaysLocal(end, n.addDays))} className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-success/50 bg-success/5 px-3 py-2 text-left text-sm transition-colors hover:bg-success/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span>Add {n.addDays} more day{n.addDays === 1 ? '' : 's'} and get <span className="font-bold text-success">{n.pct}% off</span> the whole trip ({n.kind} rate)</span>
+                <span className="shrink-0 font-semibold text-success">Add →</span>
+              </button>
+            );
+          })()}
           <div className="space-y-1 pt-1 text-xs text-muted-foreground">
             {v.mileageLimit?.perDayKm ? (
               <p>

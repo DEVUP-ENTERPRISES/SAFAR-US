@@ -64,6 +64,17 @@ export function tripLengthIssue(start: string, end: string, minHours?: number, m
   return { message, fixEnd: toLocal(fix), fixLabel };
 }
 
+/** The next length discount the guest is a few days short of, from the car's real weekly and monthly rates. */
+export function discountNudge(days: number | undefined, weeklyBps?: number, monthlyBps?: number): { addDays: number; pct: number; kind: 'weekly' | 'monthly' } | null {
+  if (!days) return null;
+  if (monthlyBps && days >= 21 && days < 28) return { addDays: 28 - days, pct: Math.round(monthlyBps / 100), kind: 'monthly' };
+  if (weeklyBps && days >= 4 && days < 7) return { addDays: 7 - days, pct: Math.round(weeklyBps / 100), kind: 'weekly' };
+  return null;
+}
+
+/** A local date-time moved by whole days. */
+export const addDaysLocal = (local: string, n: number) => toLocal(new Date(new Date(local).getTime() + n * 86_400_000));
+
 /** Whole days between two local date-times, at least one. */
 export function tripDays(start: string, end: string): number | undefined {
   return start && end ? Math.max(1, Math.ceil((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000)) : undefined;

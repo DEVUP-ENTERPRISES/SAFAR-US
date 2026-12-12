@@ -96,33 +96,43 @@ export class PricingService implements IPricingContract {
 
     // ── Length-of-trip discount: monthly beats weekly.
     let discount = zeroMoney(currency);
+    // Each discount by name, so checkout can show the guest what they are saving and why.
+    let discountLines: { kind: string; label: string; bps?: number; amount: Money }[] = [];
+    const take = (kind: string, label: string, amount: Money, bps?: number) => {
+      if (amount.amount <= 0) return;
+      discount = addMoney(discount, amount);
+      discountLines.push({ kind, label, amount, ...(bps ? { bps } : {}) });
+    };
     if (days >= 28 && v.pricing.monthlyDiscountBps > 0) {
-      discount = applyBps(base, v.pricing.monthlyDiscountBps);
+      take('monthly', 'Monthly discount', applyBps(base, v.pricing.monthlyDiscountBps), v.pricing.monthlyDiscountBps);
     } else if (days >= 7 && v.pricing.weeklyDiscountBps > 0) {
-      discount = applyBps(base, v.pricing.weeklyDiscountBps);
+      take('weekly', 'Weekly discount', applyBps(base, v.pricing.weeklyDiscountBps), v.pricing.weeklyDiscountBps);
     }
 
     // ── Early-bird / last-minute (mutually exclusive; windows from config).
     const hoursAhead = (input.start.getTime() - Date.now()) / 3_600_000;
     if (hoursAhead >= cfg.pricing.earlyBirdMinDaysAhead * 24 && v.pricing.earlyBirdBps > 0) {
-      discount = addMoney(discount, applyBps(base, v.pricing.earlyBirdBps));
+      take('early_bird', 'Early-bird discount', applyBps(base, v.pricing.earlyBirdBps), v.pricing.earlyBirdBps);
     } else if (hoursAhead <= cfg.pricing.lastMinuteMaxHoursAhead && v.pricing.lastMinuteBps > 0) {
-      discount = addMoney(discount, applyBps(base, v.pricing.lastMinuteBps));
+      take('last_minute', 'Last-minute deal', applyBps(base, v.pricing.lastMinuteBps), v.pricing.lastMinuteBps);
     }
 
     // ── Promotional discount.
     if (v.pricing.promoActive && v.pricing.promoDiscountBps > 0) {
-      discount = addMoney(discount, applyBps(base, v.pricing.promoDiscountBps));
+      take('promo', 'Special offer', applyBps(base, v.pricing.promoDiscountBps), v.pricing.promoDiscountBps);
     }
     const hostCap = applyBps(base, cfg.pricing.maxHostDiscountBps ?? 8000);
-    if (discount.amount > hostCap.amount) discount = hostCap;
+    if (discount.amount > hostCap.amount) {
+      discount = hostCap;
+      discountLines = [{ kind: 'trip', label: 'Trip discounts', amount: hostCap }];
+    }
 
     // ── Membership discount (CatoDrive Plus). Tracked separately so we can show the
     // guest exactly what their membership saved them on this trip.
     let memberSavings = zeroMoney(currency);
     if (member.bookingDiscountBps > 0) {
       memberSavings = applyBps(base, member.bookingDiscountBps);
-      discount = addMoney(discount, memberSavings);
+      take('member', 'Member discount', memberSavings, member.bookingDiscountBps);
     }
 
     // ── Coupon (stacks last).
@@ -137,11 +147,14 @@ export class PricingService implements IPricingContract {
         category: v.category,
         tripDays: days,
       });
-      discount = addMoney(discount, couponOff);
+      take('coupon', `Promo code ${input.couponCode.trim().toUpperCase()}`, couponOff);
     }
 
     // Never discount below zero.
     if (discount.amount > base.amount) discount = { ...base };
+    if (discountLines.reduce((s, l) => s + l.amount.amount, 0) !== discount.amount) {
+      discountLines = discount.amount > 0 ? [{ kind: 'trip', label: 'Discounts', amount: discount }] : [];
+    }
 
     // No cleaning fee is charged; the field stays on the quote (always zero) so past receipts keep their shape.
     const cleaningFee = money(0, currency);
@@ -256,7 +269,7 @@ export class PricingService implements IPricingContract {
     if (recomposed.amount !== subtotal.amount) hostEarnings.amount += subtotal.amount - recomposed.amount;
 
     return {
-      days, base, cleaningFee, discount, addOnsTotal, delivery, deliveryLocation, protection,
+      days, base, cleaningFee, discount, discountLines, addOnsTotal, delivery, deliveryLocation, protection,
       serviceFee,
       taxLines, taxTotal,
       protectionPlan: plan.code, selectedAddOns,
