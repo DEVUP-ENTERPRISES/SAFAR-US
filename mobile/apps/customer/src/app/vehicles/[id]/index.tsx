@@ -285,7 +285,7 @@ export default function VehicleScreen() {
       <SafeAreaView edges={['bottom']} style={[styles.footer, { backgroundColor: c.card, borderTopColor: c.border }]}>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-            <DailyPrice amount={v.pricing.dailyPrice} currency={v.pricing.currency} variant="heading" />
+            <DailyPrice sale={!v.wheelbaseBooking} amount={v.pricing.dailyPrice} currency={v.pricing.currency} variant="heading" />
             <Text variant="caption" tone="muted"> / day</Text>
           </View>
           {days ? <Text variant="caption" tone="muted">{days} {days === 1 ? 'day' : 'days'} selected</Text> : <Badge label={v.listing.instantBook ? 'Instant Book' : 'Request to book'} tone="primary" />}

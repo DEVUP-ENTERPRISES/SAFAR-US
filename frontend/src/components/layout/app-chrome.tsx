@@ -12,6 +12,7 @@ import { IntroSplash } from '@/features/pwa/intro-splash';
 import { RouteProgress } from './route-progress';
 import { PageTransition } from './page-transition';
 import { SiteNotice } from './site-notice';
+import { HolidayBanner } from '@/features/promo/holiday-banner';
 
 /**
  * The guest site's chrome.
@@ -32,6 +33,7 @@ export function AppChrome({ children }: { children: ReactNode }) {
       <RouteProgress />
       <Navbar />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-8 pt-24 sm:px-6">
+        <HolidayBanner />
         <SiteNotice />
         <PageTransition>{children}</PageTransition>
       </main>

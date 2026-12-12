@@ -70,7 +70,7 @@ export const VehicleCard = memo(function VehicleCard({ vehicle, width }: { vehic
           {vehicle.fuelType === 'ev' ? <Spec icon={<Zap size={13} color={c.primary} />} label="Electric" tint /> : null}
         </View>
         <View style={[styles.price, { borderTopColor: c.border }]}>
-          <DailyPrice amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
+          <DailyPrice sale={!vehicle.insurance} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
           <Text variant="caption" tone="muted"> / day</Text>
         </View>
       </View>

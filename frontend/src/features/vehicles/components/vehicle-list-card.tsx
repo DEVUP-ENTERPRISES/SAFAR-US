@@ -115,7 +115,7 @@ export function VehicleListCard({
               </>
             ) : (
               <p className="font-bold">
-                <DailyPrice amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
+                <DailyPrice sale={!vehicle.insurance} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
                 <span className="font-medium text-muted-foreground"> / day</span>
               </p>
             )}

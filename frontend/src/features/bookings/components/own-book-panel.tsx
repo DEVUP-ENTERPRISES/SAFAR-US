@@ -28,6 +28,7 @@ import { useQuote, useCreateBooking } from '../hooks';
 import { BookingHelp } from '@/features/contact/booking-help';
 import { saveDraft, takeDraft } from '../booking-draft';
 import { bookingInput, canQuote as canQuoteChoices, tripLengthIssue, type BookingChoices } from '../booking-selection';
+import { HOLIDAY_SALE, holidaySaleActive } from '@/features/promo/holiday-sale';
 
 const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
@@ -62,8 +63,8 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const [flightNumber, setFlightNumber] = useState('');
   const [terminal, setTerminal] = useState('');
   const [arrivesAt, setArrivesAt] = useState('');
-  const [couponCode, setCouponCode] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponCode, setCouponCode] = useState(() => (holidaySaleActive() ? HOLIDAY_SALE.code : ''));
+  const [appliedCoupon, setAppliedCoupon] = useState(() => (holidaySaleActive() ? HOLIDAY_SALE.code : ''));
   const [couponError, setCouponError] = useState<string | null>(null);
 
   // Dates picked on the page's calendar flow in; times picked here are kept.
@@ -86,8 +87,9 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
     setFlightNumber(draft.flightNumber ?? '');
     setTerminal(draft.terminal ?? '');
     setArrivesAt(draft.arrivesAt ?? '');
-    setCouponCode(draft.couponCode ?? '');
-    setAppliedCoupon(draft.couponCode ?? '');
+    const code = draft.couponCode || (holidaySaleActive() ? HOLIDAY_SALE.code : '');
+    setCouponCode(code);
+    setAppliedCoupon(code);
     toast({ tone: 'success', title: 'Picked up where you left off', description: 'Your dates and options are still here - check them and book.' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -109,7 +111,9 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
         onError: (err) => {
           // A promo that cannot be used must not hide the price: drop it, say why, and price without it.
           if (appliedCoupon && err instanceof ApiError && err.details?.some((d) => d.field === 'couponCode')) {
-            setCouponError(err.message);
+            // The sale code added for the guest is dropped quietly; only a code they typed gets an error.
+            if (appliedCoupon !== HOLIDAY_SALE.code) setCouponError(err.message);
+            else setCouponCode('');
             setAppliedCoupon('');
           }
         },
@@ -176,7 +180,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   return (
     <div className="space-y-6">
       <span className="flex items-baseline gap-1">
-        <DailyPrice amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
+        <DailyPrice sale amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
         <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
       </span>
 

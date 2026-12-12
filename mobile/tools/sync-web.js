@@ -48,6 +48,7 @@ const ENTRIES = [
   'features/bookings/api.ts',
   'features/bookings/types.ts',
   'features/bookings/booking-selection.ts',
+  'features/promo/holiday-sale.ts',
   'features/bookings/queries.ts',
   'features/bookings/status.ts',
   'features/wallet/api.ts',

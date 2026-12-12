@@ -12,6 +12,7 @@ import { useVehicle } from '@catodrive/core/web/features/vehicles/hooks';
 import { BookingHelp } from '@/features/support/BookingHelp';
 import { useCreateBooking, useQuote } from '@catodrive/core/web/features/bookings/queries';
 import { bookingInput, canQuote, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
+import { HOLIDAY_SALE, holidaySaleActive } from '@catodrive/core/web/features/promo/holiday-sale';
 import { walletApi } from '@catodrive/core/web/features/wallet/api';
 import { usePlatformConfig, describeCancellation } from '@catodrive/core/web/features/platform/config';
 import { useMembership } from '@catodrive/core/web/features/subscriptions/hooks';
@@ -51,7 +52,12 @@ function Checkout() {
   const payments = usePayments();
 
   const [sheet, setSheet] = useState<'dates' | 'from-time' | 'until-time' | 'landing' | null>(null);
-  const [couponCode, setCouponCode] = useState(choices.appliedCoupon);
+  const [couponCode, setCouponCode] = useState(choices.appliedCoupon || (holidaySaleActive() ? HOLIDAY_SALE.code : ''));
+  // The sale code is added once per visit; if the guest removes it or it fails, it stays off.
+  useEffect(() => {
+    if (!choices.appliedCoupon && holidaySaleActive()) patch({ appliedCoupon: HOLIDAY_SALE.code });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [ownInsurance, setOwnInsurance] = useState(false);
@@ -72,7 +78,8 @@ function Checkout() {
       quote.mutate(input, {
         onError: (err) => {
           if (choices.appliedCoupon && err instanceof ApiError && err.details?.some((d) => d.field === 'couponCode')) {
-            setCouponError(err.message);
+            if (choices.appliedCoupon !== HOLIDAY_SALE.code) setCouponError(err.message);
+            else setCouponCode('');
             patch({ appliedCoupon: '' });
           }
         },

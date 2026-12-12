@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HolidayBanner } from '@/features/promo/HolidayBanner';
 import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -58,6 +59,7 @@ export default function HomeScreen() {
         </View>
         <View style={styles.overlap}>
           <SearchBar onSearch={() => router.navigate('/search')} />
+          <HolidayBanner />
         </View>
       </View>
 

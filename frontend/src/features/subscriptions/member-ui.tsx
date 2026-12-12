@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Crown, Check } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { formatMoney } from '@/lib/utils/format';
 import { describeBenefits } from './api';
 import { useMembership, useMemberDailyPrice } from './hooks';
+import { HOLIDAY_SALE, holidaySaleActive, holidaySalePrice } from '@/features/promo/holiday-sale';
 
 /** A small gold "PRO" mark for anyone with a live membership. */
 export function ProBadge({ className, label = 'PRO' }: { className?: string; label?: string }) {
@@ -16,8 +18,20 @@ export function ProBadge({ className, label = 'PRO' }: { className?: string; lab
 }
 
 /** A car's daily price; members see their own price live, with the normal price struck through beside it. */
-export function DailyPrice({ amount, currency, className }: { amount: number; currency: string; className?: string }) {
+export function DailyPrice({ amount, currency, className, sale }: { amount: number; currency: string; className?: string; sale?: boolean }) {
   const member = useMemberDailyPrice(amount);
+  // Checked after mount so a cached page never shows the sale once it has ended.
+  const [saleOn, setSaleOn] = useState(false);
+  useEffect(() => setSaleOn(!!sale && holidaySaleActive()), [sale]);
+  if (!member && saleOn) {
+    return (
+      <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+        <span className={cn(className, 'text-destructive')}>{formatMoney({ amount: holidaySalePrice(amount), currency })}</span>
+        <span className="text-sm font-medium text-muted-foreground line-through">{formatMoney({ amount, currency })}</span>
+        <span className="self-center rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-destructive-foreground">🎄 −{HOLIDAY_SALE.pct}%</span>
+      </span>
+    );
+  }
   if (!member) return <span className={className}>{formatMoney({ amount, currency })}</span>;
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
