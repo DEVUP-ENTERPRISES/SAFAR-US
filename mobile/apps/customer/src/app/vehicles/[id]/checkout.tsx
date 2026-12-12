@@ -268,7 +268,7 @@ function Checkout() {
         {lengthIssue ? (
           <View style={{ gap: space.sm }}>
             <Text>{lengthIssue.message}</Text>
-            <Button label={lengthIssue.fixLabel} variant="outline" onPress={() => patch({ end: lengthIssue.fixEnd })} />
+            <Button title={lengthIssue.fixLabel} variant="outline" onPress={() => patch({ end: lengthIssue.fixEnd })} />
           </View>
         ) : !ready ? (
           <Text tone="muted">{choices.start && choices.end ? 'Add the delivery details to see your total.' : 'Pick your dates to see the total.'}</Text>

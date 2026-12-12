@@ -167,7 +167,7 @@ export function createListingInput(d: ListingDraft, dailyMiles: number): CreateV
       depositRequired: d.depositRequired,
       ...(d.depositRequired && Number(d.depositAmount) > 0 ? { depositAmountCents: Math.round(Number(d.depositAmount) * 100) } : {}),
       minTripHours: 24,
-      maxTripHours: 24 * 30,
+      maxTripHours: 24 * 365,
       cancellationPolicy: d.cancellationPolicy,
       deliveryLocations: d.deliveryLocations.filter((l) => l.kind === 'custom' || l.name.trim() || l.address.trim()),
     },

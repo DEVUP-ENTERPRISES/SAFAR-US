@@ -45,7 +45,7 @@ export function tripPrefsForm(v: Vehicle): TripPrefsForm {
     depositAmount: l?.depositAmountCents ? String(l.depositAmountCents / 100) : '',
     minHours: String(l?.minTripHours ?? 24),
     // Max trip length is in days; hosts do not need hour precision for how long a trip can run.
-    maxDays: String(Math.max(1, Math.round((l?.maxTripHours ?? 720) / 24))),
+    maxDays: String(Math.max(1, Math.round((l?.maxTripHours ?? 24 * 365) / 24))),
     turnaround: String(l?.turnaroundDays ?? 0),
     notice: String(l?.advanceNoticeHours ?? 0),
     overagePerMile: String((perKmToPerMile(v.mileageLimit?.overageFeePerKm ?? 0) / 100) || ''),
