@@ -331,7 +331,7 @@ const schema = new Schema<VehicleDoc>(
       depositAmountCents: { type: Number, min: 0, max: 1_000_000 },
       minTripHours: { type: Number, default: 24 },
       turnaroundDays: { type: Number, default: 0, min: 0, max: 7 },
-      maxTripHours: { type: Number, default: 24 * 365 },
+      maxTripHours: { type: Number, default: 24 * 3650 },
       advanceNoticeHours: { type: Number, default: 0, min: 0, max: 720 },
       cancellationPolicy: {
         type: String,

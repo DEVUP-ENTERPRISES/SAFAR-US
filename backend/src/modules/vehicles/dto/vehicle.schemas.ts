@@ -119,7 +119,7 @@ export const createVehicleSchema = z.object({
     depositAmountCents: z.number().int().min(0).max(1_000_000).optional(),
     minTripHours: z.number().int().min(1).default(24),
     turnaroundDays: z.number().int().min(0).max(7).default(0),
-    maxTripHours: z.number().int().min(1).default(24 * 365),
+    maxTripHours: z.number().int().min(1).default(24 * 3650),
     cancellationPolicy: z.enum(['flexible', 'moderate', 'strict']).default('moderate'),
     delivery: deliverySchema,
     deliveryLocations: z.array(deliveryLocationSchema).max(25).optional(),

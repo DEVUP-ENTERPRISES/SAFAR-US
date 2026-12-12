@@ -205,7 +205,7 @@ export const fleetImportService = {
             description: row.description?.trim() || '',
             instantBook: false,
             minTripHours: 24,
-            maxTripHours: 24 * 365,
+            maxTripHours: 24 * 3650,
             cancellationPolicy: 'moderate',
             deliveryLocations: defaultDeliveryLocations,
           },
