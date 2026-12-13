@@ -107,6 +107,7 @@ export default function TaxPage() {
                           r.perDayCents ? `${money(r.perDayCents)} per day` : null,
                           r.perTripCents ? `${money(r.perTripCents)} per trip` : null,
                         ].filter(Boolean).join(' + ') || 'No charge configured'}
+                        {r.minDays || r.maxDays ? ` · trips of ${r.minDays || 1}${r.maxDays ? ` to ${r.maxDays}` : '+'} days` : ''}
                       </p>
                       {r.note && <p className="mt-1 text-xs text-muted-foreground">{r.note}</p>}
                     </div>
@@ -202,7 +203,7 @@ function NewRuleForm({ busy, onSubmit }: { busy: boolean; onSubmit: (b: Partial<
   const [f, setF] = useState({
     label: '', scope: 'state' as TaxRule['scope'], matchValue: '',
     kind: 'sales_tax' as NonNullable<TaxRule['kind']>,
-    ratePct: '', perDay: '', perTrip: '', note: '',
+    ratePct: '', perDay: '', perTrip: '', minDays: '', maxDays: '', note: '',
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
 
@@ -250,6 +251,15 @@ function NewRuleForm({ busy, onSubmit }: { busy: boolean; onSubmit: (b: Partial<
           </Field>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Shortest trip (days)" hint="Empty for any length">
+            <Input type="number" min={0} value={f.minDays} onChange={(e) => set('minDays', e.target.value)} placeholder="31" />
+          </Field>
+          <Field label="Longest trip (days)" hint="Empty for no limit">
+            <Input type="number" min={0} value={f.maxDays} onChange={(e) => set('maxDays', e.target.value)} placeholder="30" />
+          </Field>
+        </div>
+
         <Field label="Note" hint="Internal — cite the statute so the next person knows where this came from">
           <Input value={f.note} onChange={(e) => set('note', e.target.value)} />
         </Field>
@@ -270,6 +280,8 @@ function NewRuleForm({ busy, onSubmit }: { busy: boolean; onSubmit: (b: Partial<
               ...(f.ratePct ? { rateBps: Math.round(Number(f.ratePct) * 100) } : {}),
               ...(f.perDay ? { perDayCents: Math.round(Number(f.perDay) * 100) } : {}),
               ...(f.perTrip ? { perTripCents: Math.round(Number(f.perTrip) * 100) } : {}),
+              ...(f.minDays ? { minDays: Math.round(Number(f.minDays)) } : {}),
+              ...(f.maxDays ? { maxDays: Math.round(Number(f.maxDays)) } : {}),
               ...(f.note.trim() ? { note: f.note.trim() } : {}),
               active: true,
             })

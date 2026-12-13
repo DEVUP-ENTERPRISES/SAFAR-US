@@ -20,7 +20,11 @@ export interface PriceBreakdown {
   selectedAddOns: { code: string; label: string; amount: Money }[];
   subtotal: Money;
   commission: Money;
+  /** A platform levy taken from the host's share; never charged to the guest. */
   tax: Money;
+  /** Rental tax the guest pays on top, one line per authority. */
+  taxLines?: { ruleId: string; label: string; kind: string; scope: string; rateBps: number; amount: number }[];
+  taxTotal?: Money;
   hostEarnings: Money;
   total: Money;
   currency: string;

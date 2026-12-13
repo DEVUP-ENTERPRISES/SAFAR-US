@@ -443,6 +443,8 @@ export interface TaxRule {
   rateBps?: number;
   perDayCents?: number;
   perTripCents?: number;
+  minDays?: number;
+  maxDays?: number;
   active?: boolean;
   effectiveFrom?: string;
   effectiveTo?: string;

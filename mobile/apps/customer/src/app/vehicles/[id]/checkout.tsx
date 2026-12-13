@@ -319,6 +319,7 @@ function Checkout() {
               {q.delivery?.amount > 0 ? <KeyValue label="Delivery" value={formatMoney(q.delivery)} /> : null}
               {q.selectedAddOns?.map((a) => <KeyValue key={a.code} label={a.label} value={formatMoney(a.amount)} />)}
               {q.protection?.amount > 0 ? <KeyValue label="CatoDrive Insurance" value={formatMoney(q.protection)} /> : null}
+              {q.taxLines?.map((t) => <KeyValue key={t.ruleId} label={t.label} value={formatMoney({ amount: t.amount, currency: q.total.currency })} />)}
               {q.serviceFee?.amount > 0 ? <KeyValue label="Platform fee" value={formatMoney(q.serviceFee)} /> : null}
               {q.serviceFee?.amount === 0 && membership.benefits?.waiveServiceFee ? <KeyValue label="Platform fee" value="Waived · PRO" /> : null}
               {(q.discountLines?.length ? q.discountLines : q.discount.amount > 0 ? [{ kind: 'trip', label: 'Discount', amount: q.discount }] : []).map((d: { kind: string; label: string; bps?: number; amount: { amount: number; currency: string } }) => (

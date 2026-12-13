@@ -31,6 +31,9 @@ export interface TaxRuleDoc {
   perDayCents: number;
   /** A flat per-trip amount. Minor units. */
   perTripCents: number;
+  /** Trip length this rule covers, in days; 0 means no limit (Texas: 10% up to 30 days, 6.25% for 31 to 180). */
+  minDays?: number;
+  maxDays?: number;
   active: boolean;
   /** Rates change by legislation; a rule only applies inside its dates. */
   effectiveFrom: Date;
@@ -56,6 +59,8 @@ const schema = new Schema<TaxRuleDoc>(
     rateBps: { type: Number, default: 0 },
     perDayCents: { type: Number, default: 0 },
     perTripCents: { type: Number, default: 0 },
+    minDays: { type: Number, default: 0 },
+    maxDays: { type: Number, default: 0 },
     active: { type: Boolean, default: true },
     effectiveFrom: { type: Date, default: () => new Date() },
     effectiveTo: { type: Date },

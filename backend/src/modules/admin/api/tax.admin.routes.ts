@@ -21,6 +21,8 @@ const body = z.object({
   rateBps: z.number().int().min(0).max(10000).optional(),
   perDayCents: z.number().int().min(0).optional(),
   perTripCents: z.number().int().min(0).optional(),
+  minDays: z.number().int().min(0).max(3650).optional(),
+  maxDays: z.number().int().min(0).max(3650).optional(),
   active: z.boolean().optional(),
   effectiveFrom: z.coerce.date().optional(),
   effectiveTo: z.coerce.date().optional(),

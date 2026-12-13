@@ -362,7 +362,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
               <span className="tabular-nums">−{formatMoney(d.amount)}</span>
             </div>
           ))}
-          {quote.data.tax?.amount > 0 && <Row label="Taxes" value={formatMoney(quote.data.tax)} />}
+          {quote.data.taxLines?.map((t) => <Row key={t.ruleId} label={t.label} value={formatMoney({ amount: t.amount, currency: quote.data.total.currency })} />)}
           <div className="mt-2 flex items-baseline justify-between border-t border-border pt-2 tabular-nums">
             <span className="font-semibold">Total</span><span className="font-display text-xl font-extrabold">{formatMoney(quote.data.total)}</span>
           </div>

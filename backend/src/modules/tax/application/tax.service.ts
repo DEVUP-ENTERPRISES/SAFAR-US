@@ -63,6 +63,8 @@ export class TaxService {
 
     const lines: TaxLine[] = [];
     for (const r of rules) {
+      if ((r.minDays ?? 0) > 0 && ctx.days < r.minDays!) continue;
+      if ((r.maxDays ?? 0) > 0 && ctx.days > r.maxDays!) continue;
       const amount =
         Math.round((taxable.amount * r.rateBps) / 10000) +
         r.perDayCents * Math.max(1, ctx.days) +
