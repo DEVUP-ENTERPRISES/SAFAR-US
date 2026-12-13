@@ -1,6 +1,7 @@
 import { TripModel, type TripDoc } from '../infrastructure/trip.model';
 import { BookingModel, type BookingDoc } from '../../bookings/infrastructure/booking.model';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
+import { lateClockStart } from '../../bookings/domain/late-fee';
 
 /**
  * When location tracking is allowed, and who may see it.
@@ -92,7 +93,7 @@ export const trackingPhaseService = {
     const openIncident = (trip?.incidents ?? []).find((i) => i.status === 'open');
     // An SOS counts until the trip ends; it is not a state anyone raises lightly.
     const recentSos = (trip?.sosEvents ?? []).length > 0;
-    const overdue = !!end && !!trip && !trip.return && now > end.getTime() + graceMinutes * MIN;
+    const overdue = !!end && !!trip && !trip.return && now > lateClockStart(end, trip.checkin?.at).getTime() + graceMinutes * MIN;
 
     if (recentSos || openIncident || overdue) {
       const kind: TrackingState['exceptionKind'] = recentSos ? 'sos' : openIncident ? 'incident' : 'overdue';

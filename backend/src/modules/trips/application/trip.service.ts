@@ -21,6 +21,7 @@ import { payoutService } from '../../payouts/application/payout.service';
 import { ClaimModel } from '../../claims/infrastructure/claim.model';
 import { assertIdentityNotBlocked } from '../../bookings/domain/identity-check';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
+import { lateClockStart } from '../../bookings/domain/late-fee';
 
 export class TripService {
   /** Start the trip (handover), in a fixed order: host inspection, guest/licence check, pickup code, odometer. Booking must be paid. */
@@ -183,7 +184,8 @@ export class TripService {
     try {
       const booking = await bookingService.getDoc(trip.bookingId);
       const graceMinutes = (await platformConfigService.get()).tracking?.overdueGraceMinutes ?? 60;
-      const lateMs = arrival.at.getTime() - new Date(booking.period.end).getTime() - graceMinutes * 60_000;
+      // A handover that only happened after the booked return is our delay, not the guest's: the clock starts at the handover.
+      const lateMs = arrival.at.getTime() - lateClockStart(booking.period.end, trip.checkin?.at).getTime() - graceMinutes * 60_000;
       if (lateMs > 0) {
         const hours = Math.ceil(lateMs / 3_600_000);
         const back = arrival.at.toISOString().slice(11, 16);

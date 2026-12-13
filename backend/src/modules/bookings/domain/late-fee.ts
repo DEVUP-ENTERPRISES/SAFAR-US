@@ -13,6 +13,13 @@ export function lateFeeCents(
   return Math.round(hourly + days * rule.dayCents);
 }
 
+/** When the late clock starts: the booked return, or the trip start if the handover only happened after it. */
+export function lateClockStart(bookedEnd: Date | string, startedAt?: Date | string | null): Date {
+  const end = new Date(bookedEnd);
+  const start = startedAt ? new Date(startedAt) : null;
+  return start && start.getTime() > end.getTime() ? start : end;
+}
+
 /** The car's day price on this booking, before discounts. */
 export const dayPriceCents = (pb: { days?: number; base?: { amount: number } }) =>
   pb.base && pb.days ? Math.round(pb.base.amount / pb.days) : 0;

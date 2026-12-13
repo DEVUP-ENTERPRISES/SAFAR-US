@@ -4,7 +4,7 @@ import { BookingModel, type BookingDoc, type BookingExtension, type BookingChang
 import { PaymentModel, type PaymentDoc } from '../../payments/infrastructure/payment.model';
 import type { AvailabilityDoc } from '../../availability/infrastructure/availability.model';
 import { canTransition, type BookingStatus } from '../domain/booking-status';
-import { lateFeeCents, dayPriceCents } from '../domain/late-fee';
+import { lateFeeCents, dayPriceCents, lateClockStart } from '../domain/late-fee';
 import { computeRefund, explainRefund, serviceFeeOf, type RefundExplanation } from '../domain/cancellation-policy';
 import { undoWindowEndsAt, inUndoWindow, creditBonus, pickupShiftChoices, scaleSplit, type CancelReasonCode } from '../domain/trip-change-rules';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
@@ -25,7 +25,7 @@ import { paymentService } from '../../payments/application/payment.service';
 import { depositService } from '../../payments/application/deposit.service';
 import { walletService } from '../../wallet/application/wallet.service';
 import { paymentMethodService } from '../../payments/application/payment-method.service';
-import { PrePhotoModel } from '../../trips/infrastructure/trip.model';
+import { PrePhotoModel, TripModel } from '../../trips/infrastructure/trip.model';
 import { couponService } from '../../coupons/application/coupon.service';
 import { hostService } from '../../hosts/application/host.service';
 import { ledgerService } from '../../payments/application/ledger.service';
@@ -1600,7 +1600,8 @@ export class BookingService {
   /** Started hours past the grace period right now, and what they cost; zero before the grace ends. */
   private async lateSoFar(booking: BookingDoc): Promise<{ hours: number; amount: number }> {
     const cfg = await platformConfigService.get();
-    const lateMs = Date.now() - booking.period.end.getTime() - (cfg.tracking?.overdueGraceMinutes ?? 60) * 60_000;
+    const trip = await TripModel.findOne({ bookingId: booking._id }).select('checkin').lean<{ checkin?: { at: Date } }>();
+    const lateMs = Date.now() - lateClockStart(booking.period.end, trip?.checkin?.at).getTime() - (cfg.tracking?.overdueGraceMinutes ?? 60) * 60_000;
     if (lateMs <= 0) return { hours: 0, amount: 0 };
     const hours = Math.min(Math.ceil(lateMs / HOUR_MS), cfg.incidentals.maxLateHours ?? 72);
     const amount = lateFeeCents(hours, {

@@ -126,3 +126,21 @@ describe('around return time', () => {
     expect(emit.mock.calls.filter(([n]) => n === EVENTS.NEXT_BOOKING_CLEARED)).toHaveLength(1);
   });
 });
+
+describe('late clock after a late handover', () => {
+  const { lateClockStart } = jest.requireActual('../../bookings/domain/late-fee') as typeof import('../../bookings/domain/late-fee');
+  const end = new Date('2026-12-12T16:00:00Z');
+  it('starts at the booked return when the trip started on time', () => {
+    expect(lateClockStart(end, new Date('2026-12-11T00:05:00Z')).toISOString()).toBe(end.toISOString());
+  });
+  it('starts at the handover when the trip only started after the booked return (TURA-79559E)', () => {
+    const started = new Date('2026-12-12T22:49:14Z');
+    const back = new Date('2026-12-12T22:53:21Z');
+    expect(lateClockStart(end, started)).toEqual(started);
+    const lateMs = back.getTime() - lateClockStart(end, started).getTime() - 10 * MIN;
+    expect(lateMs).toBeLessThan(0);
+  });
+  it('falls back to the booked return when there is no handover time', () => {
+    expect(lateClockStart(end, null)).toEqual(end);
+  });
+});
