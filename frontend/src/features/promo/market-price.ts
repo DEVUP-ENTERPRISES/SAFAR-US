@@ -1,6 +1,8 @@
 // The server only sends marketDaily while it is above the car's price, within its cap and recently checked.
 
 export const MARKET_LABEL = 'Dallas-area price';
+/** Beside the crossed-out area price, so it reads as a comparison, never as our old price. */
+export const MARKET_SHORT = 'Dallas-area';
 
 type Priced = { marketDaily?: number; pricing: { dailyPrice: number } };
 

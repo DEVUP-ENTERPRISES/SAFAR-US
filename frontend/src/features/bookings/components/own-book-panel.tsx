@@ -192,7 +192,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   return (
     <div className="space-y-6">
       <span className="flex items-baseline gap-1">
-        <DailyPrice sale={holidaySaleOn(v._id)} amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
+        <DailyPrice market={v.marketDaily} sale={holidaySaleOn(v._id)} amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
         <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
       </span>
       <MarketCompare v={v} variant="card" className="-mt-4 text-sm" />

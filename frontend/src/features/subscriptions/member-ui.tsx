@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/utils/format';
 import { describeBenefits } from './api';
 import { useMembership, useMemberDailyPrice } from './hooks';
 import { HOLIDAY_SALE, holidaySaleActive, holidaySalePrice } from '@/features/promo/holiday-sale';
+import { MARKET_SHORT } from '@/features/promo/market-price';
 
 /** A small gold "PRO" mark for anyone with a live membership. */
 export function ProBadge({ className, label = 'PRO' }: { className?: string; label?: string }) {
@@ -17,8 +18,8 @@ export function ProBadge({ className, label = 'PRO' }: { className?: string; lab
   );
 }
 
-/** A car's daily price; members see their own price live, with the normal price struck through beside it. */
-export function DailyPrice({ amount, currency, className, sale }: { amount: number; currency: string; className?: string; sale?: boolean }) {
+/** A car's daily price; members see their own price live, with the normal price struck through beside it. Market is the Dallas-area price, shown as a labelled comparison. */
+export function DailyPrice({ amount, currency, className, sale, market }: { amount: number; currency: string; className?: string; sale?: boolean; market?: number }) {
   const member = useMemberDailyPrice(amount);
   // Checked after mount so a cached page never shows the sale once it has ended.
   const [saleOn, setSaleOn] = useState(false);
@@ -29,6 +30,15 @@ export function DailyPrice({ amount, currency, className, sale }: { amount: numb
         <span className={cn(className, 'text-destructive')}>{formatMoney({ amount: holidaySalePrice(amount), currency })}</span>
         <span className="text-sm font-medium text-muted-foreground line-through">{formatMoney({ amount, currency })}</span>
         <span className="self-center rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-destructive-foreground">🎄 −{HOLIDAY_SALE.pct}%</span>
+      </span>
+    );
+  }
+  if (!member && market && market > amount) {
+    return (
+      <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+        <span className={cn(className, 'text-destructive')}>{formatMoney({ amount, currency })}</span>
+        <span className="text-sm font-medium text-muted-foreground"><span className="line-through">{formatMoney({ amount: market, currency })}</span> {MARKET_SHORT}</span>
+        <span className="self-center rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-destructive-foreground">−{Math.round(((market - amount) / market) * 100)}%</span>
       </span>
     );
   }

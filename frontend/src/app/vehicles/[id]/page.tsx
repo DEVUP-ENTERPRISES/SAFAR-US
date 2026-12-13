@@ -582,7 +582,7 @@ export default function VehicleDetailPage() {
       <div className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-border bg-card p-4 pb-safe shadow-[0_-8px_30px_rgb(0,0,0,0.08)] lg:hidden">
         <div className="min-w-0">
           <div className="flex items-baseline gap-1.5">
-            <DailyPrice sale={!v.wheelbaseBooking && holidaySaleOn(v._id)} amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-xl font-bold" />
+            <DailyPrice market={v.marketDaily} sale={!v.wheelbaseBooking && holidaySaleOn(v._id)} amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-xl font-bold" />
             <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
           </div>
           <MarketCompare v={v} variant="card" className="mt-0.5" />
