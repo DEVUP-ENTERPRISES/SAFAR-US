@@ -16,6 +16,7 @@ import { useCompletePayment } from '@/features/payments/useCompletePayment';
 import { ExtendTrip } from '@/features/bookings/ExtendTrip';
 import { BookingReadiness } from '@/features/account/BookingReadiness';
 import { DepositCard } from '@/features/trips/DepositCard';
+import { ownInsuranceStatus } from '@catodrive/core/web/features/bookings/insurance-choice';
 import { IncidentalCharges } from '@/features/trips/IncidentalCharges';
 import { ExtensionHistory } from '@/features/trips/ExtensionHistory';
 import { PickupCodeCard } from '@/features/trips/PickupCodeCard';
@@ -206,13 +207,24 @@ function BookingDetail({ id }: { id: string }) {
           {p.cleaningFee?.amount > 0 ? <KeyValue label="Cleaning" value={formatMoney(p.cleaningFee)} /> : null}
           {p.delivery?.amount > 0 ? <KeyValue label="Delivery" value={formatMoney(p.delivery)} /> : null}
           {p.addOnsTotal?.amount > 0 ? <KeyValue label="Extras" value={formatMoney(p.addOnsTotal)} /> : null}
-          {p.protection?.amount > 0 ? <KeyValue label="Protection" value={formatMoney(p.protection)} /> : null}
+          {p.protection?.amount > 0 ? <KeyValue label={p.protectionLabel || 'Protection'} value={formatMoney(p.protection)} /> : null}
           {p.serviceFee?.amount > 0 ? <KeyValue label="Platform fee" value={formatMoney(p.serviceFee)} /> : null}
+          {p.taxLines?.map((t) => <KeyValue key={t.ruleId} label={t.label} value={formatMoney({ amount: t.amount, currency: p.total.currency })} />)}
           {p.discount?.amount > 0 ? <KeyValue label="Discount" value={`−${formatMoney(p.discount)}`} tone="success" /> : null}
           <KeyValue label="Total" value={formatMoney(p.total)} strong />
           <Button title="View full receipt" size="sm" variant="outline" onPress={() => router.push(`/bookings/${id}/receipt`)} />
         </View>
       </Card>
+
+      {b.ownInsurance ? (() => {
+        const s = ownInsuranceStatus(b.ownInsurance);
+        return (
+          <Card>
+            <Text variant="label" tone={s.tone === 'muted' ? 'default' : s.tone}>{s.title}</Text>
+            <Text variant="caption" tone="muted">{s.detail}</Text>
+          </Card>
+        );
+      })() : null}
 
       <Card>
         <View style={{ gap: space.sm }}>

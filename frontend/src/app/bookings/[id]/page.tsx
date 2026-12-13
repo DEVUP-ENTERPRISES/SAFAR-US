@@ -16,6 +16,7 @@ import { ErrorState } from '@/components/ui/states';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { formatMoney, formatDateTime } from '@/lib/utils/format';
+import { ownInsuranceStatus } from '@/features/bookings/insurance-choice';
 import { TrackingPanel } from '@/features/trips/components/tracking-panel';
 import { useTrackingState } from '@/features/trips/hooks';
 import { useLocationStreaming } from '@/features/trips/location-streaming';
@@ -375,8 +376,9 @@ function BookingDetail({ id }: { id: string }) {
               {p.cleaningFee?.amount > 0 && <Row label="Cleaning" value={formatMoney(p.cleaningFee)} />}
               {p.delivery?.amount > 0 && <Row label="Delivery" value={formatMoney(p.delivery)} />}
               {p.addOnsTotal?.amount > 0 && <Row label="Extras" value={formatMoney(p.addOnsTotal)} />}
-              {p.protection?.amount > 0 && <Row label="Protection" value={formatMoney(p.protection)} />}
+              {p.protection?.amount > 0 && <Row label={p.protectionLabel || 'Protection'} value={formatMoney(p.protection)} />}
               {p.serviceFee?.amount > 0 && <Row label="Platform fee" value={formatMoney(p.serviceFee)} />}
+              {p.taxLines?.map((t) => <Row key={t.ruleId} label={t.label} value={formatMoney({ amount: t.amount, currency: p.total.currency })} />)}
               {p.discount?.amount > 0 && <Row label="Discount" value={`−${formatMoney(p.discount)}`} />}
               <div className="border-t border-border pt-2.5">
                 <Row label="Total" value={formatMoney(p.total)} strong />
@@ -386,6 +388,18 @@ function BookingDetail({ id }: { id: string }) {
               </Button>
             </CardContent>
           </Card>
+
+          {b.ownInsurance && (() => {
+            const s = ownInsuranceStatus(b.ownInsurance);
+            return (
+              <Card>
+                <CardContent className="space-y-1 py-4 text-sm">
+                  <p className={cn('font-semibold', s.tone === 'success' && 'text-success', s.tone === 'warning' && 'text-warning')}>{s.title}</p>
+                  <p className="text-muted-foreground">{s.detail}</p>
+                </CardContent>
+              </Card>
+            );
+          })()}
 
           {/* Full-width stacked buttons, not a wrapping row - these were the
               last thing on a long page and easy to miss entirely. */}

@@ -2058,7 +2058,7 @@ export class BookingService {
 
     const lines = (
       label: string,
-      parts: { base: number; discount: number; cleaningFee: number; protection: number; delivery?: number; addOns?: { label: string; amount: number }[] },
+      parts: { base: number; discount: number; cleaningFee: number; protection: number; delivery?: number; addOns?: { label: string; amount: number }[]; serviceFee?: number; taxLines?: { label: string; amount: number }[] },
       total: number,
       protectionPlan?: string,
     ): ReceiptLine[] => {
@@ -2068,9 +2068,11 @@ export class BookingService {
       for (const a of parts.addOns ?? []) out.push({ label: a.label, amount: a.amount });
       if (parts.protection) out.push({ label: `Protection${protectionPlan ? ` · ${protectionPlan}` : ''}`, amount: parts.protection });
       if (parts.discount) out.push({ label: 'Discounts', amount: -parts.discount });
+      if (parts.serviceFee) out.push({ label: 'Platform fee', amount: parts.serviceFee });
+      for (const t of parts.taxLines ?? []) if (t.amount) out.push({ label: t.label, amount: t.amount });
       // Whatever else was charged (service fee, rental tax), so the lines always add up to the total.
       const rest = total - out.reduce((s, l) => s + l.amount, 0);
-      if (rest !== 0) out.push({ label: 'Service fee & taxes', amount: rest });
+      if (rest !== 0) out.push({ label: parts.serviceFee !== undefined ? 'Other fees & taxes' : 'Service fee & taxes', amount: rest });
       return out;
     };
 
@@ -2093,6 +2095,8 @@ export class BookingService {
             protection: (pb.protection?.amount ?? 0) - sum((e) => e.parts.protection),
             delivery: pb.delivery?.amount ?? 0,
             addOns,
+            serviceFee: pb.serviceFee?.amount ?? 0,
+            taxLines: pb.taxLines,
           },
           originalTotal,
           pb.protectionLabel ?? pb.protectionPlan,

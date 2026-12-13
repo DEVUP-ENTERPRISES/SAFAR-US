@@ -17,6 +17,7 @@ export interface PriceBreakdown {
   /** Platform service fee charged on top. Zero unless an admin configured one. */
   serviceFee: Money;
   protectionPlan: string;
+  protectionLabel?: string;
   selectedAddOns: { code: string; label: string; amount: Money }[];
   subtotal: Money;
   commission: Money;
@@ -116,6 +117,8 @@ export interface Booking {
   vehicleId: string;
   period: { start: string; end: string };
   priceBreakdown: PriceBreakdown;
+  /** The guest's own insurance card and what happens if it isn't accepted. */
+  ownInsurance?: import('./insurance-choice').OwnInsuranceView;
   status: BookingStatus;
   instantBook: boolean;
   tripId?: string;
