@@ -133,6 +133,7 @@ export class PlatformConfigService {
         partnerCommissionBps: 1500,
         featuredPlan: 'Auto Essential',
         ...(doc.insurance ?? {}),
+        catodrivePlan: { enabled: true, perDayCents: 4672, reviewHours: 24, ...(doc.insurance?.catodrivePlan ?? {}) },
       },
       legal: {
         termsVersion: '2026-09-01',

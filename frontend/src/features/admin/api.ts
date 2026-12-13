@@ -647,6 +647,8 @@ export const adminApi = {
     api.raw(`/admin/vehicles/${id}/external-rating`, { method: 'PUT', body }).then((r) => r.data),
   vehicleAction: (id: string, action: 'approve' | 'suspend' | 'reject') =>
     api.post(`/admin/vehicles/${id}/action`, { action }),
+  ownInsuranceCard: (bookingId: string) => api.get<{ url: string }>(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/card`),
+  reviewOwnInsurance: (bookingId: string, decision: 'approved' | 'rejected', reason?: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/review`, { decision, ...(reason ? { reason } : {}) }),
   verifyDocument: (documentId: string) => api.post<{ verified: boolean }>(`/documents/${documentId}/verify`, {}),
 
   bookings: (q: Q = {}) => api.get<any[]>('/admin/bookings', q),
@@ -897,6 +899,7 @@ export interface AdminBookingOverview {
     extensions: number;
     delivery: { mode: string; address: string; flightNumber?: string } | null;
     additionalDrivers: string[];
+    ownInsurance?: { status: 'pending' | 'approved' | 'rejected'; expiresOn: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: string; charge?: 'due' | 'charged' | 'failed' | 'waived' } | null;
   };
   price: {
     days: number; base: AdminMoney; discount?: AdminMoney; cleaningFee?: AdminMoney; delivery?: AdminMoney; addOnsTotal?: AdminMoney;

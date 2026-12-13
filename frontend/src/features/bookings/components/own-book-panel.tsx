@@ -31,12 +31,15 @@ import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge,
 import { tripTime, wallDate, zoneForState } from '@/lib/utils/us-time';
 import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
 import { MarketCompare } from '@/features/promo/market-compare';
+import { bookingApi } from '../api';
+import { NEW_INSURANCE_CHOICE, insuranceIssue, insuranceRequest, type InsuranceChoice } from '../insurance-choice';
+import { InsuranceChoiceCard } from './insurance-choice-card';
 
 const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
 type DeliveryMode = BookingChoices['deliveryMode'];
 
-/** CatoDrive checkout for cars not on Wheelbase: card payment, no protection plans, the guest drives on their own insurance. */
+/** CatoDrive checkout for cars not on Wheelbase: card payment, and CatoDrive Insurance or the guest's own card. */
 export function OwnBookPanel({ v, dates, onDatesChange }: {
   v: Vehicle;
   dates: { start: string; end: string };
@@ -59,6 +62,12 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const [checkout, setCheckout] = useState<{ bookingId: string; clientSecret: string } | null>(null);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [ownInsurance, setOwnInsurance] = useState(false);
+  const [insurance, setInsurance] = useState<InsuranceChoice>(NEW_INSURANCE_CHOICE);
+  const plans = useQuery({ queryKey: ['protection-plans', id], queryFn: () => bookingApi.protectionPlans(id), staleTime: 5 * 60_000 });
+  const cdPlan = plans.data?.find((p) => p.code === 'catodrive');
+  const insReq = cdPlan ? insuranceRequest(insurance) : null;
+  const insIssue = cdPlan ? insuranceIssue(insurance, end.slice(0, 10)) : null;
+  const insuranceOk = cdPlan ? !insIssue : ownInsurance;
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('');
   const [deliveryLocationId, setDeliveryLocationId] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -98,15 +107,15 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
 
   const wallet = useQuery({ queryKey: ['wallet', 'balance'], queryFn: () => walletApi.balance(), enabled: status === 'authenticated' });
 
-  const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
+  const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: insReq?.protectionPlan ?? 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
   const tz = zoneForState(v.location?.state);
-  const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance, timeZone: tz });
+  const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: insReq ? !!insReq.ownInsuranceConfirmed : ownInsurance, ownInsurance: insReq?.ownInsurance, timeZone: tz });
   const lengthIssue = tripLengthIssue(start, end, v.listing.minTripHours, v.listing.maxTripHours);
   const canQuote = canQuoteChoices(choices) && !lengthIssue;
   const draft = () => saveDraft({ vehicleId: id, start, end, addOnCodes, protectionPlan: 'none', payWithWallet, deliveryMode, deliveryAddress, flightNumber, terminal, arrivesAt, couponCode: appliedCoupon });
 
   // The price recalculates by itself whenever anything that changes it changes.
-  const quoteKey = JSON.stringify([start, end, appliedCoupon, addOnCodes, deliveryMode, deliveryLocationId, deliveryAddress.trim(), flightNumber.trim(), terminal, arrivesAt]);
+  const quoteKey = JSON.stringify([start, end, insReq?.protectionPlan, appliedCoupon, addOnCodes, deliveryMode, deliveryLocationId, deliveryAddress.trim(), flightNumber.trim(), terminal, arrivesAt]);
   useEffect(() => {
     if (!canQuote) return;
     const t = setTimeout(() => {
@@ -161,7 +170,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
       draft();
       return router.push(`/login?next=${encodeURIComponent(`/vehicles/${id}`)}`);
     }
-    if (!agreedTerms || !ownInsurance) return;
+    if (!agreedTerms || !insuranceOk) return;
     await proceed();
   };
 
@@ -340,6 +349,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
           <Row label={`${quote.data.days} ${quote.data.days === 1 ? 'day' : 'days'}`} value={formatMoney(quote.data.base)} />
           {quote.data.delivery?.amount > 0 && <Row label="Delivery" value={formatMoney(quote.data.delivery)} />}
           {quote.data.selectedAddOns?.map((a) => <Row key={a.code} label={a.label} value={formatMoney(a.amount)} />)}
+          {quote.data.protection?.amount > 0 && <Row label="CatoDrive Insurance" value={formatMoney(quote.data.protection)} />}
           {quote.data.serviceFee?.amount > 0 && <Row label="Platform fee" value={formatMoney(quote.data.serviceFee)} />}
           {quote.data.serviceFee?.amount === 0 && membership.benefits?.waiveServiceFee && <Row label="Platform fee" value="Waived · PRO" />}
           {(quote.data.discountLines?.length ? quote.data.discountLines : quote.data.discount.amount > 0 ? [{ kind: 'trip', label: 'Discount', amount: quote.data.discount }] : []).map((d: { kind: string; label: string; bps?: number; amount: { amount: number; currency: string } }) => (
@@ -450,8 +460,12 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
         )
       )}
 
+      {cdPlan && canQuote && (
+        <InsuranceChoiceCard plan={cdPlan} days={quote.data?.days ?? tripDays(start, end) ?? 1} value={insurance} onChange={setInsurance} issue={insIssue} />
+      )}
       {signedIn && (
         <div className="space-y-2">
+          {!cdPlan && (<>
           <div className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
             <p>
@@ -463,6 +477,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
             <input type="checkbox" checked={ownInsurance} onChange={(e) => setOwnInsurance(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]" />
             <span>I confirm I have my own valid car insurance that covers me on this trip.</span>
           </label>
+          </>)}
           <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
             <input type="checkbox" checked={agreedTerms} onChange={(e) => setAgreedTerms(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]" />
             <span>
@@ -479,7 +494,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
       <Button
         className="w-full rounded-xl py-6 text-base font-bold"
         size="lg"
-        disabled={!quote.data || !canQuote || quote.isPending || (signedIn && (!agreedTerms || !ownInsurance))}
+        disabled={!quote.data || !canQuote || quote.isPending || (signedIn && (!agreedTerms || !insuranceOk))}
         loading={createBooking.isPending}
         onClick={book}
       >

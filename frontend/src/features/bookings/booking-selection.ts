@@ -82,7 +82,7 @@ export function tripDays(start: string, end: string): number | undefined {
 }
 
 /** The quote and booking request for these choices; the wallet only applies to Instant Book. */
-export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instantBook: boolean; termsVersion?: string; ownInsuranceConfirmed?: boolean; timeZone?: string }): QuoteInput {
+export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instantBook: boolean; termsVersion?: string; ownInsuranceConfirmed?: boolean; ownInsurance?: { documentId: string; expiresOn: string }; timeZone?: string }): QuoteInput {
   const tz = ctx.timeZone ?? US_TIME_ZONE;
   return {
     vehicleId,
@@ -95,6 +95,7 @@ export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instan
     payWith: c.payOther ? ('other' as const) : undefined,
     acceptedTermsVersion: ctx.termsVersion,
     ...(ctx.ownInsuranceConfirmed ? { ownInsuranceConfirmed: true } : {}),
+    ...(ctx.ownInsurance ? { ownInsurance: ctx.ownInsurance } : {}),
     delivery:
       c.deliveryMode && c.deliveryAddress.trim()
         ? {

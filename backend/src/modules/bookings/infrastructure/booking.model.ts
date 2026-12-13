@@ -124,6 +124,8 @@ export interface BookingDoc {
   terms?: { version: string; acceptedAt: Date; ip?: string };
   /** The car's insurance as it stood when this was booked (Wheelbase state, plan, minimum renter age). */
   insurance?: { provider: string; rentalId?: number; insuranceState?: string; coverage?: string; planLabel?: string; minRenterAge?: number; checkedAt?: Date };
+  /** The guest chose their own insurance: the card they uploaded, staff's decision, and the CatoDrive Insurance they agreed to pay if it is rejected. */
+  ownInsurance?: { documentId: string; status: 'pending' | 'approved' | 'rejected'; expiresOn: string; planName: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: Date; charge?: 'due' | 'charged' | 'failed' | 'waived'; chargedAt?: Date };
   /** Where the host delivers the car, when the guest requested delivery. */
   delivery?: {
     mode: 'airport' | 'home' | 'hotel' | 'business';
@@ -339,6 +341,23 @@ const schema = new Schema<BookingDoc>(
       minRenterAge: Number,
       checkedAt: Date,
     },
+    ownInsurance: {
+      type: {
+        _id: false,
+        documentId: String,
+        status: { type: String, enum: ['pending', 'approved', 'rejected'] },
+        expiresOn: String,
+        planName: String,
+        perDayCents: Number,
+        totalCents: Number,
+        reason: String,
+        reviewedBy: String,
+        reviewedAt: Date,
+        charge: { type: String, enum: ['due', 'charged', 'failed', 'waived'] },
+        chargedAt: Date,
+      },
+      default: undefined,
+    },
     delivery: {
       type: {
         _id: false,
@@ -543,6 +562,8 @@ const schema = new Schema<BookingDoc>(
 schema.index({ code: 1 }, { unique: true });
 schema.index({ wheelbaseReservationId: 1 }, { unique: true, sparse: true });
 schema.index({ guestId: 1, createdAt: -1 });
+// The staff queue of guest insurance cards still to check.
+schema.index({ 'ownInsurance.status': 1, createdAt: 1 }, { partialFilterExpression: { 'ownInsurance.status': { $exists: true } } });
 schema.index({ hostId: 1, status: 1, createdAt: -1 });
 // The insurer portal: every trip an insurance partner covers.
 schema.index({ 'priceBreakdown.protectionInsurer.id': 1, createdAt: -1 }, { sparse: true });

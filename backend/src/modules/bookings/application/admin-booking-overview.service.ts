@@ -52,6 +52,7 @@ export const adminBookingOverviewService = {
         extensions: b.extensions?.length ?? 0,
         delivery: b.delivery?.address ? { mode: b.delivery.mode, address: b.delivery.address, flightNumber: b.delivery.flightNumber } : null,
         additionalDrivers: (b.additionalDrivers ?? []).map((d) => d.name),
+        ownInsurance: b.ownInsurance ? { status: b.ownInsurance.status, expiresOn: b.ownInsurance.expiresOn, perDayCents: b.ownInsurance.perDayCents, totalCents: b.ownInsurance.totalCents, reason: b.ownInsurance.reason, reviewedBy: b.ownInsurance.reviewedBy, reviewedAt: b.ownInsurance.reviewedAt, charge: b.ownInsurance.charge } : null,
       },
       price: pb
         ? {

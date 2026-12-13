@@ -52,6 +52,8 @@ export const createBookingSchema = quoteSchema.extend({
   useWallet: z.boolean().optional(),
   /** Guest confirms their own car insurance covers the trip; required on CatoDrive checkout. */
   ownInsuranceConfirmed: z.boolean().optional(),
+  /** The guest's own insurance card for this trip; if staff can't accept it, CatoDrive Insurance is charged as they agreed. */
+  ownInsurance: z.object({ documentId: z.string().trim().min(1).max(64), expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).optional(),
   /** 'other' = pay on the page with any method Stripe offers instead of the saved card. */
   payWith: z.enum(['saved_card', 'other']).optional(),
   /** Optional so existing clients keep working; when present it is enforced. */

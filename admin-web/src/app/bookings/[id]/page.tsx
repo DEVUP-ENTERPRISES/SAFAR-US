@@ -189,6 +189,60 @@ function PaymentsCard({ o }: { o: AdminBookingOverview }) {
   );
 }
 
+const CHARGE_LABEL: Record<string, string> = { due: 'Charged once the trip is confirmed', charged: 'Charged to the guest’s card', failed: 'Card charge failed: collect it from the guest', waived: 'Not charged: trip cancelled' };
+
+// The guest chose their own insurance: staff open the card and accept or reject it; a rejection charges CatoDrive Insurance.
+function OwnInsuranceCard({ o }: { o: AdminBookingOverview }) {
+  const own = o.booking.ownInsurance!;
+  const qc = useQueryClient();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const usd = (cents: number) => formatMoney({ amount: cents, currency: o.booking.total?.currency ?? 'USD' });
+  const open = useMutation({
+    mutationFn: () => adminApi.ownInsuranceCard(o.booking.id),
+    onSuccess: (r) => window.open(r.url, '_blank', 'noopener,noreferrer'),
+    onError: () => toast({ tone: 'error', title: 'The card couldn’t be opened. Try again.' }),
+  });
+  const review = useMutation({
+    mutationFn: ({ decision, reason }: { decision: 'approved' | 'rejected'; reason?: string }) => adminApi.reviewOwnInsurance(o.booking.id, decision, reason),
+    onSuccess: (_r, v) => {
+      toast({ tone: 'success', title: v.decision === 'approved' ? 'Card accepted. The guest is told.' : 'Card rejected. The guest is told and CatoDrive Insurance is charged.' });
+      void qc.invalidateQueries({ queryKey: ['admin-booking', o.booking.id] });
+    },
+    onError: (e) => toast({ tone: 'error', title: e instanceof ApiError ? e.message : 'That didn’t go through. Try again.' }),
+  });
+  const onReject = async () => {
+    const { ok, reason } = await confirm({
+      title: 'Reject this insurance card?',
+      description: `The guest is told why and ${usd(own.totalCents)} of CatoDrive Insurance (${usd(own.perDayCents)}/day) is charged to their card, as they agreed at booking.`,
+      confirmLabel: 'Reject and charge',
+      tone: 'destructive',
+      reason: { label: 'Why (the guest sees this)', placeholder: 'e.g. The name on the card doesn’t match yours.', required: true },
+    });
+    if (ok) review.mutate({ decision: 'rejected', reason });
+  };
+  const state = own.status === 'pending' ? 'Waiting for a check' : own.status === 'approved' ? 'Accepted' : 'Rejected';
+  return (
+    <Section icon={<BadgeCheck className="h-4 w-4 text-primary" aria-hidden />} title="Guest’s own insurance">
+      <Line label="Card" value={state} strong />
+      <Line label="Policy ends" value={formatDay(own.expiresOn)} />
+      <Line label="If rejected" value={`CatoDrive Insurance ${usd(own.totalCents)} (${usd(own.perDayCents)}/day)`} />
+      {own.reason && <Line label="Reason" value={own.reason} />}
+      {own.reviewedAt && <Line label="Checked" value={`${formatDateTime(own.reviewedAt)}${own.reviewedBy === 'system' ? ' · deadline passed' : ''}`} />}
+      {own.charge && <Line label="Charge" value={CHARGE_LABEL[own.charge]} />}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" loading={open.isPending} onClick={() => open.mutate()}>Open card</Button>
+        {own.status === 'pending' && (
+          <>
+            <Button size="sm" loading={review.isPending && review.variables?.decision === 'approved'} disabled={review.isPending} onClick={() => review.mutate({ decision: 'approved' })}>Accept</Button>
+            <Button size="sm" variant="destructive" loading={review.isPending && review.variables?.decision === 'rejected'} disabled={review.isPending} onClick={() => void onReject()}>Reject</Button>
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}
+
 function EvidenceCard({ bookingId }: { bookingId: string }) {
   const toast = useToast();
   const dl = useMutation({
@@ -362,6 +416,7 @@ export default function AdminBookingDetailPage() {
 
           <div className="grid gap-5 md:grid-cols-2">
             <MoneyCard o={o} />
+            {o.booking.ownInsurance && <OwnInsuranceCard o={o} />}
             {o.wheelbase ? <WheelbaseCard wb={o.wheelbase} currency={o.booking.total?.currency ?? 'USD'} /> : <PaymentsCard o={o} />}
           </div>
           <EvidenceCard bookingId={o.booking.id} />

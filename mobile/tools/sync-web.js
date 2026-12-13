@@ -78,6 +78,7 @@ const ENTRIES = [
   'features/kyc/api.ts',
   'features/kyc/copy.ts',
   'features/documents/api.ts',
+  'features/bookings/insurance-choice.ts',
   'features/claims/api.ts',
   'features/claims/status.ts',
   'features/claims/claim-trips.ts',

@@ -4,7 +4,7 @@ import { money, zeroMoney, addMoney, subMoney, applyBps, sumMoney } from '../../
 import type { IPricingContract, QuoteInput, PriceBreakdown } from '../../../core/contracts/pricing.contract';
 import { couponService } from '../../coupons/application/coupon.service';
 import { taxService } from '../../tax/application/tax.service';
-import { getProtectionPlan, NO_PROTECTION, type ResolvedProtectionPlan } from '../domain/protection-plans';
+import { getProtectionPlan, catodrivePlan, CATODRIVE_PLAN_CODE, NO_PROTECTION, type ResolvedProtectionPlan } from '../domain/protection-plans';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { surgeService } from './surge.service';
 import { subscriptionService } from '../../subscriptions/application/subscription.service';
@@ -205,8 +205,10 @@ export class PricingService implements IPricingContract {
     // ── Protection plan (priced from live config, not a code constant).
     // A member's included tier is free; anything above it they still pay for.
     // An insurance partner's plan is re-checked against this car; its premium, less our commission, is owed to that insurer.
-    // CatoDrive checkout sells no protection: the guest drives on their own insurance. Wheelbase cars keep plans.
-    const plan: ResolvedProtectionPlan = v.wheelbase?.rentalId == null ? NO_PROTECTION : await getProtectionPlan(input.protectionPlan, v);
+    // CatoDrive checkout sells only CatoDrive Insurance, else the guest drives on their own insurance. Wheelbase cars keep plans.
+    const plan: ResolvedProtectionPlan = v.wheelbase?.rentalId == null
+      ? (input.protectionPlan === CATODRIVE_PLAN_CODE ? ((await catodrivePlan()) ?? NO_PROTECTION) : NO_PROTECTION)
+      : await getProtectionPlan(input.protectionPlan, v);
     const includedFree = !plan.insurer && !!member.freeProtectionCode && member.freeProtectionCode === plan.code;
     const protection = includedFree ? zeroMoney(currency) : money(plan.pricePerDay * days, currency);
     const protectionInsurerShare = plan.insurer ? Math.round((protection.amount * (10000 - (plan.commissionBps ?? 0))) / 10000) : 0;

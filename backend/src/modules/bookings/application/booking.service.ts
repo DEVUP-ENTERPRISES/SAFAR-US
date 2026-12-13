@@ -44,6 +44,8 @@ import type { Page, Principal } from '../../../core/types/common';
 import type { Money } from '../../../core/types/money';
 import type { PriceBreakdown } from '../../../core/contracts/pricing.contract';
 import type { CreateBookingDto } from '../dto/booking.schemas';
+import { catodrivePlan, CATODRIVE_PLAN_CODE } from '../../pricing/domain/protection-plans';
+import { ownInsuranceService } from '../../insurance/application/own-insurance.service';
 
 const PICKUP_HASH_V2 = 'v2:';
 
@@ -255,8 +257,10 @@ export class BookingService {
     if (await wheelbaseInsuranceService.carBooksOnWheelbase(vehicle.wheelbase)) {
       throw new ConflictError('Please book this car from its page.', 'BOOK_ON_WHEELBASE');
     }
-    if (!vehicle.wheelbase?.rentalId && !dto.ownInsuranceConfirmed) {
-      throw new ConflictError('Please confirm you have your own car insurance for this trip.', 'OWN_INSURANCE_REQUIRED');
+    const cdPlan = vehicle.wheelbase?.rentalId == null ? await catodrivePlan() : null;
+    const takesCatoDrive = !!cdPlan && dto.protectionPlan === CATODRIVE_PLAN_CODE;
+    if (!vehicle.wheelbase?.rentalId && !takesCatoDrive && !dto.ownInsuranceConfirmed) {
+      throw new ConflictError('Please choose CatoDrive Insurance or confirm you have your own car insurance for this trip.', 'OWN_INSURANCE_REQUIRED');
     }
 
     // Legal gate: never let a paying trip start on a car whose insurance or
@@ -367,6 +371,10 @@ export class BookingService {
       delivery: dto.delivery,
       guestId, // the price they're charged must match the price they were quoted
     });
+    // Older apps send no card; they keep today's own-insurance confirmation.
+    const ownCard = cdPlan && !takesCatoDrive && dto.ownInsurance
+      ? await ownInsuranceService.prepare(guestId, { ...dto.ownInsurance, endDay: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(end), nights: breakdown.days }, { id: cdPlan.code, name: cdPlan.label, pricePerDay: { value: cdPlan.pricePerDay } })
+      : null;
 
     // Honour the quoted price.
     //
@@ -483,6 +491,7 @@ export class BookingService {
         terms: acceptedTerms, // the T&C version this guest accepted to book
         insurance: await wheelbaseInsuranceService.snapshot(dto.vehicleId),
         delivery: dto.delivery, // where the host brings the car, if requested
+        ...(ownCard ? { ownInsurance: ownCard } : {}),
         status,
         statusHistory: [{ from: null, to: status, at: now, by: guestId }],
         holdId,

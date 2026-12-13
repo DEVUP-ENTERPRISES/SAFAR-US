@@ -217,4 +217,6 @@ export interface QuoteInput {
   acceptedTermsVersion?: string;
   /** CatoDrive checkout: the guest confirms their own car insurance covers the trip. */
   ownInsuranceConfirmed?: boolean;
+  /** The guest's own insurance card; if it isn't accepted, CatoDrive Insurance is charged as they agreed. */
+  ownInsurance?: { documentId: string; expiresOn: string };
 }

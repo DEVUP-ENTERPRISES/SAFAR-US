@@ -24,6 +24,14 @@ export type ResolvedProtectionPlan = ProtectionPlan & { commissionBps?: number }
 
 export const NO_PROTECTION: ProtectionPlan = { code: 'none', label: 'No protection', description: '', pricePerDay: 0 };
 
+export const CATODRIVE_PLAN_CODE = 'catodrive';
+
+/** CatoDrive Insurance on CatoDrive's own checkout, priced from admin config; null when switched off. */
+export async function catodrivePlan(): Promise<ProtectionPlan | null> {
+  const p = (await platformConfigService.get()).insurance.catodrivePlan;
+  return p?.enabled ? { code: CATODRIVE_PLAN_CODE, label: 'CatoDrive Insurance', description: 'Powered by Wheelbase', pricePerDay: p.perDayCents } : null;
+}
+
 /** CatoDrive's tiers, plus every insurer plan that may be sold on this car when one is given. */
 export async function listProtectionPlans(vehicle?: PlanVehicle): Promise<ProtectionPlan[]> {
   const cfg = await platformConfigService.get();

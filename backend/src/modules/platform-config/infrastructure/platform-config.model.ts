@@ -335,6 +335,8 @@ export interface PlatformConfigDoc {
     partnerCommissionBps: number;
     /** The Wheelbase protection plan guests see as CatoDrive Protection, matched by its Wheelbase name; empty shows plans as Wheelbase names them. */
     featuredPlan: string;
+    /** CatoDrive Insurance sold on CatoDrive's own checkout; a guest who brings their own card has this many hours to have it accepted before it is charged. */
+    catodrivePlan: { enabled: boolean; perDayCents: number; reviewHours: number };
   };
   legal: {
     termsVersion: string;
@@ -733,6 +735,11 @@ const schema = new Schema<PlatformConfigDoc>(
       driverCheckAlertHours: { type: Number, default: 12 },
       partnerCommissionBps: { type: Number, default: 1500 },
       featuredPlan: { type: String, default: 'Auto Essential' },
+      catodrivePlan: {
+        enabled: { type: Boolean, default: true },
+        perDayCents: { type: Number, default: 4672 },
+        reviewHours: { type: Number, default: 24 },
+      },
     },
     legal: {
       termsVersion: { type: String, default: '2026-09-01' },

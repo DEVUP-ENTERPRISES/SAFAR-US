@@ -3,6 +3,7 @@ import { tripService } from '../modules/trips/application/trip.service';
 import { makeQueue, makeWorker } from '../infrastructure/queue/bullmq.client';
 import { webhookRetryService } from '../modules/payments/application/webhook-retry.service';
 import { logger } from '../infrastructure/logging/logger';
+import { ownInsuranceService } from '../modules/insurance/application/own-insurance.service';
 import { bookingService } from '../modules/bookings/application/booking.service';
 import { payoutService } from '../modules/payouts/application/payout.service';
 import { depositService } from '../modules/payments/application/deposit.service';
@@ -56,6 +57,14 @@ interface JobDef {
  * run one twice. Nothing stops the platform's housekeeping.
  */
 const JOBS: JobDef[] = [
+  {
+    name: 'own-insurance-deadline',
+    everyMs: 15 * MIN,
+    run: async () => {
+      const n = await ownInsuranceService.sweep();
+      if (n) logger.info({ n }, 'own insurance cards not accepted in time; CatoDrive Insurance charged');
+    },
+  },
   {
     name: 'expire-bookings',
     everyMs: 5 * MIN,

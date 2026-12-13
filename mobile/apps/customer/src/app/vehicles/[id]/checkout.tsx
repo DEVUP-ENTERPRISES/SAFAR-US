@@ -25,6 +25,9 @@ import { tripTime, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
 import { TimeSheet } from '@/features/search/TimeSheet';
 import { safeMessage } from '@catodrive/core/web/lib/utils/safe-message';
 import { MarketCompare } from '@/features/vehicles/MarketCompare';
+import { InsuranceChoice } from '@/features/bookings/InsuranceChoice';
+import { bookingApi } from '@catodrive/core/web/features/bookings/api';
+import { NEW_INSURANCE_CHOICE, insuranceIssue, insuranceRequest, type InsuranceChoice as Choice } from '@catodrive/core/web/features/bookings/insurance-choice';
 
 /** Where the guest is, only if location was already allowed: the risk check is best effort and never prompts at checkout. */
 async function knownCoords(): Promise<{ lat: number; lng: number } | undefined> {
@@ -63,6 +66,12 @@ function Checkout() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [ownInsurance, setOwnInsurance] = useState(false);
+  const [insurance, setInsurance] = useState<Choice>(NEW_INSURANCE_CHOICE);
+  const plans = useQuery({ queryKey: ['protection-plans', id], queryFn: () => bookingApi.protectionPlans(id), staleTime: 5 * 60_000 });
+  const cdPlan = plans.data?.find((p) => p.code === 'catodrive');
+  const insReq = cdPlan ? insuranceRequest(insurance) : null;
+  const insIssue = cdPlan ? insuranceIssue(insurance, choices.end.slice(0, 10)) : null;
+  const insuranceOk = cdPlan ? !insIssue : ownInsurance;
   const [paying, setPaying] = useState(false);
 
   const wallet = useQuery({ queryKey: ['wallet', 'balance'], queryFn: () => walletApi.balance() });
@@ -71,8 +80,8 @@ function Checkout() {
 
   const lengthIssue = tripLengthIssue(choices.start, choices.end, v?.listing.minTripHours, v?.listing.maxTripHours);
   const ready = canQuote(choices) && !lengthIssue;
-  const input = useMemo(() => (v && ready ? bookingInput(id, { ...choices, protectionPlan: 'none' }, { instantBook: v.listing.instantBook, termsVersion: cfg?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance, timeZone: zoneForState(v.location?.state) }) : null), [v, ready, id, choices, cfg?.legal?.termsVersion, ownInsurance]);
-  const quoteKey = input ? JSON.stringify({ ...input, useWallet: undefined, payWith: undefined, ownInsuranceConfirmed: undefined }) : '';
+  const input = useMemo(() => (v && ready ? bookingInput(id, { ...choices, protectionPlan: insReq?.protectionPlan ?? 'none' }, { instantBook: v.listing.instantBook, termsVersion: cfg?.legal?.termsVersion, ownInsuranceConfirmed: insReq ? !!insReq.ownInsuranceConfirmed : ownInsurance, ownInsurance: insReq?.ownInsurance, timeZone: zoneForState(v.location?.state) }) : null), [v, ready, id, choices, cfg?.legal?.termsVersion, ownInsurance, insReq?.protectionPlan, insReq?.ownInsuranceConfirmed, insReq?.ownInsurance?.documentId, insReq?.ownInsurance?.expiresOn]);
+  const quoteKey = input ? JSON.stringify({ ...input, useWallet: undefined, payWith: undefined, ownInsuranceConfirmed: undefined, ownInsurance: undefined }) : '';
 
   useEffect(() => {
     if (!input) return;
@@ -167,7 +176,7 @@ function Checkout() {
           <Button
             title={v.listing.instantBook ? 'Book and pay now' : 'Request to book'}
             loading={createBooking.isPending || paying}
-            disabled={!q || quote.isPending || !agreedTerms || !ownInsurance}
+            disabled={!q || quote.isPending || !agreedTerms || !insuranceOk}
             onPress={() => void proceed()}
           />
           <Text variant="caption" tone="muted" center>{v.listing.instantBook ? 'Instant book: you pay the full amount now and your trip is confirmed right away.' : 'You won’t be charged until the host accepts.'}</Text>
@@ -306,6 +315,7 @@ function Checkout() {
               {q.cleaningFee.amount > 0 ? <KeyValue label="Cleaning fee" value={formatMoney(q.cleaningFee)} /> : null}
               {q.delivery?.amount > 0 ? <KeyValue label="Delivery" value={formatMoney(q.delivery)} /> : null}
               {q.selectedAddOns?.map((a) => <KeyValue key={a.code} label={a.label} value={formatMoney(a.amount)} />)}
+              {q.protection?.amount > 0 ? <KeyValue label="CatoDrive Insurance" value={formatMoney(q.protection)} /> : null}
               {q.serviceFee?.amount > 0 ? <KeyValue label="Platform fee" value={formatMoney(q.serviceFee)} /> : null}
               {q.serviceFee?.amount === 0 && membership.benefits?.waiveServiceFee ? <KeyValue label="Platform fee" value="Waived · PRO" /> : null}
               {(q.discountLines?.length ? q.discountLines : q.discount.amount > 0 ? [{ kind: 'trip', label: 'Discount', amount: q.discount }] : []).map((d: { kind: string; label: string; bps?: number; amount: { amount: number; currency: string } }) => (
@@ -384,13 +394,19 @@ function Checkout() {
         )
       ) : null}
 
-      <Card style={{ backgroundColor: c.warningSoft }}>
-        <Text variant="label">Bring your own car insurance</Text>
-        <Text variant="caption" tone="muted">This trip does not include a protection plan. Your own auto insurance must cover you while you drive this car.</Text>
-      </Card>
-      <Checkbox checked={ownInsurance} onChange={setOwnInsurance} label="I confirm I have my own valid car insurance that covers me on this trip">
-        <Text variant="caption">I confirm I have my own valid car insurance that covers me on this trip.</Text>
-      </Checkbox>
+      {cdPlan ? (
+        <InsuranceChoice plan={cdPlan} days={q?.days ?? tripDays(choices.start, choices.end) ?? 1} value={insurance} onChange={setInsurance} issue={insIssue} />
+      ) : (
+        <>
+          <Card style={{ backgroundColor: c.warningSoft }}>
+            <Text variant="label">Bring your own car insurance</Text>
+            <Text variant="caption" tone="muted">This trip does not include a protection plan. Your own auto insurance must cover you while you drive this car.</Text>
+          </Card>
+          <Checkbox checked={ownInsurance} onChange={setOwnInsurance} label="I confirm I have my own valid car insurance that covers me on this trip">
+            <Text variant="caption">I confirm I have my own valid car insurance that covers me on this trip.</Text>
+          </Checkbox>
+        </>
+      )}
 
       <Checkbox checked={agreedTerms} onChange={setAgreedTerms} label="I agree to the privacy policy and terms and conditions">
         <Text variant="caption">

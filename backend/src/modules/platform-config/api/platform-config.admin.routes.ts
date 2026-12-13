@@ -73,6 +73,7 @@ router.put(
           driverCheckAlertHours: z.number().int().min(1).max(168).optional(),
           partnerCommissionBps: z.number().int().min(0).max(5000).optional(),
           featuredPlan: z.string().trim().max(80).optional(),
+          catodrivePlan: z.object({ enabled: z.boolean().optional(), perDayCents: z.number().int().min(100).max(50_000).optional(), reviewHours: z.number().int().min(1).max(168).optional() }).optional(),
         })
         .optional(),
       legal: z

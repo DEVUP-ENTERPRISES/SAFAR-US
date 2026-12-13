@@ -15,6 +15,7 @@ import { NotFoundError } from '../../../core/errors/app-error';
 import { depositService } from '../../payments/application/deposit.service';
 import { tripEvidenceService } from '../../trips/application/trip-evidence.service';
 import { auditService } from '../../audit/application/audit.service';
+import { ownInsuranceService } from '../../insurance/application/own-insurance.service';
 
 const router = Router();
 
@@ -55,6 +56,28 @@ router.get(
       booking.exception.proofKeys.map(async (key) => ({ key, url: await storageGateway.createDownloadUrl(key) })),
     );
     sendSuccess(res, files);
+  }),
+);
+
+/** A short-lived link to the insurance card the guest uploaded for this trip. */
+router.get(
+  '/bookings/:id/own-insurance/card',
+  authorize('kyc:review'),
+  asyncHandler(async (req, res) => {
+    noStore(res);
+    void auditService.record({ actorId: req.principal!.userId, actorRoles: req.principal!.roles, action: 'own_insurance.view', resourceType: 'booking', resourceId: req.params.id, status: 200 });
+    sendSuccess(res, { url: await ownInsuranceService.cardUrl(req.params.id) });
+  }),
+);
+
+router.post(
+  '/bookings/:id/own-insurance/review',
+  authorize('kyc:review'),
+  validate({ body: z.object({ decision: z.enum(['approved', 'rejected']), reason: z.string().trim().max(500).optional() }) }),
+  asyncHandler(async (req, res) => {
+    const own = await ownInsuranceService.review(req.principal!.userId, req.params.id, req.body.decision, req.body.reason);
+    void auditService.record({ actorId: req.principal!.userId, actorRoles: req.principal!.roles, action: `own_insurance.${req.body.decision}`, resourceType: 'booking', resourceId: req.params.id, after: { reason: req.body.reason }, status: 200 });
+    sendSuccess(res, own);
   }),
 );
 

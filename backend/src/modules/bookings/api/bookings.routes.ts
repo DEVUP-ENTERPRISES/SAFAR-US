@@ -14,7 +14,7 @@ import { sendCreated, sendSuccess } from '../../../shared/http/api-response';
 import { quoteSchema, createBookingSchema, cancelSchema, extendSchema, shiftPickupSchema, moveDatesSchema, switchCarSchema, exceptionSchema } from '../dto/booking.schemas';
 import { tripChangeService } from '../application/trip-change.service';
 import { bookingDriverService } from '../application/booking-driver.service';
-import { listProtectionPlans } from '../../pricing/domain/protection-plans';
+import { listProtectionPlans, catodrivePlan } from '../../pricing/domain/protection-plans';
 import { approachService } from '../../trips/application/approach.service';
 import { trackingNoticeService } from '../../trips/application/tracking-notice.service';
 import { ForbiddenError, ConflictError } from '../../../core/errors/app-error';
@@ -31,7 +31,13 @@ router.get(
   validate({ query: z.object({ vehicleId: z.string().trim().min(1).max(64).optional() }) }),
   asyncHandler(async (req, res) => {
     const vehicleId = (req.query as { vehicleId?: string }).vehicleId;
-    const vehicle = vehicleId ? await VehicleModel.findById(vehicleId).select('location.state category').lean() : null;
+    const vehicle = vehicleId ? await VehicleModel.findById(vehicleId).select('location.state category wheelbase.rentalId').lean() : null;
+    // A car on CatoDrive checkout offers CatoDrive Insurance or the guest's own.
+    if (vehicle && vehicle.wheelbase?.rentalId == null) {
+      const plan = await catodrivePlan();
+      sendSuccess(res, plan ? [plan] : []);
+      return;
+    }
     sendSuccess(res, await listProtectionPlans(vehicle ?? undefined));
   }),
 );
