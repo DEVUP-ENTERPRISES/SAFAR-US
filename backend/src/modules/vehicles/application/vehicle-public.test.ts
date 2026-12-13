@@ -3,7 +3,7 @@ jest.mock('../../notifications/application/notification.service', () => ({
 }));
 
 import { vehicleService } from './vehicle.service';
-import { toPublicVehicle } from './vehicle-public';
+import { marketDaily, toPublicVehicle } from './vehicle-public';
 import { VehicleModel } from '../infrastructure/vehicle.model';
 import { HostModel } from '../../hosts/infrastructure/host.model';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../../../testing/mongo';
@@ -61,5 +61,41 @@ describe('editing a verified car', () => {
     const v = await vehicleService.update('user-1', 'veh-1', { registrationNumber: 'ZZZ-999' } as never);
     expect(v).toMatchObject({ status: 'pending_verification', verificationStatus: 'pending' });
     expect(await vehicleService.isBookable('veh-1')).toBe(false);
+  });
+});
+
+describe('Dallas price comparison', () => {
+  const day = 86_400_000;
+  const car = (market: number, checkedDaysAgo = 1, own = 7500) => ({
+    pricing: { dailyPrice: own },
+    marketPrice: { dailyPrice: market, source: 'Checked 3 rental sites', checkedAt: new Date(Date.now() - checkedDaysAgo * day), setBy: 'user-1' },
+  });
+
+  it('shows the area price only while it is higher, within 1.5x and checked in the last 90 days', () => {
+    expect(marketDaily(car(8500) as never)).toBe(8500);
+    expect(marketDaily(car(7500) as never)).toBeUndefined();
+    expect(marketDaily(car(11300) as never)).toBeUndefined();
+    expect(marketDaily(car(8500, 91) as never)).toBeUndefined();
+    // The owner lowering their own price later past the cap hides it too.
+    expect(marketDaily(car(8500, 1, 5000) as never)).toBeUndefined();
+  });
+
+  it('gives guests the price but never the owner note on where it came from', () => {
+    const pub = toPublicVehicle({ ...raw, ...car(8500) } as never) as Record<string, unknown>;
+    expect(pub.marketDaily).toBe(8500);
+    expect(JSON.stringify(pub)).not.toContain('rental sites');
+  });
+
+  it('lets only the owner set it, needs a source, and rejects prices that are not above theirs or are too high', async () => {
+    await seed();
+    await VehicleModel.updateOne({ _id: 'veh-1' }, { 'pricing.dailyPrice': 7500 });
+    await expect(vehicleService.setMarketPrice('user-2', 'veh-1', { dailyPrice: 8500, source: 'Checked 3 rental sites' })).rejects.toThrow(/own/);
+    await expect(vehicleService.setMarketPrice('user-1', 'veh-1', { dailyPrice: 7000, source: 'Checked 3 rental sites' })).rejects.toThrow(/higher/);
+    await expect(vehicleService.setMarketPrice('user-1', 'veh-1', { dailyPrice: 20000, source: 'Checked 3 rental sites' })).rejects.toThrow(/at most/);
+    const v = await vehicleService.setMarketPrice('user-1', 'veh-1', { dailyPrice: 8500, source: 'Checked 3 rental sites' });
+    expect(v.marketPrice).toMatchObject({ dailyPrice: 8500, source: 'Checked 3 rental sites', setBy: 'user-1' });
+    expect((await vehicleService.getForViewer(undefined, 'veh-1')) as unknown as { marketDaily: number }).toMatchObject({ marketDaily: 8500 });
+    const cleared = await vehicleService.setMarketPrice('user-1', 'veh-1', { dailyPrice: null });
+    expect(cleared.marketPrice).toBeUndefined();
   });
 });

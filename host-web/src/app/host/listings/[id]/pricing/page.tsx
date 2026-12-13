@@ -14,6 +14,7 @@ import { formatMoney } from '@/lib/utils/format';
 import { useVehicle } from '@/features/vehicles/hooks';
 import { vehicleApi } from '@/features/vehicles/api';
 import { PricingPanel, type PricingField } from '@/features/vehicles/components/pricing-panel';
+import { MarketPriceCard } from '@/features/vehicles/components/market-price-card';
 import { ApiError } from '@/lib/api/types';
 import { PRICING_FIELD_HINT, competitiveness, fieldForDays } from '@/features/vehicles/pricing-form';
 
@@ -131,6 +132,11 @@ export default function PricingDiscountsPage() {
             </Card>
           ))}
         </div>
+      </div>
+
+      <div>
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">Show guests the saving</p>
+        <MarketPriceCard vehicle={v} />
       </div>
 
       <div>

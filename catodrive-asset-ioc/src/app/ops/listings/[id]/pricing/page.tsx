@@ -14,6 +14,7 @@ import { formatMoney } from '@/lib/utils/format';
 import { useVehicle } from '@/features/vehicles/hooks';
 import { vehicleApi } from '@/features/vehicles/api';
 import { PricingPanel, type PricingField } from '@/features/vehicles/components/pricing-panel';
+import { MarketPriceCard } from '@/features/vehicles/components/market-price-card';
 import { ApiError } from '@/lib/api/types';
 import { WheelbasePriceRules } from '~/features/vehicles/components/wheelbase-price-rules';
 import { PRICING_FIELD_HINT, competitiveness, fieldForDays } from '@/features/vehicles/pricing-form';
@@ -74,6 +75,7 @@ export default function PricingDiscountsPage() {
         </button>
         <h1 className="display text-2xl">Pricing on Wheelbase</h1>
         <WheelbasePriceRules vehicleId={id} dailyPrice={v.pricing.dailyPrice} />
+        <MarketPriceCard vehicle={v} />
       </div>
     );
   }
@@ -144,6 +146,11 @@ export default function PricingDiscountsPage() {
             </Card>
           ))}
         </div>
+      </div>
+
+      <div>
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">Show guests the saving</p>
+        <MarketPriceCard vehicle={v} />
       </div>
 
       <div>

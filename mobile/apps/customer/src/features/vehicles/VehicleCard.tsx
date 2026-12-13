@@ -9,6 +9,7 @@ import { WishlistButton } from '@/features/favorites/WishlistButton';
 import { CompareButton } from '@/features/compare/CompareButton';
 import { VehicleRating } from './VehicleRating';
 import { DailyPrice } from './DailyPrice';
+import { MarketCompare } from './MarketCompare';
 
 export const coverOf = (v: Pick<Vehicle, 'photos'>) => v.photos?.find((p) => p.isCover)?.url ?? v.photos?.[0]?.url;
 
@@ -73,6 +74,7 @@ export const VehicleCard = memo(function VehicleCard({ vehicle, width }: { vehic
           <DailyPrice sale={!vehicle.insurance} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
           <Text variant="caption" tone="muted"> / day</Text>
         </View>
+        <MarketCompare v={vehicle} variant="card" />
       </View>
     </Card>
   );

@@ -12,7 +12,7 @@ import type {
 } from '../../../core/contracts/vehicle.contract';
 import type { CreateVehicleDto } from '../dto/vehicle.schemas';
 import { vinDecodeService } from './vin-decode.service';
-import { toPublicVehicle } from './vehicle-public';
+import { MARKET_PRICE_MAX_RATIO, marketDaily, toPublicVehicle } from './vehicle-public';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { defaultDeliveryFor } from './default-delivery';
 
@@ -234,7 +234,7 @@ export class VehicleService implements IVehicleContract {
     if (viewer) {
       const host = await hostService.getByUserId(viewer.userId);
       // The owner previewing their car sees the same booking panel a guest would.
-      if (host && host._id === v.hostId) return { ...v, ...(await this.bookingMode(v, listed)) } as VehicleDoc;
+      if (host && host._id === v.hostId) return { ...v, marketDaily: marketDaily(v), ...(await this.bookingMode(v, listed)) } as VehicleDoc;
     }
     // A car off the marketplace stays visible only to people with a reason: staff, its fleet's staff, and guests who booked it.
     if (!listed && !(viewer && (await this.hasReasonToSee(viewer, v)))) throw new NotFoundError('Vehicle');
@@ -381,6 +381,26 @@ export class VehicleService implements IVehicleContract {
     await VehicleModel.updateOne({ _id: vehicleId }, { pricing: merged });
     // Saved-car alert; the subscriber decides whether the drop is big enough and who has not heard lately.
     emit(EVENTS.VEHICLE_PRICE_DROPPED, vehicleId, { vehicleId, before, after: merged });
+    return this.getById(vehicleId);
+  }
+
+  /** The area price guests compare against; null removes it. It never changes what the guest pays. */
+  async setMarketPrice(userId: string, vehicleId: string, dto: { dailyPrice: number | null; source?: string }): Promise<VehicleDoc> {
+    const vehicle = await this.getById(vehicleId);
+    await this.assertOwner(userId, vehicle);
+    if (dto.dailyPrice === null) {
+      await VehicleModel.updateOne({ _id: vehicleId }, { $unset: { marketPrice: 1 } });
+      return this.getById(vehicleId);
+    }
+    const own = vehicle.pricing.dailyPrice;
+    if (dto.dailyPrice <= own) throw new ValidationError('The Dallas price must be higher than your daily price, or there is nothing to compare.');
+    if (dto.dailyPrice > Math.round(own * MARKET_PRICE_MAX_RATIO)) {
+      throw new ValidationError(`The Dallas price can be at most ${MARKET_PRICE_MAX_RATIO}× your daily price. Check the number.`);
+    }
+    await VehicleModel.updateOne(
+      { _id: vehicleId },
+      { marketPrice: { dailyPrice: dto.dailyPrice, source: dto.source!.trim(), checkedAt: new Date(), setBy: userId } },
+    );
     return this.getById(vehicleId);
   }
 

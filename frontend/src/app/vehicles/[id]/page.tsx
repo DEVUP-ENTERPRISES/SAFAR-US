@@ -31,6 +31,7 @@ import { reviewsApi } from '@/features/reviews/api';
 import { WheelbaseBookPanel, type TripDates } from '@/features/wheelbase/wheelbase-book-panel';
 import { OwnBookPanel } from '@/features/bookings/components/own-book-panel';
 import { wheelbaseApi, takenDays } from '@/features/wheelbase/api';
+import { MarketCompare } from '@/features/promo/market-compare';
 
 
 
@@ -289,8 +290,8 @@ export default function VehicleDetailPage() {
           <Spec icon={<Gauge className="h-4 w-4" />} label={v.transmission} />
         </div>
 
-        {/* Great deal - shown only when genuinely below the local median */}
-        {isGreatDeal && (
+        {/* The owner's checked area price leads; otherwise the local median from our own listings. */}
+        {v.marketDaily ? <MarketCompare v={v} variant="page" /> : isGreatDeal && (
           <div className="rounded-lg bg-success/10 p-4 text-success">
             <p className="font-bold">Great deal!</p>
             <p className="mt-0.5 text-[15px]">
@@ -553,6 +554,7 @@ export default function VehicleDetailPage() {
               className="mx-auto block h-1.5 w-11 rounded-full bg-muted-foreground/30 transition-colors hover:bg-muted-foreground/50"
             />
           </div>
+          {v.bookable !== false && v.wheelbaseBooking?.rentalId ? <MarketCompare v={v} variant="card" className="-mt-1 mb-4 text-sm" /> : null}
           {v.bookable === false ? null : v.wheelbaseBooking?.rentalId ? (
             <WheelbaseBookPanel bare vehicleId={v._id} advanceNoticeHours={v.listing?.advanceNoticeHours ?? 0} dates={trip} onDatesChange={setTrip} />
           ) : (
@@ -582,6 +584,7 @@ export default function VehicleDetailPage() {
             <DailyPrice sale={!v.wheelbaseBooking} amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-xl font-bold" />
             <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
           </div>
+          <MarketCompare v={v} variant="card" className="mt-0.5" />
           <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">{v.wheelbaseBooking ? "Taxes and protection at checkout" : "Taxes and fees at checkout"}</p>
         </div>
         {/* Always opens the sheet - never books straight from here. The guest

@@ -24,6 +24,7 @@ const ENTRIES = [
   'lib/api/types.ts',
   'lib/utils/format.ts',
   'lib/utils/us-time.ts',
+  'features/promo/market-price.ts',
   'lib/utils/safe-message.ts',
   'lib/data/countries.ts',
   'lib/data/us-states.ts',

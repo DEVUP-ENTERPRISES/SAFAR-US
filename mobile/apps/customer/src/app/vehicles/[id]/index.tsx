@@ -28,6 +28,7 @@ import { ReviewsBlock } from '@/features/vehicles/ReviewsBlock';
 import { SimilarCars } from '@/features/vehicles/SimilarCars';
 import { WishlistButton } from '@/features/favorites/WishlistButton';
 import { wallToIso, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
+import { MarketCompare } from '@/features/vehicles/MarketCompare';
 
 function Spec({ icon: Icon, label }: { icon: React.ComponentType<{ size?: number; color?: string }>; label: string }) {
   const { c } = useTheme();
@@ -167,7 +168,7 @@ export default function VehicleScreen() {
             <Spec icon={Gauge} label={v.transmission} />
           </View>
 
-          {dealPct > 0 ? (
+          {v.marketDaily ? <MarketCompare v={v} variant="page" /> : dealPct > 0 ? (
             <Card style={{ backgroundColor: c.successSoft, borderColor: 'transparent' }}>
               <Text variant="heading" tone="success">Great deal!</Text>
               <Text tone="muted">About {dealPct}% below the typical {v.category} in {v.location.city || 'this area'}.</Text>
@@ -289,6 +290,7 @@ export default function VehicleScreen() {
             <DailyPrice sale={!v.wheelbaseBooking} amount={v.pricing.dailyPrice} currency={v.pricing.currency} variant="heading" />
             <Text variant="caption" tone="muted"> / day</Text>
           </View>
+          <MarketCompare v={v} variant="card" />
           {days ? <Text variant="caption" tone="muted">{days} {days === 1 ? 'day' : 'days'} selected</Text> : <Badge label={v.listing.instantBook ? 'Instant Book' : 'Request to book'} tone="primary" />}
         </View>
         {bookings.open ? (

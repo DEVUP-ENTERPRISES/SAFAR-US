@@ -145,6 +145,8 @@ export const vehicleApi = {
   submit: (id: string) => api.post<Vehicle>(`/vehicles/${id}/submit`),
   updatePricing: (id: string, patch: Record<string, unknown>) =>
     api.raw<Vehicle>(`/vehicles/${id}/pricing`, { method: 'PUT', body: patch }).then((r) => r.data),
+  setMarketPrice: (id: string, body: { dailyPrice: number | null; source?: string }) =>
+    api.raw<Vehicle>(`/vehicles/${id}/market-price`, { method: 'PUT', body }).then((r) => r.data),
   addPhotos: (id: string, photos: { url: string; key?: string }[]) =>
     api.post<Vehicle>(`/vehicles/${id}/photos`, { photos }),
   removePhoto: (id: string, key: string) =>

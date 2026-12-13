@@ -202,6 +202,8 @@ export interface VehicleDoc {
     promoActive: boolean;
     promoDiscountBps: number;
   };
+  /** What similar cars rent for in the area, with the owner's private note on where the number came from. */
+  marketPrice?: { dailyPrice: number; source: string; checkedAt: Date; setBy: string };
   purposes: string[];
   /** Staff suspended the car; only staff can list it again, never the host's own relist. */
   staffHold?: boolean;
@@ -388,6 +390,11 @@ const schema = new Schema<VehicleDoc>(
       },
       promoActive: { type: Boolean, default: false },
       promoDiscountBps: { type: Number, default: 0 },
+    },
+    marketPrice: {
+      type: { dailyPrice: Number, source: String, checkedAt: Date, setBy: String },
+      default: undefined,
+      _id: false,
     },
     purposes: { type: [String], default: ['rent'] },
     status: { type: String, default: 'draft' },

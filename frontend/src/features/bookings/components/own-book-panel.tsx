@@ -30,6 +30,7 @@ import { saveDraft, takeDraft } from '../booking-draft';
 import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '../booking-selection';
 import { tripTime, wallDate, zoneForState } from '@/lib/utils/us-time';
 import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
+import { MarketCompare } from '@/features/promo/market-compare';
 
 const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
@@ -185,6 +186,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
         <DailyPrice sale amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
         <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
       </span>
+      <MarketCompare v={v} variant="card" className="-mt-4 text-sm" />
 
       <div className="rounded-xl border border-border bg-card">
         <TripDatesField
@@ -378,6 +380,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
               ) : null;
             })()}
           </div>
+          <MarketCompare v={v} variant="trip" days={quote.data.days} tripCents={quote.data.base.amount - quote.data.discount.amount} className="mt-2" />
           {quote.data.memberSavings && quote.data.memberSavings.amount > 0 && (
             <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-warning/15 px-2.5 py-1.5 text-label font-semibold text-warning">
               <ProBadge /> You save {formatMoney(quote.data.memberSavings)} on this trip

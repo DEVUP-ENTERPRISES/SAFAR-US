@@ -11,6 +11,7 @@ import { PRICING_FIELD_HINT, competitiveness, fieldForDays, type PricingField } 
 import { ApiError } from '@catodrive/core/web/lib/api/types';
 import { formatMoney } from '@catodrive/core/web/lib/utils/format';
 import { PricingEditor } from '@/features/listings/PricingEditor';
+import { MarketPriceCard } from '@/features/listings/MarketPriceCard';
 
 /** The website's /host/listings/[id]/pricing: take-home per trip length, how competitive the rate is, and the pricing editor. */
 function Pricing({ id }: { id: string }) {
@@ -76,6 +77,9 @@ function Pricing({ id }: { id: string }) {
             </View>
           </Card>
         ))}
+      </Section>
+      <Section title="Show guests the saving">
+        <MarketPriceCard vehicle={v} />
       </Section>
       <Section title="Lock in your earnings">
         <Card>

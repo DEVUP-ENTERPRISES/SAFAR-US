@@ -73,6 +73,10 @@ export interface Vehicle {
     };
     deliveryLocations?: DeliveryLocation[];
   };
+  /** Area price guests may be shown, already checked by the server; absent when there is nothing to compare. */
+  marketDaily?: number;
+  /** Owner view only: the area price as entered, with its private source note. */
+  marketPrice?: { dailyPrice: number; source: string; checkedAt: string };
   pricing: {
     dailyPrice: number;
     currency: string;

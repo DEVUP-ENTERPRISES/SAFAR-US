@@ -9,6 +9,7 @@ import type { Vehicle } from '../types';
 import { VehicleRating, FleetBadge } from './vehicle-rating';
 import { DailyPrice, ProBadge } from '@/features/subscriptions/member-ui';
 import { useMembership } from '@/features/subscriptions/hooks';
+import { MarketCompare } from '@/features/promo/market-compare';
 
 /**
  * Horizontal result card - photo left, details right, price bottom-right -
@@ -119,6 +120,7 @@ export function VehicleListCard({
                 <span className="font-medium text-muted-foreground"> / day</span>
               </p>
             )}
+            <MarketCompare v={vehicle} variant="card" />
           </div>
         </div>
       </div>

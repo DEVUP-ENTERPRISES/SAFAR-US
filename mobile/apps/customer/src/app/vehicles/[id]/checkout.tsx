@@ -24,6 +24,7 @@ import { VehicleCalendar } from '@/features/vehicles/VehicleCalendar';
 import { tripTime, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
 import { TimeSheet } from '@/features/search/TimeSheet';
 import { safeMessage } from '@catodrive/core/web/lib/utils/safe-message';
+import { MarketCompare } from '@/features/vehicles/MarketCompare';
 
 /** Where the guest is, only if location was already allowed: the risk check is best effort and never prompts at checkout. */
 async function knownCoords(): Promise<{ lat: number; lng: number } | undefined> {
@@ -337,6 +338,7 @@ function Checkout() {
                   Free cancellation until {tripTime(freeUntil, tz)}
                 </Text>
               ) : null}
+              <MarketCompare v={v} variant="trip" days={q.days} tripCents={q.base.amount - q.discount.amount} />
               {q.memberSavings && q.memberSavings.amount > 0 ? <Text variant="caption" tone="warning">PRO · You save {formatMoney(q.memberSavings)} on this trip</Text> : null}
               {q.memberOffer ? (
                 <Pressable accessibilityRole="link" onPress={() => router.push('/membership')} style={[styles.offer, { backgroundColor: c.warningSoft }]}>

@@ -23,6 +23,7 @@ import {
   createVehicleSchema,
   updateVehicleSchema,
   pricingSchema,
+  marketPriceSchema,
   photosSchema,
 } from '../dto/vehicle.schemas';
 
@@ -326,6 +327,16 @@ router.put(
   asyncHandler(async (req, res) => {
     const v = await vehicleService.updatePricing(req.principal!.userId, req.params.id, req.body);
     sendSuccess(res, v);
+  }),
+);
+
+router.put(
+  '/:id/market-price',
+  authenticate,
+  authorize('vehicle:update:own'),
+  validate({ body: marketPriceSchema }),
+  asyncHandler(async (req, res) => {
+    sendSuccess(res, await vehicleService.setMarketPrice(req.principal!.userId, req.params.id, req.body));
   }),
 );
 

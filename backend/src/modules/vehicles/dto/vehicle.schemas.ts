@@ -249,7 +249,18 @@ export const pricingSchema = z.object({
     .optional(),
 });
 
+export const marketPriceSchema = z
+  .object({
+    dailyPrice: z.number().int().positive().max(1_000_000).nullable(),
+    source: z.string().trim().max(300).optional(),
+  })
+  .refine((m) => m.dailyPrice === null || (m.source ?? '').length >= 10, {
+    message: 'Say where the Dallas price came from, e.g. "Checked 3 rental sites for 2023 SUVs on Dec 13".',
+    path: ['source'],
+  });
+
 export const photosSchema = z.object({ photos: z.array(photoSchema).min(1).max(40) });
 
 export type CreateVehicleDto = z.infer<typeof createVehicleSchema>;
 export type PricingDto = z.infer<typeof pricingSchema>;
+export type MarketPriceDto = z.infer<typeof marketPriceSchema>;
