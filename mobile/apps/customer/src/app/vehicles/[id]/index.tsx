@@ -29,6 +29,7 @@ import { SimilarCars } from '@/features/vehicles/SimilarCars';
 import { WishlistButton } from '@/features/favorites/WishlistButton';
 import { wallToIso, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
 import { MarketCompare } from '@/features/vehicles/MarketCompare';
+import { holidaySaleOn } from '@catodrive/core/web/features/promo/holiday-sale';
 
 function Spec({ icon: Icon, label }: { icon: React.ComponentType<{ size?: number; color?: string }>; label: string }) {
   const { c } = useTheme();
@@ -287,7 +288,7 @@ export default function VehicleScreen() {
       <SafeAreaView edges={['bottom']} style={[styles.footer, { backgroundColor: c.card, borderTopColor: c.border }]}>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-            <DailyPrice sale={!v.wheelbaseBooking} amount={v.pricing.dailyPrice} currency={v.pricing.currency} variant="heading" />
+            <DailyPrice sale={!v.wheelbaseBooking && holidaySaleOn(v._id)} amount={v.pricing.dailyPrice} currency={v.pricing.currency} variant="heading" />
             <Text variant="caption" tone="muted"> / day</Text>
           </View>
           <MarketCompare v={v} variant="card" />

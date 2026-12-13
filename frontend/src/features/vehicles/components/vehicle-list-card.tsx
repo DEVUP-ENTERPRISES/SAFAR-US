@@ -10,6 +10,7 @@ import { VehicleRating, FleetBadge } from './vehicle-rating';
 import { DailyPrice, ProBadge } from '@/features/subscriptions/member-ui';
 import { useMembership } from '@/features/subscriptions/hooks';
 import { MarketCompare } from '@/features/promo/market-compare';
+import { holidaySaleOn } from '@/features/promo/holiday-sale';
 
 /**
  * Horizontal result card - photo left, details right, price bottom-right -
@@ -116,7 +117,7 @@ export function VehicleListCard({
               </>
             ) : (
               <p className="font-bold">
-                <DailyPrice sale={!vehicle.insurance} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
+                <DailyPrice sale={!vehicle.insurance && holidaySaleOn(vehicle._id)} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
                 <span className="font-medium text-muted-foreground"> / day</span>
               </p>
             )}

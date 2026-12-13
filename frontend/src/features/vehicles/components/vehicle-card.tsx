@@ -7,6 +7,7 @@ import type { Vehicle } from '../types';
 import { VehicleRating, FleetBadge } from './vehicle-rating';
 import { DailyPrice } from '@/features/subscriptions/member-ui';
 import { MarketCompare } from '@/features/promo/market-compare';
+import { holidaySaleOn } from '@/features/promo/holiday-sale';
 
 export function VehicleCard({ vehicle, className }: { vehicle: Vehicle; className?: string }) {
   const cover = vehicle.photos?.find((p) => p.isCover)?.url ?? vehicle.photos?.[0]?.url;
@@ -78,7 +79,7 @@ export function VehicleCard({ vehicle, className }: { vehicle: Vehicle; classNam
           <MarketCompare v={vehicle} variant="card" className="mt-auto pt-2" />
           <div className="mt-auto flex items-center gap-2 border-t border-border/60 pt-3">
             <div className="flex min-w-0 flex-1 items-baseline gap-1">
-              <DailyPrice sale={!vehicle.insurance} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} className="numeric text-xl font-bold text-foreground" />
+              <DailyPrice sale={!vehicle.insurance && holidaySaleOn(vehicle._id)} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} className="numeric text-xl font-bold text-foreground" />
               <span className="text-label text-muted-foreground">/ day</span>
             </div>
             <CompareButton vehicleId={vehicle._id} />

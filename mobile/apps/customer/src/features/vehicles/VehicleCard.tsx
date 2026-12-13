@@ -10,6 +10,7 @@ import { CompareButton } from '@/features/compare/CompareButton';
 import { VehicleRating } from './VehicleRating';
 import { DailyPrice } from './DailyPrice';
 import { MarketCompare } from './MarketCompare';
+import { holidaySaleOn } from '@catodrive/core/web/features/promo/holiday-sale';
 
 export const coverOf = (v: Pick<Vehicle, 'photos'>) => v.photos?.find((p) => p.isCover)?.url ?? v.photos?.[0]?.url;
 
@@ -71,7 +72,7 @@ export const VehicleCard = memo(function VehicleCard({ vehicle, width }: { vehic
           {vehicle.fuelType === 'ev' ? <Spec icon={<Zap size={13} color={c.primary} />} label="Electric" tint /> : null}
         </View>
         <View style={[styles.price, { borderTopColor: c.border }]}>
-          <DailyPrice sale={!vehicle.insurance} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
+          <DailyPrice sale={!vehicle.insurance && holidaySaleOn(vehicle._id)} amount={vehicle.pricing.dailyPrice} currency={vehicle.pricing.currency} />
           <Text variant="caption" tone="muted"> / day</Text>
         </View>
         <MarketCompare v={vehicle} variant="card" />

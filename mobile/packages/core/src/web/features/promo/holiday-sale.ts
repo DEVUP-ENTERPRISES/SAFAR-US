@@ -8,9 +8,14 @@ export const HOLIDAY_SALE = {
   // Dec 26, 11:59 PM Dallas time.
   endsAt: '2026-12-27T05:59:59Z',
   endsLabel: 'Dec 26',
+  // Cars priced by hand for the season stay at their own price (Lincoln Nautilus).
+  excludedVehicleIds: ['01a26c99-36c4-765e-9ac5-058231c0c8d7'] as readonly string[],
 } as const;
 
 export const holidaySaleActive = (now = Date.now()) => now >= Date.parse(HOLIDAY_SALE.startsAt) && now <= Date.parse(HOLIDAY_SALE.endsAt);
+
+/** The sale is running and this car takes part in it. */
+export const holidaySaleOn = (vehicleId: string, now = Date.now()) => holidaySaleActive(now) && !HOLIDAY_SALE.excludedVehicleIds.includes(vehicleId);
 
 /** The daily price with the sale taken off, in minor units. */
 export const holidaySalePrice = (amount: number) => Math.round((amount * (100 - HOLIDAY_SALE.pct)) / 100);

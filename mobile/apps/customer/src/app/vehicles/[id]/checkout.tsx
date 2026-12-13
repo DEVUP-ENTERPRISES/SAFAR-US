@@ -12,7 +12,7 @@ import { useVehicle } from '@catodrive/core/web/features/vehicles/hooks';
 import { BookingHelp } from '@/features/support/BookingHelp';
 import { useCreateBooking, useQuote } from '@catodrive/core/web/features/bookings/queries';
 import { addDaysLocal, bookingInput, canQuote, discountNudge, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '@catodrive/core/web/features/bookings/booking-selection';
-import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@catodrive/core/web/features/promo/holiday-sale';
+import { HOLIDAY_SALE, holidaySaleOn, holidaySaleTimeLeft } from '@catodrive/core/web/features/promo/holiday-sale';
 import { walletApi } from '@catodrive/core/web/features/wallet/api';
 import { usePlatformConfig, describeCancellation } from '@catodrive/core/web/features/platform/config';
 import { useMembership } from '@catodrive/core/web/features/subscriptions/hooks';
@@ -57,10 +57,10 @@ function Checkout() {
   const payments = usePayments();
 
   const [sheet, setSheet] = useState<'dates' | 'from-time' | 'until-time' | 'landing' | null>(null);
-  const [couponCode, setCouponCode] = useState(choices.appliedCoupon || (holidaySaleActive() ? HOLIDAY_SALE.code : ''));
+  const [couponCode, setCouponCode] = useState(choices.appliedCoupon || (holidaySaleOn(id) ? HOLIDAY_SALE.code : ''));
   // The sale code is added once per visit; if the guest removes it or it fails, it stays off.
   useEffect(() => {
-    if (!choices.appliedCoupon && holidaySaleActive()) patch({ appliedCoupon: HOLIDAY_SALE.code });
+    if (!choices.appliedCoupon && holidaySaleOn(id)) patch({ appliedCoupon: HOLIDAY_SALE.code });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -304,7 +304,7 @@ function Checkout() {
                     <Text variant="heading" tone="success">You save {formatMoney(q.discount)}</Text>
                     <Badge label={`${Math.round((q.discount.amount / Math.max(1, q.base.amount)) * 100)}% off`} tone="success" />
                   </View>
-                  {choices.appliedCoupon === HOLIDAY_SALE.code && holidaySaleActive() ? (
+                  {choices.appliedCoupon === HOLIDAY_SALE.code && holidaySaleOn(id) ? (
                     <Text variant="caption" tone="destructive">🎄 Christmas price · {holidaySaleTimeLeft()}</Text>
                   ) : (
                     <Text variant="caption" tone="muted">Already taken off your total below.</Text>

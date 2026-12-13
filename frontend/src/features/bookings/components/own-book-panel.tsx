@@ -29,7 +29,7 @@ import { BookingHelp } from '@/features/contact/booking-help';
 import { saveDraft, takeDraft } from '../booking-draft';
 import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '../booking-selection';
 import { tripTime, wallDate, zoneForState } from '@/lib/utils/us-time';
-import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
+import { HOLIDAY_SALE, holidaySaleOn, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
 import { MarketCompare } from '@/features/promo/market-compare';
 import { bookingApi } from '../api';
 import { NEW_INSURANCE_CHOICE, insuranceIssue, insuranceRequest, type InsuranceChoice } from '../insurance-choice';
@@ -74,8 +74,8 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const [flightNumber, setFlightNumber] = useState('');
   const [terminal, setTerminal] = useState('');
   const [arrivesAt, setArrivesAt] = useState('');
-  const [couponCode, setCouponCode] = useState(() => (holidaySaleActive() ? HOLIDAY_SALE.code : ''));
-  const [appliedCoupon, setAppliedCoupon] = useState(() => (holidaySaleActive() ? HOLIDAY_SALE.code : ''));
+  const [couponCode, setCouponCode] = useState(() => (holidaySaleOn(v._id) ? HOLIDAY_SALE.code : ''));
+  const [appliedCoupon, setAppliedCoupon] = useState(() => (holidaySaleOn(v._id) ? HOLIDAY_SALE.code : ''));
   const [couponError, setCouponError] = useState<string | null>(null);
 
   // Dates picked on the page's calendar flow in; times picked here are kept.
@@ -98,7 +98,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
     setFlightNumber(draft.flightNumber ?? '');
     setTerminal(draft.terminal ?? '');
     setArrivesAt(draft.arrivesAt ?? '');
-    const code = draft.couponCode || (holidaySaleActive() ? HOLIDAY_SALE.code : '');
+    const code = draft.couponCode || (holidaySaleOn(v._id) ? HOLIDAY_SALE.code : '');
     setCouponCode(code);
     setAppliedCoupon(code);
     toast({ tone: 'success', title: 'Picked up where you left off', description: 'Your dates and options are still here - check them and book.' });
@@ -192,7 +192,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   return (
     <div className="space-y-6">
       <span className="flex items-baseline gap-1">
-        <DailyPrice sale amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
+        <DailyPrice sale={holidaySaleOn(v._id)} amount={v.pricing.dailyPrice} currency={v.pricing.currency} className="text-2xl font-extrabold tracking-tight" />
         <span className="text-[15px] font-medium text-muted-foreground">/ day</span>
       </span>
       <MarketCompare v={v} variant="card" className="-mt-4 text-sm" />
@@ -339,7 +339,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
                   {Math.round((quote.data.discount.amount / Math.max(1, quote.data.base.amount)) * 100)}% off
                 </span>
               </p>
-              {appliedCoupon === HOLIDAY_SALE.code && holidaySaleActive() ? (
+              {appliedCoupon === HOLIDAY_SALE.code && holidaySaleOn(v._id) ? (
                 <p className="mt-0.5 text-xs font-semibold text-destructive">🎄 Christmas price · {holidaySaleTimeLeft()}</p>
               ) : (
                 <p className="mt-0.5 text-xs text-muted-foreground">Already taken off your total below.</p>
