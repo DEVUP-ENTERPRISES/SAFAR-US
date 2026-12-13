@@ -24,7 +24,7 @@ import { VehicleCalendar } from '@/features/vehicles/VehicleCalendar';
 import { tripTime, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
 import { TimeSheet } from '@/features/search/TimeSheet';
 import { safeMessage } from '@catodrive/core/web/lib/utils/safe-message';
-import { MarketCompare } from '@/features/vehicles/MarketCompare';
+import { tripSavingHeadline } from '@catodrive/core/web/features/promo/market-price';
 import { InsuranceChoice } from '@/features/bookings/InsuranceChoice';
 import { bookingApi } from '@catodrive/core/web/features/bookings/api';
 import { NEW_INSURANCE_CHOICE, insuranceIssue, insuranceRequest, type InsuranceChoice as Choice } from '@catodrive/core/web/features/bookings/insurance-choice';
@@ -117,6 +117,7 @@ function Checkout() {
   const tz = zoneForState(v.location?.state);
   const freeUntil = freeCancellationUntil(choices.start, cfg?.cancellation?.[v.listing.cancellationPolicy]?.fullBeforeHours, tz);
   const q = ready ? quote.data : undefined;
+  const saving = q && v ? tripSavingHeadline(v, q.days, q.base.amount, q.discount.amount) : null;
   const balance = wallet.data?.balance ?? 0;
   const needsCard = createBooking.error instanceof ApiError && (createBooking.error.code === 'PAYMENT_METHOD_REQUIRED' || createBooking.error.code === 'CARD_DECLINED');
 
@@ -298,13 +299,15 @@ function Checkout() {
         ) : q ? (
           <Card>
             <View style={{ gap: space.sm }}>
-              {q.discount.amount > 0 ? (
+              {saving ? (
                 <View style={{ backgroundColor: c.successSoft, borderRadius: 12, padding: space.sm, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-                    <Text variant="heading" tone="success">You save {formatMoney(q.discount)}</Text>
-                    <Badge label={`${Math.round((q.discount.amount / Math.max(1, q.base.amount)) * 100)}% off`} tone="success" />
+                    <Text variant="heading" tone="success">You save {formatMoney({ amount: saving.amount, currency: q.total.currency })}</Text>
+                    <Badge label={`${saving.pct}% ${saving.vsMarket ? 'below Dallas' : 'off'}`} tone="success" />
                   </View>
-                  {choices.appliedCoupon === HOLIDAY_SALE.code && holidaySaleOn(id) ? (
+                  {saving.vsMarket ? (
+                    <Text variant="caption" tone="success">vs renting a similar car at the Dallas-area price for {q.days} {q.days === 1 ? 'day' : 'days'}</Text>
+                  ) : choices.appliedCoupon === HOLIDAY_SALE.code && holidaySaleOn(id) ? (
                     <Text variant="caption" tone="destructive">🎄 Christmas price · {holidaySaleTimeLeft()}</Text>
                   ) : (
                     <Text variant="caption" tone="muted">Already taken off your total below.</Text>
@@ -348,7 +351,6 @@ function Checkout() {
                   Free cancellation until {tripTime(freeUntil, tz)}
                 </Text>
               ) : null}
-              <MarketCompare v={v} variant="trip" days={q.days} tripCents={q.base.amount - q.discount.amount} />
               {q.memberSavings && q.memberSavings.amount > 0 ? <Text variant="caption" tone="warning">PRO · You save {formatMoney(q.memberSavings)} on this trip</Text> : null}
               {q.memberOffer ? (
                 <Pressable accessibilityRole="link" onPress={() => router.push('/membership')} style={[styles.offer, { backgroundColor: c.warningSoft }]}>

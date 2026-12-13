@@ -21,3 +21,11 @@ export function marketTripSaving(v: Priced, days: number, tripCents: number): nu
   const saving = v.marketDaily * days - tripCents;
   return saving > 0 ? saving : null;
 }
+
+/** The booking box's big saving: against the Dallas-area price when the car has one, else the trip's own discounts. */
+export function tripSavingHeadline(v: Priced, days: number, baseCents: number, discountCents: number): { amount: number; pct: number; vsMarket: boolean } | null {
+  const vsMarket = marketTripSaving(v, days, baseCents - discountCents);
+  if (vsMarket && v.marketDaily) return { amount: vsMarket, pct: Math.round((vsMarket / (v.marketDaily * days)) * 100), vsMarket: true };
+  if (discountCents > 0) return { amount: discountCents, pct: Math.round((discountCents / Math.max(1, baseCents)) * 100), vsMarket: false };
+  return null;
+}

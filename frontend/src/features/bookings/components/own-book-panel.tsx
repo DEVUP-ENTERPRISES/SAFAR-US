@@ -31,6 +31,7 @@ import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge,
 import { tripTime, wallDate, zoneForState } from '@/lib/utils/us-time';
 import { HOLIDAY_SALE, holidaySaleOn, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
 import { MarketCompare } from '@/features/promo/market-compare';
+import { tripSavingHeadline } from '@/features/promo/market-price';
 import { bookingApi } from '../api';
 import { NEW_INSURANCE_CHOICE, insuranceIssue, insuranceRequest, type InsuranceChoice } from '../insurance-choice';
 import { InsuranceChoiceCard } from './insurance-choice-card';
@@ -110,6 +111,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: insReq?.protectionPlan ?? 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
   const tz = zoneForState(v.location?.state);
   const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: insReq ? !!insReq.ownInsuranceConfirmed : ownInsurance, ownInsurance: insReq?.ownInsurance, timeZone: tz });
+  const saving = quote.data ? tripSavingHeadline(v, quote.data.days, quote.data.base.amount, quote.data.discount.amount) : null;
   const lengthIssue = tripLengthIssue(start, end, v.listing.minTripHours, v.listing.maxTripHours);
   const canQuote = canQuoteChoices(choices) && !lengthIssue;
   const draft = () => saveDraft({ vehicleId: id, start, end, addOnCodes, protectionPlan: 'none', payWithWallet, deliveryMode, deliveryAddress, flightNumber, terminal, arrivesAt, couponCode: appliedCoupon });
@@ -331,15 +333,17 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
       )}
       {quote.data && canQuote && (
         <div className={cn('space-y-1.5 rounded-lg border border-border p-3 text-sm transition-opacity', quote.isPending && 'opacity-60')} aria-live="polite">
-          {quote.data.discount.amount > 0 && (
+          {saving && (
             <div className="relative -mx-3 -mt-3 mb-3 overflow-hidden rounded-t-lg border-b border-success/30 bg-gradient-to-r from-success/20 via-success/10 to-transparent px-3 py-3">
               <p className="flex items-baseline gap-2">
-                <span className="font-display text-xl font-extrabold text-success tabular-nums">You save {formatMoney(quote.data.discount)}</span>
+                <span className="font-display text-xl font-extrabold text-success tabular-nums">You save {formatMoney({ amount: saving.amount, currency: quote.data.total.currency })}</span>
                 <span className="rounded-full bg-success px-2 py-0.5 text-xs font-bold text-success-foreground tabular-nums">
-                  {Math.round((quote.data.discount.amount / Math.max(1, quote.data.base.amount)) * 100)}% off
+                  {saving.pct}% {saving.vsMarket ? 'below Dallas' : 'off'}
                 </span>
               </p>
-              {appliedCoupon === HOLIDAY_SALE.code && holidaySaleOn(v._id) ? (
+              {saving.vsMarket ? (
+                <p className="mt-0.5 text-xs font-semibold text-success">vs renting a similar car at the Dallas-area price for {quote.data.days} {quote.data.days === 1 ? 'day' : 'days'}</p>
+              ) : appliedCoupon === HOLIDAY_SALE.code && holidaySaleOn(v._id) ? (
                 <p className="mt-0.5 text-xs font-semibold text-destructive">🎄 Christmas price · {holidaySaleTimeLeft()}</p>
               ) : (
                 <p className="mt-0.5 text-xs text-muted-foreground">Already taken off your total below.</p>
@@ -390,7 +394,6 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
               ) : null;
             })()}
           </div>
-          <MarketCompare v={v} variant="trip" days={quote.data.days} tripCents={quote.data.base.amount - quote.data.discount.amount} className="mt-2" />
           {quote.data.memberSavings && quote.data.memberSavings.amount > 0 && (
             <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-warning/15 px-2.5 py-1.5 text-label font-semibold text-warning">
               <ProBadge /> You save {formatMoney(quote.data.memberSavings)} on this trip
