@@ -299,7 +299,7 @@ export class PlatformConfigService {
       incidentals: {
         fuelPerPercentCents: 300, cleaningCents: 7500, smokingCents: 25000, petCents: 10000, lateReturnPerHourCents: 2500, lateHourlyMaxHours: 6, lateHalfDayMaxHours: 12,
         maxTollCents: 10_000, maxFineCents: 50_000, maxOtherCents: 15_000,
-        windowDays: 7, evidenceRequiredAboveCents: 5_000, disputeWindowHours: 72, maxTotalBps: 3000, maxFuelPercent: 100, maxLateHours: 72,
+        windowDays: 7, evidenceRequiredAboveCents: 5_000, disputeWindowHours: 72, payLinkHours: 12, maxTotalBps: 3000, maxFuelPercent: 100, maxLateHours: 72,
         ...(doc.incidentals ?? {}),
       },
       payout: { holdHours: 24, instantFeeBps: 150, instantFeeMinCents: 50, ...(doc.payout ?? {}) },

@@ -64,6 +64,10 @@ export async function runStripeEvent(event: {
       case 'checkout.session.async_payment_succeeded': {
         const meta = (event.data.object as { metadata?: { kind?: string } }).metadata;
         if (meta?.kind === FEE_KIND) await assetPartnerFeeService.onCheckoutCompleted(obj.id);
+        if (meta?.kind === 'booking_charge_request') {
+          const { chargeRequestService } = await import('../../bookings/application/charge-request.service');
+          await chargeRequestService.onCheckoutCompleted(obj.id);
+        }
         break;
       }
       case 'charge.refunded': {

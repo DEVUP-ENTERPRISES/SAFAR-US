@@ -485,6 +485,8 @@ export interface PlatformConfigDoc {
     evidenceRequiredAboveCents: number;
     /** Hours a guest has to dispute a charge after it is applied. */
     disputeWindowHours: number;
+    /** Hours a guest has to pay a post-trip payment link before the card or deposit is charged. */
+    payLinkHours?: number;
     /** Ceiling on all incidentals combined per booking, in basis points of the booking total. */
     maxTotalBps: number;
     /** Most fuel percentage points a host may bill in one charge. */
@@ -995,6 +997,7 @@ const schema = new Schema<PlatformConfigDoc>(
       windowDays: { type: Number, default: 7 },
       evidenceRequiredAboveCents: { type: Number, default: 5_000 }, // $50
       disputeWindowHours: { type: Number, default: 72 },
+      payLinkHours: { type: Number, default: 12 },
       maxTotalBps: { type: Number, default: 3000 },
       maxFuelPercent: { type: Number, default: 100 },
       maxLateHours: { type: Number, default: 72 },

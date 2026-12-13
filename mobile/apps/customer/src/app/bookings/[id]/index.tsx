@@ -216,6 +216,17 @@ function BookingDetail({ id }: { id: string }) {
         </View>
       </Card>
 
+      {b.chargeRequests?.filter((r) => r.status === 'open' && r.url).map((r) => (
+        <Card key={r._id}>
+          <View style={{ gap: space.sm }}>
+            <Text variant="label" tone="warning">Payment due: {formatMoney({ amount: r.amount, currency: p.total.currency })}</Text>
+            <Text variant="caption">{r.title}. {r.note}</Text>
+            <Text variant="caption" tone="muted">Please pay by {formatDateTime(r.dueAt)}. After that we charge the card on your account or your deposit.</Text>
+            <Button title={`Pay ${formatMoney({ amount: r.amount, currency: p.total.currency })}`} onPress={() => void openInAppBrowser(r.url!).then(() => qc.invalidateQueries({ queryKey: ['booking', id] }))} />
+          </View>
+        </Card>
+      ))}
+
       {b.ownInsurance ? (() => {
         const s = ownInsuranceStatus(b.ownInsurance);
         return (

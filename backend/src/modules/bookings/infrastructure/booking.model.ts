@@ -76,6 +76,23 @@ export interface TripException {
 
 export interface HandoverSelfie { url: string; key: string; at: Date }
 
+export interface ChargeRequest {
+  _id: string;
+  type: string;
+  title: string;
+  amount: number;
+  note: string;
+  evidenceUrl?: string;
+  status: 'open' | 'charging' | 'paid' | 'charged' | 'failed' | 'cancelled';
+  dueAt: Date;
+  sessionId?: string;
+  url?: string;
+  collectedVia?: 'link' | 'card' | 'deposit';
+  settledAt?: Date;
+  at: Date;
+  by: string;
+}
+
 export interface BookingDoc {
   _id: string;
   code: string;
@@ -179,6 +196,8 @@ export interface BookingDoc {
     at: Date;
     by: string;
   }[];
+  /** Post-trip costs sent to the guest as a payment link; unpaid by dueAt, the card or deposit is charged. */
+  chargeRequests?: ChargeRequest[];
   /** SHA-256 of the guest's pickup code — the host verifies it at handover to
    *  prove the guest is physically present. Never stored in the clear. */
   pickupCodeHash?: string;
@@ -387,6 +406,27 @@ const schema = new Schema<BookingDoc>(
         reason: String,
       },
     ],
+    chargeRequests: {
+      type: [
+        {
+          _id: { type: String, required: true },
+          type: { type: String },
+          title: String,
+          amount: Number,
+          note: String,
+          evidenceUrl: String,
+          status: { type: String, enum: ['open', 'charging', 'paid', 'charged', 'failed', 'cancelled'], default: 'open' },
+          dueAt: Date,
+          sessionId: String,
+          url: String,
+          collectedVia: { type: String, enum: ['link', 'card', 'deposit'] },
+          settledAt: Date,
+          at: Date,
+          by: String,
+        },
+      ],
+      default: undefined,
+    },
     incidentals: {
       // `type: { type: String }` — the field is literally named "type", which
       // would otherwise be read as the Mongoose SchemaType keyword.

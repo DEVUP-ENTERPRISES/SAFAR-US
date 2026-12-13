@@ -389,6 +389,17 @@ function BookingDetail({ id }: { id: string }) {
             </CardContent>
           </Card>
 
+          {b.chargeRequests?.filter((r) => r.status === 'open' && r.url).map((r) => (
+            <Card key={r._id} className="border-warning">
+              <CardContent className="space-y-2 py-4 text-sm">
+                <p className="font-semibold text-warning">Payment due: {formatMoney({ amount: r.amount, currency: p.total.currency })}</p>
+                <p>{r.title}. {r.note}</p>
+                <p className="text-muted-foreground">Please pay by {formatDateTime(r.dueAt)}. After that we charge the card on your account or your deposit.</p>
+                <Button className="w-full" onClick={() => { window.location.href = r.url!; }}>Pay {formatMoney({ amount: r.amount, currency: p.total.currency })}</Button>
+              </CardContent>
+            </Card>
+          ))}
+
           {b.ownInsurance && (() => {
             const s = ownInsuranceStatus(b.ownInsurance);
             return (

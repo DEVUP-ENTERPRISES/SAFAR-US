@@ -650,6 +650,8 @@ export const adminApi = {
   vehicleAction: (id: string, action: 'approve' | 'suspend' | 'reject') =>
     api.post(`/admin/vehicles/${id}/action`, { action }),
   ownInsuranceCard: (bookingId: string) => api.get<{ url: string }>(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/card`),
+  requestPayment: (bookingId: string, body: { type: 'other' | 'toll' | 'fine' | 'cleaning' | 'fuel' | 'smoking' | 'pet'; title: string; amount: number; note: string }) => api.post<AdminChargeRequest>(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests`, body),
+  cancelChargeRequest: (bookingId: string, requestId: string, reason: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests/${encodeURIComponent(requestId)}/cancel`, { reason }),
   reviewOwnInsurance: (bookingId: string, decision: 'approved' | 'rejected', reason?: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/review`, { decision, ...(reason ? { reason } : {}) }),
   verifyDocument: (documentId: string) => api.post<{ verified: boolean }>(`/documents/${documentId}/verify`, {}),
 
@@ -890,6 +892,20 @@ export interface ReferralStats {
 /** One booking for staff: trip, car, host and who booked it (identity summary only, photos open separately). */
 type AdminMoney = { amount: number; currency: string };
 
+export interface AdminChargeRequest {
+  _id: string;
+  type: string;
+  title: string;
+  amount: number;
+  note: string;
+  status: 'open' | 'charging' | 'paid' | 'charged' | 'failed' | 'cancelled';
+  dueAt: string;
+  url?: string;
+  collectedVia?: 'link' | 'card' | 'deposit';
+  settledAt?: string;
+  at: string;
+}
+
 export interface AdminBookingOverview {
   booking: {
     id: string; code: string; status: string; period: { start: string; end: string }; total?: { amount: number; currency: string };
@@ -902,6 +918,7 @@ export interface AdminBookingOverview {
     delivery: { mode: string; address: string; flightNumber?: string } | null;
     additionalDrivers: string[];
     ownInsurance?: { status: 'pending' | 'approved' | 'rejected'; expiresOn: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: string; charge?: 'due' | 'charged' | 'failed' | 'waived' } | null;
+    chargeRequests?: AdminChargeRequest[];
   };
   price: {
     days: number; base: AdminMoney; discount?: AdminMoney; cleaningFee?: AdminMoney; delivery?: AdminMoney; addOnsTotal?: AdminMoney;

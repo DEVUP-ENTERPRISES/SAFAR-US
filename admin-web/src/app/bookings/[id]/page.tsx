@@ -16,7 +16,10 @@ import { DepositHoldControl } from '@/features/payments/deposit-hold-control';
 import { TimedViewer } from '@/components/secure/timed-viewer';
 import { BookingStatusBadge } from '@/features/bookings/components/status-badge';
 import { STATUS_LABEL } from '@/features/bookings/status';
-import { adminApi, type AdminBookingOverview } from '@/features/admin/api';
+import { adminApi, type AdminBookingOverview, type AdminChargeRequest } from '@/features/admin/api';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { ApiError } from '@/lib/api/types';
 import { formatDate, formatDateRange, formatDateTime, formatMoney, formatDay } from '@/lib/utils/format';
 import { adminPath } from '@/lib/admin-path';
@@ -243,6 +246,92 @@ function OwnInsuranceCard({ o }: { o: AdminBookingOverview }) {
   );
 }
 
+const REQUEST_STATE: Record<AdminChargeRequest['status'], string> = {
+  open: 'Waiting for the guest to pay',
+  charging: 'Charging the card or deposit',
+  paid: 'Paid by the guest',
+  charged: 'Charged automatically',
+  failed: 'Unpaid: card and deposit failed',
+  cancelled: 'Withdrawn',
+};
+
+function ChargeRequestsCard({ o }: { o: AdminBookingOverview }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const currency = o.booking.total?.currency ?? 'USD';
+  const usd = (cents: number) => formatMoney({ amount: cents, currency });
+  const [title, setTitle] = useState('');
+  const [dollars, setDollars] = useState('');
+  const [note, setNote] = useState('');
+  const refresh = () => void qc.invalidateQueries({ queryKey: ['admin-booking', o.booking.id] });
+  const onError = (e: unknown) => toast({ tone: 'error', title: e instanceof ApiError ? e.message : 'That didn’t go through. Try again.' });
+  const send = useMutation({
+    mutationFn: () => adminApi.requestPayment(o.booking.id, { type: 'other', title: title.trim(), amount: Math.round(Number(dollars) * 100), note: note.trim() }),
+    onSuccess: () => {
+      toast({ tone: 'success', title: 'Payment link emailed to the guest. Admin and operations are alerted.' });
+      setTitle(''); setDollars(''); setNote('');
+      refresh();
+    },
+    onError,
+  });
+  const withdraw = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => adminApi.cancelChargeRequest(o.booking.id, id, reason),
+    onSuccess: () => { toast({ tone: 'success', title: 'Request withdrawn. The guest is told.' }); refresh(); },
+    onError,
+  });
+  const cents = Math.round(Number(dollars) * 100);
+  const ready = title.trim().length >= 3 && note.trim().length >= 10 && cents >= 100;
+  const onSend = async () => {
+    const { ok } = await confirm({
+      title: `Email a ${usd(cents)} payment link?`,
+      description: 'The guest gets a secure Stripe link. If it is not paid in time, the card on their account or their deposit is charged.',
+      confirmLabel: 'Send link',
+    });
+    if (ok) send.mutate();
+  };
+  const onWithdraw = async (id: string) => {
+    const { ok, reason } = await confirm({
+      title: 'Withdraw this payment request?',
+      description: 'The link stops working and the guest is told they no longer need to pay.',
+      confirmLabel: 'Withdraw',
+      tone: 'destructive',
+      reason: { label: 'Why (kept in the audit log)', required: true },
+    });
+    if (ok && reason) withdraw.mutate({ id, reason });
+  };
+  const requests = o.booking.chargeRequests ?? [];
+  return (
+    <Section icon={<Receipt className="h-4 w-4 text-primary" aria-hidden />} title="Post-trip payment requests">
+      {requests.map((r) => (
+        <div key={r._id} className="flex flex-col gap-1 border-b border-border py-2 text-sm last:border-0">
+          <Line label={r.title} value={usd(r.amount)} strong />
+          <p className="text-muted-foreground">{REQUEST_STATE[r.status]}{r.status === 'open' ? ` · due ${formatDateTime(r.dueAt)}` : r.settledAt ? ` · ${formatDateTime(r.settledAt)}` : ''}</p>
+          {r.status === 'open' && (
+            <Button size="sm" variant="outline" className="self-start" loading={withdraw.isPending && withdraw.variables?.id === r._id} onClick={() => void onWithdraw(r._id)}>Withdraw</Button>
+          )}
+        </div>
+      ))}
+      {o.booking.status === 'completed' && !o.wheelbase ? (
+        <div className="mt-3 flex flex-col gap-3">
+          <Field label="What it is for (the guest sees this)" htmlFor="cr-title">
+            <Input id="cr-title" value={title} maxLength={80} placeholder="e.g. DFW Airport parking" onChange={(e) => setTitle(e.target.value)} />
+          </Field>
+          <Field label="Amount (USD)" htmlFor="cr-amount">
+            <Input id="cr-amount" type="number" inputMode="decimal" min={1} step="0.01" value={dollars} onChange={(e) => setDollars(e.target.value)} />
+          </Field>
+          <Field label="Details (the guest sees this)" htmlFor="cr-note" hint="Dates, times and receipt details, so the charge is clear.">
+            <Textarea id="cr-note" value={note} maxLength={300} rows={3} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+          <Button className="self-end" disabled={!ready} loading={send.isPending} onClick={() => void onSend()}>Email payment link</Button>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">{o.wheelbase ? 'Wheelbase holds the payment for this trip; send extra costs to Wheelbase as a claim.' : 'Payment requests can be sent once the trip is completed.'}</p>
+      )}
+    </Section>
+  );
+}
+
 function EvidenceCard({ bookingId }: { bookingId: string }) {
   const toast = useToast();
   const dl = useMutation({
@@ -419,6 +508,7 @@ export default function AdminBookingDetailPage() {
             {o.booking.ownInsurance && <OwnInsuranceCard o={o} />}
             {o.wheelbase ? <WheelbaseCard wb={o.wheelbase} currency={o.booking.total?.currency ?? 'USD'} /> : <PaymentsCard o={o} />}
           </div>
+          {!o.wheelbase && <ChargeRequestsCard o={o} />}
           <EvidenceCard bookingId={o.booking.id} />
           <HistoryCard o={o} />
         </div>

@@ -16,6 +16,8 @@ import { depositService } from '../../payments/application/deposit.service';
 import { tripEvidenceService } from '../../trips/application/trip-evidence.service';
 import { auditService } from '../../audit/application/audit.service';
 import { ownInsuranceService } from '../../insurance/application/own-insurance.service';
+import { chargeRequestService } from '../../bookings/application/charge-request.service';
+import { assertEvidenceUrl } from '../../bookings/application/incidentals.service';
 
 const router = Router();
 
@@ -78,6 +80,34 @@ router.post(
     const own = await ownInsuranceService.review(req.principal!.userId, req.params.id, req.body.decision, req.body.reason);
     void auditService.record({ actorId: req.principal!.userId, actorRoles: req.principal!.roles, action: `own_insurance.${req.body.decision}`, resourceType: 'booking', resourceId: req.params.id, after: { reason: req.body.reason }, status: 200 });
     sendSuccess(res, own);
+  }),
+);
+
+router.post(
+  '/bookings/:id/charge-requests',
+  authorize('payment:refund'),
+  validate({
+    body: z.object({
+      type: z.enum(['fuel', 'cleaning', 'smoking', 'pet', 'toll', 'fine', 'other']),
+      title: z.string().trim().min(3).max(80),
+      amount: z.number().int().min(100).max(100_000),
+      note: z.string().trim().min(10).max(300),
+      evidenceUrl: z.string().url().max(600).optional(),
+    }),
+  }),
+  asyncHandler(async (req, res) => {
+    if (req.body.evidenceUrl) assertEvidenceUrl(req.body.evidenceUrl);
+    sendSuccess(res, await chargeRequestService.request(req.params.id, req.body, req.principal!.userId), 201);
+  }),
+);
+
+router.post(
+  '/bookings/:id/charge-requests/:requestId/cancel',
+  authorize('payment:refund'),
+  validate({ body: z.object({ reason: z.string().trim().min(3).max(300) }) }),
+  asyncHandler(async (req, res) => {
+    await chargeRequestService.cancel(req.params.id, req.params.requestId, req.principal!.userId, req.body.reason);
+    sendSuccess(res, { cancelled: true });
   }),
 );
 

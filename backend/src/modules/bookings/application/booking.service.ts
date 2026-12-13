@@ -63,6 +63,9 @@ export function toPublicBooking<T extends object>(booking: T, isAdmin = false): 
     delete out.idempotencyKey;
     delete out.holdId;
     delete out.paymentId;
+    if (Array.isArray(out.chargeRequests)) {
+      out.chargeRequests = (out.chargeRequests as { status: string; sessionId?: string; url?: string }[]).map(({ sessionId: _s, url, ...r }) => (r.status === 'open' ? { ...r, url } : r));
+    }
     if (out.terms && typeof out.terms === 'object') {
       const terms = { ...(out.terms as Record<string, unknown>) };
       delete terms.ip;

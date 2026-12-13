@@ -388,6 +388,7 @@ router.put(
           windowDays: z.number().int().min(0).max(90).optional(),
           evidenceRequiredAboveCents: z.number().int().min(0).max(100_000).optional(),
           disputeWindowHours: z.number().int().min(1).max(720).optional(),
+          payLinkHours: z.number().int().min(1).max(168).optional(),
           maxTotalBps: z.number().int().min(0).max(10000).optional(),
           maxFuelPercent: z.number().int().min(1).max(100).optional(),
           maxLateHours: z.number().int().min(1).max(720).optional(),

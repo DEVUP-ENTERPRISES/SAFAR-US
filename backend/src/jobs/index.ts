@@ -4,6 +4,7 @@ import { makeQueue, makeWorker } from '../infrastructure/queue/bullmq.client';
 import { webhookRetryService } from '../modules/payments/application/webhook-retry.service';
 import { logger } from '../infrastructure/logging/logger';
 import { ownInsuranceService } from '../modules/insurance/application/own-insurance.service';
+import { chargeRequestService } from '../modules/bookings/application/charge-request.service';
 import { bookingService } from '../modules/bookings/application/booking.service';
 import { payoutService } from '../modules/payouts/application/payout.service';
 import { depositService } from '../modules/payments/application/deposit.service';
@@ -57,6 +58,14 @@ interface JobDef {
  * run one twice. Nothing stops the platform's housekeeping.
  */
 const JOBS: JobDef[] = [
+  {
+    name: 'charge-request-deadline',
+    everyMs: 15 * MIN,
+    run: async () => {
+      const n = await chargeRequestService.sweep();
+      if (n) logger.info({ n }, 'unpaid payment links charged to card or deposit');
+    },
+  },
   {
     name: 'own-insurance-deadline',
     everyMs: 15 * MIN,

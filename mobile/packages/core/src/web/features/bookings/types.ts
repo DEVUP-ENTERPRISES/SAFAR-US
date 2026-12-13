@@ -88,6 +88,16 @@ export interface BookingSwapOffer {
   offeredAt: string;
 }
 
+export interface ChargeRequestView {
+  _id: string;
+  title: string;
+  amount: number;
+  note: string;
+  status: 'open' | 'charging' | 'paid' | 'charged' | 'failed' | 'cancelled';
+  dueAt: string;
+  url?: string;
+}
+
 export interface Booking {
   /** 'wheelbase' when the trip was paid on Wheelbase checkout; Wheelbase then holds the money and the papers. */
   paymentProvider?: 'stripe' | 'wheelbase';
@@ -120,6 +130,8 @@ export interface Booking {
   priceBreakdown: PriceBreakdown;
   /** The guest's own insurance card and what happens if it isn't accepted. */
   ownInsurance?: import('./insurance-choice').OwnInsuranceView;
+  /** Post-trip costs sent as a payment link; url is present only while it can be paid. */
+  chargeRequests?: ChargeRequestView[];
   status: BookingStatus;
   instantBook: boolean;
   tripId?: string;

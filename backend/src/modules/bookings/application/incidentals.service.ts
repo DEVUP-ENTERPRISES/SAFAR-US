@@ -1,4 +1,4 @@
-import { BookingModel } from '../infrastructure/booking.model';
+import { BookingModel, type BookingDoc } from '../infrastructure/booking.model';
 import { ledgerService } from '../../payments/application/ledger.service';
 import { Account } from '../../payments/domain/ledger.accounts';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
@@ -46,7 +46,7 @@ export interface IncidentalItem {
  * on a live trip.
  */
 /** The slice of platform config this service reads. */
-interface IncidentalConfig {
+export interface IncidentalConfig {
   fuelPerPercentCents: number;
   cleaningCents: number;
   smokingCents: number;
@@ -81,6 +81,8 @@ export function assertEvidenceUrl(url: string, ownerId?: string): void {
     throw new ValidationError('Evidence must be a photo or file you uploaded through the app');
   }
 }
+
+type BookingForCharge = Pick<BookingDoc, '_id' | 'paymentProvider' | 'status' | 'period' | 'priceBreakdown' | 'vehicleId' | 'hostId' | 'guestId'>;
 
 export class IncidentalsService {
   private priceFor(type: IncidentalType, cfg: IncidentalConfig, it: IncidentalItem, dayCents = 0): number {
@@ -165,19 +167,15 @@ export class IncidentalsService {
     return via;
   }
 
-  async charge(
-    bookingId: string,
+  /** Every rule a post-trip charge must pass; also used before a payment link is sent. */
+  async assertChargeable(
+    booking: BookingForCharge,
     items: IncidentalItem[],
     byUserId: string,
-    /** notify false: the caller sends its own, more detailed message. preferDeposit: take it from the deposit first. */
-    opts: { notify?: boolean; preferDeposit?: boolean } = {},
-  ): Promise<{ total: number; items: { id: string; type: string; amount: number; note?: string; collected: boolean }[] }> {
-    const booking = await BookingModel.findOne({ _id: bookingId }).lean();
-    if (!booking) throw new NotFoundError('Booking');
-    const cfg = (await platformConfigService.get()).incidentals as IncidentalConfig;
+    cfg: IncidentalConfig,
+    existing: { type: string; amount: number; status: string }[],
+  ): Promise<void> {
     const currency = booking.priceBreakdown.currency;
-    const existing = booking.incidentals ?? [];
-
     if (booking.paymentProvider === 'wheelbase') {
       throw new ConflictError('Wheelbase holds the payment and deposit for this trip, so extra costs go to Wheelbase as a claim from the trip page.', 'CHARGE_ON_WHEELBASE');
     }
@@ -293,6 +291,22 @@ export class IncidentalsService {
         );
       }
     }
+  }
+
+  async charge(
+    bookingId: string,
+    items: IncidentalItem[],
+    byUserId: string,
+    /** notify false: the caller sends its own, more detailed message. preferDeposit: take it from the deposit first. */
+    opts: { notify?: boolean; preferDeposit?: boolean } = {},
+  ): Promise<{ total: number; items: { id: string; type: string; amount: number; note?: string; collected: boolean }[] }> {
+    const booking = await BookingModel.findOne({ _id: bookingId }).lean();
+    if (!booking) throw new NotFoundError('Booking');
+    const cfg = (await platformConfigService.get()).incidentals as IncidentalConfig;
+    const currency = booking.priceBreakdown.currency;
+    const existing = booking.incidentals ?? [];
+
+    await this.assertChargeable(booking, items, byUserId, cfg, existing);
 
     const now = new Date();
     const priced = items
