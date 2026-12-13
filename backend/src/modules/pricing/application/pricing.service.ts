@@ -4,6 +4,7 @@ import { money, zeroMoney, addMoney, subMoney, applyBps, sumMoney } from '../../
 import type { IPricingContract, QuoteInput, PriceBreakdown } from '../../../core/contracts/pricing.contract';
 import { couponService } from '../../coupons/application/coupon.service';
 import { taxService } from '../../tax/application/tax.service';
+import { stateOf } from '../../../shared/utils/us-state';
 import { getProtectionPlan, catodrivePlan, CATODRIVE_PLAN_CODE, NO_PROTECTION, type ResolvedProtectionPlan } from '../domain/protection-plans';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { surgeService } from './surge.service';
@@ -244,7 +245,7 @@ export class PricingService implements IPricingContract {
      * fee that the same car in a suburb does not.
      */
     const { lines: taxLines, total: taxTotal } = await taxService.quote(subtotal, {
-      state: v.location?.state,
+      state: stateOf(v.location),
       city: v.location?.city,
       days,
       // An airport handover attracts a concession fee the same car in a suburb
