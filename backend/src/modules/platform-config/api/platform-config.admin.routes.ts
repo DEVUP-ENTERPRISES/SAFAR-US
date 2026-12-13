@@ -72,6 +72,7 @@ router.put(
           driverCheckLeadHours: z.number().int().min(1).max(168).optional(),
           driverCheckAlertHours: z.number().int().min(1).max(168).optional(),
           partnerCommissionBps: z.number().int().min(0).max(5000).optional(),
+          featuredPlan: z.string().trim().max(80).optional(),
         })
         .optional(),
       legal: z

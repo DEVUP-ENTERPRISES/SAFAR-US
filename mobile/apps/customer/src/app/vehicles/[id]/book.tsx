@@ -12,7 +12,7 @@ import { useVehicle } from '@catodrive/core/web/features/vehicles/hooks';
 import { accountApi } from '@catodrive/core/web/features/account/api';
 import { eligibilityApi } from '@catodrive/core/web/features/account/eligibility-api';
 import { usePlatformConfig, leadMinutes, bookingsOpen } from '@catodrive/core/web/features/platform/config';
-import { wheelbaseApi, takenDays, priceBeforeProtection, type TripChoice, type WbDeliveryAddress } from '@catodrive/core/web/features/wheelbase/api';
+import { wheelbaseApi, takenDays, priceBeforeProtection, protectionLine, type TripChoice, type WbDeliveryAddress } from '@catodrive/core/web/features/wheelbase/api';
 import { ApiError } from '@catodrive/core/web/lib/api/types';
 import { safeMessage } from '@catodrive/core/web/lib/utils/safe-message';
 
@@ -117,7 +117,7 @@ function Book() {
   const q = quote.data;
   const carLines = q ? q.line_items.filter((l) => l.type !== 'service' && l.amount.value > 0) : [];
   const carTax = carLines.reduce((sum, l) => sum + (l.tax_amount?.value ?? 0), 0);
-  const cheapestPlan = (options.data?.insurance ?? []).reduce<{ value: number; display: string } | null>((min, o) => (!min || o.pricePerDay.value < min.value ? o.pricePerDay : min), null);
+  const protection = protectionLine(options.data);
   const minDays = q?.trip_details?.minimum_days ?? 0;
   const tooShort = !!q && minDays > 1 && q.dates.duration_nights < minDays;
   const canBook = open.open && !!q && !taken && !tooShort && !quote.isFetching && (!terms?.termsVersion || agreed) && detailsReady;
@@ -224,7 +224,8 @@ function Book() {
               {q.totals.discount.value > 0 ? <KeyValue label="Discount" value={`−${q.totals.discount.display}`} tone="success" /> : null}
               {carTax > 0 ? <KeyValue label="Tax" value={usd(carTax)} /> : null}
               {q.discount?.message ? <Text variant="caption" tone="muted">{q.discount.message}</Text> : null}
-              <KeyValue label="Protection" value={cheapestPlan ? `from ${cheapestPlan.display}/day` : 'at checkout'} tone="muted" />
+              <KeyValue label={protection.label} value={protection.value} tone="muted" />
+              {protection.poweredBy ? <Text variant="caption" tone="muted">{protection.poweredBy}</Text> : null}
               <Divider />
               <KeyValue label="Total before protection" value={usd(priceBeforeProtection(q))} strong />
               {q.totals.security_deposit.value > 0 ? <Text variant="caption" tone="muted">Plus a refundable {q.totals.security_deposit.display} security deposit.</Text> : null}

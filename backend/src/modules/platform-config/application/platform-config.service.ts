@@ -131,6 +131,7 @@ export class PlatformConfigService {
         driverCheckLeadHours: 48,
         driverCheckAlertHours: 12,
         partnerCommissionBps: 1500,
+        featuredPlan: 'Auto Essential',
         ...(doc.insurance ?? {}),
       },
       legal: {

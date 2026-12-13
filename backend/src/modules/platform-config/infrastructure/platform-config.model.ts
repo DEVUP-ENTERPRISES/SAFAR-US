@@ -333,6 +333,8 @@ export interface PlatformConfigDoc {
     driverCheckAlertHours: number;
     /** CatoDrive's share of an insurance partner's protection premium, in basis points, unless set per insurer. */
     partnerCommissionBps: number;
+    /** The Wheelbase protection plan guests see as CatoDrive Protection, matched by its Wheelbase name; empty shows plans as Wheelbase names them. */
+    featuredPlan: string;
   };
   legal: {
     termsVersion: string;
@@ -730,6 +732,7 @@ const schema = new Schema<PlatformConfigDoc>(
       driverCheckLeadHours: { type: Number, default: 48 },
       driverCheckAlertHours: { type: Number, default: 12 },
       partnerCommissionBps: { type: Number, default: 1500 },
+      featuredPlan: { type: String, default: 'Auto Essential' },
     },
     legal: {
       termsVersion: { type: String, default: '2026-09-01' },

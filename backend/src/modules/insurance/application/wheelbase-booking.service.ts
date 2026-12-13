@@ -301,6 +301,12 @@ async function cachedOptions(id: number): Promise<CarOptions> {
   return read;
 }
 
+/** The plan staff chose to show as CatoDrive Protection; null when this car's Wheelbase plans don't include it. */
+export function featuredPlanId(plans: { id: string; name: string }[], name: string | undefined): string | null {
+  const want = (name ?? '').trim().toLowerCase();
+  return want ? (plans.find((p) => p.name.trim().toLowerCase() === want)?.id ?? null) : null;
+}
+
 export const forgetCarOptions = (rentalId: number): Promise<void> => kv().del(optionsKey(rentalId)).catch(() => undefined);
 
 /** Who is booking and from where, for the risk check and the Terms record. */
@@ -586,11 +592,12 @@ export const wheelbaseBookingService = {
   },
 
   /** Everything Wheelbase offers on this car for the booking box: protection, extras, delivery, prices, pickup place and taken days. */
-  async options(vehicleId: string): Promise<CarOptions> {
+  async options(vehicleId: string): Promise<CarOptions & { featuredPlanId: string | null }> {
     assertConfigured();
     const car = await bookableCar(vehicleId);
     try {
-      return await cachedOptions(car.wheelbase.rentalId);
+      const [o, { insurance }] = await Promise.all([cachedOptions(car.wheelbase.rentalId), platformConfigService.get()]);
+      return { ...o, featuredPlanId: featuredPlanId(o.insurance, insurance.featuredPlan) };
     } catch (err) {
       return guestError(err, 'This car’s booking details couldn’t be loaded. Please try again.');
     }

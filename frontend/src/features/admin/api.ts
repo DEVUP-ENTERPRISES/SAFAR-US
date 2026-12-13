@@ -196,7 +196,7 @@ export interface PlatformConfig {
     maxMultiplierBps: number;
     occupancyThresholds: { occupancyPct: number; multiplierBps: number }[];
   };
-  insurance?: { wheelbaseDealerId: string; requireApproved: boolean; enforceMinAge: boolean; partnerCommissionBps?: number; bookThroughWheelbase?: boolean; autoLink?: boolean; importListings?: boolean; instantBook?: boolean; syncMinutes?: number; calendarDays?: number; missingGraceHours?: number; staleAlertHours?: number; driverCheckLeadHours?: number; driverCheckAlertHours?: number };
+  insurance?: { wheelbaseDealerId: string; requireApproved: boolean; enforceMinAge: boolean; partnerCommissionBps?: number; bookThroughWheelbase?: boolean; autoLink?: boolean; importListings?: boolean; instantBook?: boolean; syncMinutes?: number; calendarDays?: number; missingGraceHours?: number; staleAlertHours?: number; driverCheckLeadHours?: number; driverCheckAlertHours?: number; featuredPlan?: string };
   legal: {
     termsVersion: string;
     termsUrl: string;
@@ -539,7 +539,7 @@ export interface WheelbaseReservationRow {
 
 export interface WheelbaseOverview {
   dealerId: string;
-  settings: { bookThroughWheelbase: boolean; requireApproved: boolean; enforceMinAge: boolean; autoLink: boolean; importListings: boolean; instantBook: boolean; syncMinutes: number; calendarDays: number; missingGraceHours: number; staleAlertHours: number; driverCheckLeadHours: number; driverCheckAlertHours: number };
+  settings: { bookThroughWheelbase: boolean; requireApproved: boolean; enforceMinAge: boolean; autoLink: boolean; importListings: boolean; instantBook: boolean; syncMinutes: number; calendarDays: number; missingGraceHours: number; staleAlertHours: number; driverCheckLeadHours: number; driverCheckAlertHours: number; featuredPlan?: string };
   /** True when the server holds a Wheelbase Partner API key. */
   apiConfigured: boolean;
   sync: { lastRunAt?: string; lastOkAt?: string; lastError?: 'not_set_up' | 'unreachable' | 'search_unreachable'; lastResult?: WheelbaseSyncResult; fleet?: { at: string; total: number; published: number; unpublished: { id: number; name: string; location?: string; days?: number }[] } | null } | null;

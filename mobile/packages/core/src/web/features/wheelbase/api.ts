@@ -50,6 +50,8 @@ export interface WbCarOptions {
   reviewsCount: number;
   pickup: { name: string; city: string; state: string; hours: Record<string, { closed: boolean; open: string | null; close: string | null }> | null } | null;
   unavailable: { start: string; end: string }[];
+  /** The Wheelbase plan staff show as CatoDrive Insurance; null when this car doesn't offer it. */
+  featuredPlanId?: string | null;
 }
 
 export interface WbQuote {
@@ -105,6 +107,15 @@ export function takenDays(ranges: { start: string; end: string }[]): Set<string>
 }
 
 /** The car's own lines and their tax; Wheelbase prices its default plan into a quote, and protection is chosen at checkout. */
+/** The protection line in the booking box: the featured plan under our name at its live Wheelbase price, else the cheapest plan. */
+export function protectionLine(o: WbCarOptions | undefined): { label: string; value: string; poweredBy: string | null } {
+  const plans = o?.insurance ?? [];
+  const featured = o?.featuredPlanId ? plans.find((p) => p.id === o.featuredPlanId) : undefined;
+  if (featured) return { label: 'CatoDrive Insurance', value: `${featured.pricePerDay.display}/day`, poweredBy: `Powered by Wheelbase · called ${featured.name} on their checkout` };
+  const cheapest = plans.reduce<WbMoney | null>((min, p) => (!min || p.pricePerDay.value < min.value ? p.pricePerDay : min), null);
+  return { label: 'Protection', value: cheapest ? `from ${cheapest.display}/day` : 'at checkout', poweredBy: null };
+}
+
 export function priceBeforeProtection(q: WbQuote): number {
   const carLines = q.line_items.filter((l) => l.type !== 'service' && l.amount.value > 0);
   return carLines.reduce((sum, l) => sum + l.amount.value + (l.tax_amount?.value ?? 0), 0) - q.totals.discount.value;

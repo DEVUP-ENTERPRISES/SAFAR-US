@@ -50,6 +50,7 @@ interface SettingsDraft {
   staleAlertHours: string;
   driverCheckLeadHours: string;
   driverCheckAlertHours: string;
+  featuredPlan: string;
 }
 
 const draftFrom = (o: WheelbaseOverview): SettingsDraft => ({
@@ -66,6 +67,7 @@ const draftFrom = (o: WheelbaseOverview): SettingsDraft => ({
   staleAlertHours: String(o.settings.staleAlertHours),
   driverCheckLeadHours: String(o.settings.driverCheckLeadHours ?? 48),
   driverCheckAlertHours: String(o.settings.driverCheckAlertHours ?? 12),
+  featuredPlan: o.settings.featuredPlan ?? '',
 });
 
 export default function CarInsurancePage() {
@@ -451,6 +453,7 @@ function SettingsCard({ data }: { data: WheelbaseOverview }) {
           staleAlertHours: Number(draft.staleAlertHours),
           driverCheckLeadHours: Number(draft.driverCheckLeadHours),
           driverCheckAlertHours: Number(draft.driverCheckAlertHours),
+          featuredPlan: draft.featuredPlan.trim(),
         },
         reason: 'Car insurance settings',
       }),
@@ -498,6 +501,9 @@ function SettingsCard({ data }: { data: WheelbaseOverview }) {
           </Field>
           <Field label="Alert the team if not cleared by (hours before pickup)" hint="Fleet ops and the car’s runners are told to contact the guest. No more than the line before.">
             <Input type="number" min={1} max={168} value={draft.driverCheckAlertHours} onChange={(e) => setDraft((d) => ({ ...d, driverCheckAlertHours: e.target.value }))} />
+          </Field>
+          <Field label="Plan shown as CatoDrive Insurance" hint="The Wheelbase plan name, e.g. Auto Essential. Guests see its live price with “Powered by Wheelbase”. Empty: plans keep Wheelbase’s names.">
+            <Input maxLength={80} value={draft.featuredPlan} onChange={(e) => setDraft((d) => ({ ...d, featuredPlan: e.target.value }))} />
           </Field>
         </div>
         <p role="status" className={data.apiConfigured ? 'text-sm text-muted-foreground' : 'text-sm font-medium text-warning'}>

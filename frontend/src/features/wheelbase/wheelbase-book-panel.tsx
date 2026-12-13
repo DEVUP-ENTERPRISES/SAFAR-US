@@ -17,7 +17,7 @@ import { accountApi } from '@/features/account/api';
 import { ContactStep } from '@/features/account/booking-readiness';
 import { eligibilityApi } from '@/features/account/eligibility-api';
 import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
-import { wheelbaseApi, takenDays, priceBeforeProtection, type TripChoice, type WbDeliveryAddress } from './api';
+import { wheelbaseApi, takenDays, priceBeforeProtection, protectionLine, type TripChoice, type WbDeliveryAddress } from './api';
 import { openCheckoutTab, goToCheckout } from './checkout-tab';
 import { wallDate } from '@/lib/utils/us-time';
 
@@ -75,7 +75,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDat
     ...(terms?.termsVersion ? { acceptedTermsVersion: terms.termsVersion } : {}),
   };
   // Protection is chosen once, at Wheelbase's checkout, so it is left out of the price here.
-  const cheapestPlan = (options.data?.insurance ?? []).reduce<{ value: number; display: string } | null>((min, o) => (!min || o.pricePerDay.value < min.value ? o.pricePerDay : min), null);
+  const protection = protectionLine(options.data);
   const ready = DAY.test(choice.start) && DAY.test(choice.end) && choice.end > choice.start && !options.isLoading && (!deliver || !!deliveryTo);
   const taken = ready && [...blocked].some((d) => d >= choice.start && d < choice.end);
   const quote = useQuery({
@@ -240,9 +240,12 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDat
               <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{usd(carTax)}</span></div>
             )}
             {q.discount?.message && <p className="text-xs text-muted-foreground">{q.discount.message}</p>}
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Protection</span>
-              <span className="text-muted-foreground">{cheapestPlan ? `from ${cheapestPlan.display}/day` : 'at checkout'}</span>
+            <div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">{protection.label}</span>
+                <span className="tabular-nums text-muted-foreground">{protection.value}</span>
+              </div>
+              {protection.poweredBy && <p className="text-xs text-muted-foreground">{protection.poweredBy}</p>}
             </div>
             <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
               <span>Total before protection</span>

@@ -29,7 +29,7 @@ const emitted: { name: string; payload: unknown }[] = [];
 jest.mock('../../../shared/events/event-bus', () => ({ emit: (name: string, _id: string, payload: unknown) => emitted.push({ name, payload }) }));
 
 import { WheelbaseApiError, type WbBooking } from '../infrastructure/wheelbase-api.client';
-import { wheelbaseBookingService, pickupHours, refundedCents, revenueCents, moneyEntries, forgetCarOptions } from './wheelbase-booking.service';
+import { wheelbaseBookingService, pickupHours, refundedCents, revenueCents, moneyEntries, forgetCarOptions, featuredPlanId } from './wheelbase-booking.service';
 import { WheelbaseSyncStateModel } from '../infrastructure/wheelbase-sync-state.model';
 import { WheelbaseReservationModel } from '../infrastructure/wheelbase-reservation.model';
 import { AvailabilityModel } from '../../availability/infrastructure/availability.model';
@@ -576,6 +576,7 @@ describe('what Wheelbase offers on a car', () => {
 
     const o = await wheelbaseBookingService.options('car-1');
     expect(o.insurance.map((i) => i.name)).toEqual(['Roamly Rental Shield', 'Auto Basic']);
+    expect(o.featuredPlanId).toBeNull();
     expect(o).toMatchObject({
       delivery: { unit: 'mile', tiers: [{ upTo: 5 }] },
       prices: { week: { display: '$560.00' } },
@@ -593,6 +594,18 @@ describe('what Wheelbase offers on a car', () => {
     expect(api.quote).toHaveBeenCalledWith(expect.objectContaining({ delivery: { address: { ...delivery.address, country: 'US' } } }));
     await wheelbaseBookingService.book(guestId, { ...trip, delivery });
     expect(api.createBooking.mock.calls[0][0]).toMatchObject({ delivery: { address: { zip: '75201', country: 'US' } } });
+  });
+});
+
+describe('the plan shown as CatoDrive Protection', () => {
+  const plans = [{ id: 'b0', name: 'Roamly Rental Shield' }, { id: 'b3', name: 'Auto Essential' }];
+  it('is the Wheelbase plan staff named, ignoring case and spaces', () => {
+    expect(featuredPlanId(plans, ' auto essential ')).toBe('b3');
+  });
+  it('is none when the name is empty or this car has no such plan', () => {
+    expect(featuredPlanId(plans, '')).toBeNull();
+    expect(featuredPlanId(plans, undefined)).toBeNull();
+    expect(featuredPlanId(plans, 'Auto Premier')).toBeNull();
   });
 });
 
