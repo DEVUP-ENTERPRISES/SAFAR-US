@@ -23,6 +23,7 @@ const ENTRIES = [
   'lib/api/client.ts',
   'lib/api/types.ts',
   'lib/utils/format.ts',
+  'lib/utils/us-time.ts',
   'lib/utils/safe-message.ts',
   'lib/data/countries.ts',
   'lib/data/us-states.ts',

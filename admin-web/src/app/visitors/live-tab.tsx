@@ -8,6 +8,7 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { TabIntro } from '@/features/admin/components/page-tabs';
 import { StatTile } from '@/components/ui/stat-tile';
 import { adminApi, type TrafficSource } from '@/features/admin/api';
+import { clockTime } from '@/lib/utils/us-time';
 
 const SOURCE_LABEL: Record<TrafficSource, string> = {
   direct: 'Direct',
@@ -137,7 +138,7 @@ export function LiveTrafficPage() {
                             {[r.city, r.country].filter(Boolean).join(', ') || '—'}
                           </td>
                           <td className="px-3 py-2 capitalize text-muted-foreground">{r.device}</td>
-                          <td className="px-3 py-2 text-muted-foreground">{new Date(r.at).toLocaleTimeString()}</td>
+                          <td className="px-3 py-2 text-muted-foreground">{clockTime(r.at)}</td>
                         </tr>
                       ))}
                     </tbody>

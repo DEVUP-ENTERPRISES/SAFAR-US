@@ -8,6 +8,7 @@ import { DataTable, type Column } from '@/features/admin/components/data-table';
 import { useAdminList } from '@/features/admin/hooks/use-admin-list';
 import { adminApi } from '@/features/admin/api';
 import { PageHeader } from '@/components/ui/page-header';
+import { tripTime } from '@/lib/utils/us-time';
 
 export default function AdminAuditPage() {
   const [actor, setActor] = useState(() => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('actor') ?? ''));
@@ -15,7 +16,7 @@ export default function AdminAuditPage() {
   const list = useAdminList<any>('/admin/audit-logs', { actorId: actor || undefined });
 
   const columns: Column<any>[] = [
-    { header: 'When', cell: (a) => <span className="text-xs">{new Date(a.at ?? a.createdAt).toLocaleString()}</span> },
+    { header: 'When', cell: (a) => <span className="text-xs">{tripTime(a.at ?? a.createdAt)}</span> },
     { header: 'Who', cell: (a) => <div><p className="text-sm font-medium">{a.actor?.name ?? 'Unknown'}</p><p className="text-xs text-muted-foreground">{(a.actorRoles ?? []).join(', ')}</p></div> },
     { header: 'Action', cell: (a) => <Badge tone="muted">{a.action}</Badge> },
     { header: 'On', cell: (a) => <span className="text-xs text-muted-foreground">{a.resourceType}{a.resourceId ? `:${String(a.resourceId).slice(0, 8)}` : ''}</span> },

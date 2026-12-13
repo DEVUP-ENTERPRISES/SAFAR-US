@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api/types';
 import { formatMoney } from '@/lib/utils/format';
 import { bookingApi } from '../api';
 import type { Booking } from '../types';
+import { isoToWall, tripTime, wallToIso } from '@/lib/utils/us-time';
 
 /**
  * Pick a new return time, see the exact added charge (and why it cannot be done,
@@ -18,7 +19,7 @@ export function ExtendTrip({ booking, onDone }: { booking: Pick<Booking, '_id' |
   const confirm = useConfirm();
   const qc = useQueryClient();
   const [newEnd, setNewEnd] = useState('');
-  const newEndIso = newEnd ? new Date(newEnd).toISOString() : '';
+  const newEndIso = newEnd ? wallToIso(newEnd) : '';
 
   // Live cost and availability, so nothing is captured before the guest has seen it.
   const preview = useQuery({
@@ -45,7 +46,7 @@ export function ExtendTrip({ booking, onDone }: { booking: Pick<Booking, '_id' |
     <div className="flex flex-wrap items-end gap-2">
       <div className="flex-1">
         <label className="mb-1 block text-xs font-medium text-muted-foreground">New end date/time</label>
-        <Input type="datetime-local" value={newEnd} min={booking.period.end.slice(0, 16)} onChange={(e) => setNewEnd(e.target.value)} />
+        <Input type="datetime-local" value={newEnd} min={isoToWall(booking.period.end)} onChange={(e) => setNewEnd(e.target.value)} />
       </div>
       <Button
         size="sm"
@@ -57,7 +58,7 @@ export function ExtendTrip({ booking, onDone }: { booking: Pick<Booking, '_id' |
             title: 'Extend this trip?',
             description: (
               <span>
-                Extending to {new Date(p.newEnd).toLocaleString()} adds <b>{formatMoney(p.extraCost)}</b>, charged now.
+                Extending to {tripTime(p.newEnd)} adds <b>{formatMoney(p.extraCost)}</b>, charged now.
                 {p.lateCharge && (
                   <> You are past your return time, so a late fee of <b>{formatMoney(p.lateCharge)}</b> for {p.lateHours} started hour{p.lateHours === 1 ? '' : 's'} is also charged.</>
                 )}

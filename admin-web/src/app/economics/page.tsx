@@ -16,6 +16,7 @@ import { PayoutsTab } from './payouts-tab';
 import { RulesTab } from './rules-tab';
 import { ChecksTab } from './checks-tab';
 import { SafetyTab } from './safety-tab';
+import { tripTime } from '@/lib/utils/us-time';
 
 const TABS = [
   { key: 'fees', label: 'Fees & charges', about: 'What guests pay: the service fee, deposit, cancellations, charges after a trip and protection plans.' },
@@ -185,7 +186,7 @@ function Economics() {
                     {v.reason || (v.restoredFromVersion ? `Rolled back to v${v.restoredFromVersion}` : v.changedKeys.join(', ') || 'Update')}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(v.publishedAt || v.createdAt).toLocaleString()} · {v.actorId.slice(0, 8)}
+                    {tripTime(v.publishedAt || v.createdAt)} · {v.actorId.slice(0, 8)}
                   </p>
                 </div>
                 {isCurrent ? (

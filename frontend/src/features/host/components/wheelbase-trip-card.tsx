@@ -14,6 +14,7 @@ import { SectionLabel, RowGroup, Row } from '@/components/ui/rows';
 import { useToast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/types';
 import { hostWheelbaseApi, type HostTrip, type WheelbaseClaimStatus } from '../trips.api';
+import { US_TIME_ZONE, tripTime } from '@/lib/utils/us-time';
 
 const CLAIM_LABEL: Record<WheelbaseClaimStatus, string> = {
   reported: 'Reported, not filed in Wheelbase yet',
@@ -118,7 +119,7 @@ function Claim({ bookingId, reservationId, claim }: { bookingId: string; reserva
       {claim.wheelbaseClaimNumber && <p className="mt-1 text-sm">Wheelbase claim number <span className="font-semibold tabular-nums">{claim.wheelbaseClaimNumber}</span></p>}
       {claim.status === 'reported' && (
         <>
-          {claim.deadline && <p role="alert" className="mt-2 text-sm text-warning">File it in Wheelbase by {new Date(claim.deadline).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.</p>}
+          {claim.deadline && <p role="alert" className="mt-2 text-sm text-warning">File it in Wheelbase by {tripTime(claim.deadline)}.</p>}
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <Field label="Wheelbase claim number" className="min-w-0 flex-1">
               <Input value={number} onChange={(e) => setNumber(e.target.value)} maxLength={60} />
@@ -146,7 +147,7 @@ function ExtensionRequest({ bookingId, reservationId, end }: { bookingId: string
     },
     onError: (e) => toast({ tone: 'error', title: errText(e, 'That didn’t go through. Please try again.') }),
   });
-  const until = new Date(end).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const until = new Date(end).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric' });
   const onDecline = async () => {
     const { ok, reason } = await confirm({ title: 'Decline the extension?', description: `The guest keeps their original return date.`, confirmLabel: 'Decline', tone: 'destructive', reason: { label: 'Note for the guest (optional)', placeholder: 'e.g. The car is booked right after' } });
     if (ok) decide.mutate({ action: 'decline', note: reason || undefined });

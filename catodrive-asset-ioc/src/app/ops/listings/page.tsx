@@ -15,13 +15,14 @@ import { cn } from '@/lib/utils/cn';
 import { useMyVehicles } from '@/features/vehicles/hooks';
 import { hostTripsApi } from '@/features/host/trips.api';
 import { partnerManageApi } from '@/features/asset-partners/manage-api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 const manage = partnerManageApi('/ioc');
 
 type TripStatus = '' | 'on_trip' | 'available';
 
 const short = (d: string) =>
-  new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  new Date(d).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, day: 'numeric', month: 'short' });
 
 export default function HostListingsPage() {
   const vehicles = useMyVehicles(true);

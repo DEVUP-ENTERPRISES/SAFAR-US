@@ -6,6 +6,7 @@ import { Loader2, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
 import { ApiError } from '@/lib/api/types';
+import { usTime, zoneLabel } from '@/lib/utils/us-time';
 
 const errorText = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
 
@@ -129,7 +130,7 @@ export function TimedViewer({ title, subtitle, seconds, items, load, onClose }: 
     };
   }, []);
 
-  const clock = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  const clock = `${usTime(now, { hour: 'numeric', minute: '2-digit', second: '2-digit' })} ${zoneLabel(now)}`;
   const mm = Math.floor(left / 60);
   const ss = String(left % 60).padStart(2, '0');
 

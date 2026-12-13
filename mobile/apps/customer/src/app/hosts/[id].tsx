@@ -7,6 +7,7 @@ import { useHostPublicProfile, joinedLabel, responseTimeLabel } from '@catodrive
 import { hostApi } from '@catodrive/core/web/features/hosts/api';
 import { reviewsApi } from '@catodrive/core/web/features/reviews/api';
 import { VehicleCard } from '@/features/vehicles/VehicleCard';
+import { US_TIME_ZONE } from '@catodrive/core/web/lib/utils/us-time';
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -66,7 +67,7 @@ export default function HostProfileScreen() {
                 <View style={{ flexDirection: 'row', gap: 2 }}>
                   {Array.from({ length: 5 }).map((_, i) => <Star key={i} size={14} color={i < Math.round(r.rating) ? '#f59e0b' : c.border} fill={i < Math.round(r.rating) ? '#f59e0b' : 'transparent'} />)}
                 </View>
-                <Text variant="caption" tone="muted">{new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</Text>
+                <Text variant="caption" tone="muted">{new Date(r.createdAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', year: 'numeric' })}</Text>
               </View>
               {r.comment ? <Text style={{ marginTop: space.sm }}>{r.comment}</Text> : null}
             </Card>

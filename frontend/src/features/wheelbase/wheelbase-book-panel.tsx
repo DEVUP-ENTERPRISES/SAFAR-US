@@ -19,6 +19,7 @@ import { eligibilityApi } from '@/features/account/eligibility-api';
 import { WatchDatesButton } from '@/features/favorites/watch-dates-button';
 import { wheelbaseApi, takenDays, priceBeforeProtection, type TripChoice, type WbDeliveryAddress } from './api';
 import { openCheckoutTab, goToCheckout } from './checkout-tab';
+import { wallDate } from '@/lib/utils/us-time';
 
 const day = (iso: string) => (iso ? iso.slice(0, 10) : '');
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -59,7 +60,7 @@ export function WheelbaseBookPanel({ vehicleId, advanceNoticeHours, dates, onDat
   const platform = usePlatformConfig();
   const open = bookingsOpen(platform.data);
   const terms = platform.data?.legal;
-  const earliest = new Date(Date.now() + leadMinutes(platform.data, advanceNoticeHours) * 60_000);
+  const earliest = wallDate(Date.now() + leadMinutes(platform.data, advanceNoticeHours) * 60_000);
 
   const options = useQuery({ queryKey: ['wb-options', vehicleId], queryFn: () => wheelbaseApi.options(vehicleId), staleTime: 10 * 60_000 });
   const blocked = useMemo(() => takenDays(options.data?.unavailable ?? []), [options.data]);

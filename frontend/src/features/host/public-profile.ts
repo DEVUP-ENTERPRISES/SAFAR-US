@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { hostApi } from './api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 export function useHostPublicProfile(hostId?: string) {
   return useQuery({
@@ -12,7 +13,7 @@ export function useHostPublicProfile(hostId?: string) {
 
 /** "Joined May 2026" - month precision; the exact day is nobody's business. */
 export function joinedLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'long', year: 'numeric' });
 }
 
 /** "12 min" / "about 3 hours" / "about 2 days" - a human sense of the wait. */

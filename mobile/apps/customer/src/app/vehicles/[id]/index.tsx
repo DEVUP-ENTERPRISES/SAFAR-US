@@ -27,6 +27,7 @@ import { VehicleCalendar } from '@/features/vehicles/VehicleCalendar';
 import { ReviewsBlock } from '@/features/vehicles/ReviewsBlock';
 import { SimilarCars } from '@/features/vehicles/SimilarCars';
 import { WishlistButton } from '@/features/favorites/WishlistButton';
+import { wallToIso, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
 
 function Spec({ icon: Icon, label }: { icon: React.ComponentType<{ size?: number; color?: string }>; label: string }) {
   const { c } = useTheme();
@@ -278,7 +279,7 @@ export default function VehicleScreen() {
           </View>
 
           <ReviewsBlock vehicle={v} />
-          <SimilarCars vehicleId={v._id} start={choices.start ? new Date(choices.start).toISOString() : undefined} end={choices.end ? new Date(choices.end).toISOString() : undefined} />
+          <SimilarCars vehicleId={v._id} start={choices.start ? wallToIso(choices.start, zoneForState(v.location?.state)) : undefined} end={choices.end ? wallToIso(choices.end, zoneForState(v.location?.state)) : undefined} />
         </View>
       </Screen>
 

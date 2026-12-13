@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { AngleGuide, FrameCorners, hasOutline } from './angle-guide';
 import { ShotDiagram } from './shot-diagram';
 import { safeMessage } from '@/lib/utils/safe-message';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 /** What is burned into every photo and shown live in the viewfinder. */
 export interface PhotoStamp {
@@ -49,7 +50,8 @@ type CameraError = 'denied' | 'no_camera' | 'failed';
 const JPEG_QUALITY = 0.9;
 
 // Explicit fields: dateStyle/timeStyle cannot be combined with timeZoneName and throw at load time.
-const whenFormat = new Intl.DateTimeFormat(undefined, {
+const whenFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: US_TIME_ZONE,
   year: 'numeric', month: 'short', day: 'numeric',
   hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
 });

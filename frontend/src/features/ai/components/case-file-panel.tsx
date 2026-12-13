@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { aiApi } from '@/features/ai/api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 /**
  * The claim case file, for the adjuster.
@@ -63,7 +64,7 @@ export function CaseFilePanel({ claimId }: { claimId: string }) {
                   {q.data.file.timeline.map((t, i) => (
                     <li key={i} className="flex gap-3 text-sm">
                       <span className="numeric shrink-0 text-muted-foreground">
-                        {t.at ? new Date(t.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '-'}
+                        {t.at ? new Date(t.at).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', day: 'numeric' }) : '-'}
                       </span>
                       <span>{t.what}</span>
                     </li>

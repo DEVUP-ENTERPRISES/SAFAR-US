@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/types';
 import { TimedViewer } from '@/components/secure/timed-viewer';
 import { guestPhotoApi, type TimedView } from '@/features/trips/guest-photo-api';
+import { tripTime } from '@/lib/utils/us-time';
 
 const errorText = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
 
@@ -48,7 +49,7 @@ export function GuestIdentityCard({ bookingId }: { bookingId: string }) {
   });
 
   if (!s || s.started) return null;
-  const opensAt = new Date(s.opensAt).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const opensAt = tripTime(s.opensAt);
 
   return (
     <div className="mt-6 space-y-4 rounded-lg border border-border bg-card p-5">

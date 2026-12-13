@@ -6,6 +6,7 @@ import { Badge, BottomSheet, Button, Card, Input, Text, space, useTheme, useToas
 import { TimedViewer } from '@catodrive/core';
 import { guestPhotoApi, type TimedView } from '@catodrive/core/web/features/trips/guest-photo-api';
 import { ApiError } from '@catodrive/core/web/lib/api/types';
+import { tripTime } from '@catodrive/core/web/lib/utils/us-time';
 
 const errorText = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
 
@@ -37,7 +38,7 @@ export function GuestIdentityCard({ bookingId }: { bookingId: string }) {
   });
 
   if (!s || s.started) return null;
-  const opensAt = new Date(s.opensAt).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const opensAt = tripTime(s.opensAt);
 
   return (
     <Card>

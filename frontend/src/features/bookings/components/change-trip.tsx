@@ -21,14 +21,11 @@ import { CANCEL_REASON_LABEL, EXCEPTION_REASON_LABEL } from '../status';
 import type { Booking, CancelReasonCode, ChangeOptions, ExceptionReasonCode } from '../types';
 import { safeMessage } from '@/lib/utils/safe-message';
 import { PHOTO_ACCEPT } from '@/lib/upload-formats';
+import { clockTime, isoToWall, wallToIso } from '@/lib/utils/us-time';
 
 const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
-const toLocalInput = (iso: string) => {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-const timeOnly = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const toLocalInput = (iso: string) => isoToWall(iso);
+const timeOnly = (iso: string) => clockTime(iso);
 
 /** Which options lead for each reason; anything else still sits under "Other options". */
 export const RECOMMENDED: Record<CancelReasonCode, ('shift' | 'move' | 'switch')[]> = {
@@ -130,8 +127,8 @@ export function MoveDatesOption({ booking, onDone }: { booking: Booking; onDone:
   const confirm = useConfirm();
   const [start, setStart] = useState(() => toLocalInput(booking.period.start));
   const [end, setEnd] = useState(() => toLocalInput(booking.period.end));
-  const startIso = start ? new Date(start).toISOString() : '';
-  const endIso = end ? new Date(end).toISOString() : '';
+  const startIso = start ? wallToIso(start) : '';
+  const endIso = end ? wallToIso(end) : '';
   const changed = startIso !== new Date(booking.period.start).toISOString() || endIso !== new Date(booking.period.end).toISOString();
   const preview = useQuery({
     queryKey: ['move-preview', booking._id, startIso, endIso],

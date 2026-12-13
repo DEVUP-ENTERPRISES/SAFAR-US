@@ -21,6 +21,7 @@ import { formatClock, formatMoney, kmToMiles, perKmToPerMile } from '@catodrive/
 import { useCheckout } from '@/features/bookings/checkout-store';
 import { usePayments } from '@/features/payments/usePayments';
 import { VehicleCalendar } from '@/features/vehicles/VehicleCalendar';
+import { tripTime, zoneForState } from '@catodrive/core/web/lib/utils/us-time';
 import { TimeSheet } from '@/features/search/TimeSheet';
 import { safeMessage } from '@catodrive/core/web/lib/utils/safe-message';
 
@@ -69,7 +70,7 @@ function Checkout() {
 
   const lengthIssue = tripLengthIssue(choices.start, choices.end, v?.listing.minTripHours, v?.listing.maxTripHours);
   const ready = canQuote(choices) && !lengthIssue;
-  const input = useMemo(() => (v && ready ? bookingInput(id, { ...choices, protectionPlan: 'none' }, { instantBook: v.listing.instantBook, termsVersion: cfg?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance }) : null), [v, ready, id, choices, cfg?.legal?.termsVersion, ownInsurance]);
+  const input = useMemo(() => (v && ready ? bookingInput(id, { ...choices, protectionPlan: 'none' }, { instantBook: v.listing.instantBook, termsVersion: cfg?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance, timeZone: zoneForState(v.location?.state) }) : null), [v, ready, id, choices, cfg?.legal?.termsVersion, ownInsurance]);
   const quoteKey = input ? JSON.stringify({ ...input, useWallet: undefined, payWith: undefined, ownInsuranceConfirmed: undefined }) : '';
 
   useEffect(() => {
@@ -103,7 +104,8 @@ function Checkout() {
   const locations = (v.listing.deliveryLocations ?? []).filter((l) => l.enabled);
   const picked = locations.find((l) => l.id === choices.deliveryLocationId);
   const cancelTerms = describeCancellation(v.listing.cancellationPolicy, cfg);
-  const freeUntil = freeCancellationUntil(choices.start, cfg?.cancellation?.[v.listing.cancellationPolicy]?.fullBeforeHours);
+  const tz = zoneForState(v.location?.state);
+  const freeUntil = freeCancellationUntil(choices.start, cfg?.cancellation?.[v.listing.cancellationPolicy]?.fullBeforeHours, tz);
   const q = ready ? quote.data : undefined;
   const balance = wallet.data?.balance ?? 0;
   const needsCard = createBooking.error instanceof ApiError && (createBooking.error.code === 'PAYMENT_METHOD_REQUIRED' || createBooking.error.code === 'CARD_DECLINED');
@@ -332,7 +334,7 @@ function Checkout() {
               ) : null}
               {freeUntil ? (
                 <Text variant="caption" tone="success">
-                  Free cancellation until {freeUntil.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                  Free cancellation until {tripTime(freeUntil, tz)}
                 </Text>
               ) : null}
               {q.memberSavings && q.memberSavings.amount > 0 ? <Text variant="caption" tone="warning">PRO · You save {formatMoney(q.memberSavings)} on this trip</Text> : null}

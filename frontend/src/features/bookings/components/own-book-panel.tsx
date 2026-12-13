@@ -27,7 +27,8 @@ import type { Vehicle } from '@/features/vehicles/types';
 import { useQuote, useCreateBooking } from '../hooks';
 import { BookingHelp } from '@/features/contact/booking-help';
 import { saveDraft, takeDraft } from '../booking-draft';
-import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge, tripLengthIssue, type BookingChoices } from '../booking-selection';
+import { addDaysLocal, bookingInput, canQuote as canQuoteChoices, discountNudge, freeCancellationUntil, tripDays, tripLengthIssue, type BookingChoices } from '../booking-selection';
+import { tripTime, wallDate, zoneForState } from '@/lib/utils/us-time';
 import { HOLIDAY_SALE, holidaySaleActive, holidaySaleTimeLeft } from '@/features/promo/holiday-sale';
 
 const LANDING_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
@@ -97,7 +98,8 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const wallet = useQuery({ queryKey: ['wallet', 'balance'], queryFn: () => walletApi.balance(), enabled: status === 'authenticated' });
 
   const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
-  const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance });
+  const tz = zoneForState(v.location?.state);
+  const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: ownInsurance, timeZone: tz });
   const lengthIssue = tripLengthIssue(start, end, v.listing.minTripHours, v.listing.maxTripHours);
   const canQuote = canQuoteChoices(choices) && !lengthIssue;
   const draft = () => saveDraft({ vehicleId: id, start, end, addOnCodes, protectionPlan: 'none', payWithWallet, deliveryMode, deliveryAddress, flightNumber, terminal, arrivesAt, couponCode: appliedCoupon });
@@ -173,7 +175,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const activeDeliveryLocations = (v.listing.deliveryLocations ?? []).filter((l) => l.enabled);
   const cheapestDeliveryFee = activeDeliveryLocations.length ? Math.min(...activeDeliveryLocations.map((l) => l.fee)) : 0;
   const picked = activeDeliveryLocations.find((l) => l.id === deliveryLocationId);
-  const days = start && end ? Math.max(1, Math.ceil((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000)) : undefined;
+  const days = tripDays(start, end);
   const cancelTerms = describeCancellation(v.listing.cancellationPolicy, platformCfg.data);
   const signedIn = status === 'authenticated';
 
@@ -188,7 +190,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
         <TripDatesField
           start={start}
           end={end}
-          earliest={new Date(Date.now() + leadMinutes(platformCfg.data, v.listing?.advanceNoticeHours ?? 0) * 60_000)}
+          earliest={wallDate(Date.now() + leadMinutes(platformCfg.data, v.listing?.advanceNoticeHours ?? 0) * 60_000, tz)}
           onChange={pickDates}
         />
         <div className="p-3">
@@ -368,10 +370,10 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
             {(() => {
               const rule = platformCfg.data?.cancellation?.[v.listing.cancellationPolicy];
               if (!rule || !start) return null;
-              const deadline = new Date(new Date(start).getTime() - rule.fullBeforeHours * 3_600_000);
-              return deadline.getTime() > Date.now() ? (
+              const deadline = freeCancellationUntil(start, rule.fullBeforeHours, tz);
+              return deadline ? (
                 <p className="font-medium text-success">
-                  Free cancellation until {deadline.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                  Free cancellation until {tripTime(deadline, tz)}
                 </p>
               ) : null;
             })()}

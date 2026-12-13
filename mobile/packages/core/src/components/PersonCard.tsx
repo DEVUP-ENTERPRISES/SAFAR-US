@@ -1,8 +1,9 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Avatar, Badge, Card, Skeleton, Text, space, useTheme } from '@catodrive/ui';
 import { IDENTITY_LABEL, PERSON_KIND_LABEL, type PersonSummary } from '../web/features/people/types';
+import { US_TIME_ZONE } from '../web/lib/utils/us-time';
 
-const since = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : undefined);
+const since = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', year: 'numeric' }) : undefined);
 
 /** The app's version of the website's Person card: who is asking, their trust and history, contact only for CatoDrive staff. */
 export function PersonCard({ person, isLoading, isError, title = 'Who’s asking' }: { person?: PersonSummary; isLoading?: boolean; isError?: boolean; title?: string }) {

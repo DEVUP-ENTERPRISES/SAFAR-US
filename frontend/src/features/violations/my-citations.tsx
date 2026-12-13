@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/states';
 import { useToast } from '@/components/ui/toast';
 import { violationsApi } from './api';
+import { tripTime } from '@/lib/utils/us-time';
 
 
 const money = (c: number, cur = 'USD') =>
@@ -103,7 +104,7 @@ export function MyCitations() {
                     {v.issuedBy} · ref <span className="font-mono">{v.citationRef}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Occurred {new Date(v.occurredAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                    Occurred {tripTime(v.occurredAt)}
                   </p>
                   {v.description && <p className="mt-1 text-sm">{v.description}</p>}
                 </div>

@@ -19,6 +19,7 @@ import {
   teamApi, ABILITY_LABELS, CAPTAIN_ABILITIES as ALL, DEFAULT_CAPTAIN_ABILITIES as DEFAULTS, captainInviteValid,
   type Captain, type CaptainAbility, type AssignableVehicle,
 } from '@/features/host/team-api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 
 /**
@@ -162,12 +163,12 @@ function CaptainCard({
                 {c.lastActiveAt ? (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    active {new Date(c.lastActiveAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+                    active {new Date(c.lastActiveAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    invited {new Date(c.invitedAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+                    invited {new Date(c.invitedAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}
                   </span>
                 )}
               </p>

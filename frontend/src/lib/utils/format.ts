@@ -1,4 +1,10 @@
 import type { Money } from '@/lib/api/types';
+import { US_TIME_ZONE, zoneLabel } from './us-time';
+
+// A bare day or a zone-less picker value is already a wall-clock date: show it as written; real instants show in the US zone.
+const NAIVE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/;
+const asDate = (value: string | Date, tz: string): [Date, string] =>
+  typeof value === 'string' && NAIVE.test(value) ? [new Date(`${value.length === 10 ? `${value}T00:00` : value.slice(0, 16)}:00Z`), 'UTC'] : [typeof value === 'string' ? new Date(value) : value, tz];
 
 /** Backend money is integer minor units + ISO currency. Render as currency. */
 export function formatMoney(m: Money | undefined | null): string {
@@ -23,9 +29,10 @@ export function formatClock(t: string): string {
   return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 
-export function formatDate(value: string | Date): string {
-  const d = typeof value === 'string' ? new Date(value) : value;
-  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+/** "Dec 12, 2026", read in the car's (default US Central) zone, never the viewer's device zone. */
+export function formatDate(value: string | Date, tz: string = US_TIME_ZONE): string {
+  const [d, zone] = asDate(value, tz);
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: zone });
 }
 
 /**
@@ -37,13 +44,15 @@ export function formatDay(value: string | Date): string {
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
-export function formatDateTime(value: string | Date): string {
-  const d = typeof value === 'string' ? new Date(value) : value;
-  return d.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+/** "Dec 12, 10:00 AM CST", labelled so nobody reads it as their own local time. */
+export function formatDateTime(value: string | Date, tz: string = US_TIME_ZONE): string {
+  const [d, zone] = asDate(value, tz);
+  const text = d.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: zone });
+  return zone === 'UTC' ? text : `${text} ${zoneLabel(d, zone)}`;
 }
 
-export function formatDateRange(start: string | Date, end: string | Date): string {
-  return `${formatDate(start)} → ${formatDate(end)}`;
+export function formatDateRange(start: string | Date, end: string | Date, tz: string = US_TIME_ZONE): string {
+  return `${formatDate(start, tz)} → ${formatDate(end, tz)}`;
 }
 
 /** Stored fuel-type values are internal; a US audience reads "Gas", not "petrol". */

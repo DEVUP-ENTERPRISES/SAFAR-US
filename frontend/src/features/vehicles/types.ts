@@ -50,7 +50,7 @@ export interface Vehicle {
   addOns?: { code: string; label: string; priceType: 'per_trip' | 'per_day'; amount: number }[];
   tripRules?: string[];
   mileageLimit?: { perDayKm: number; overageFeePerKm: number };
-  location: { coordinates: [number, number]; address: string; city: string };
+  location: { coordinates: [number, number]; address: string; city: string; state?: string };
   listing: {
     title: string;
     description: string;

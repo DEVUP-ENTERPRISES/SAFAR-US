@@ -9,6 +9,7 @@ import { hostTripsApi } from '@catodrive/core/web/features/host/trips.api';
 import { useMyVehicles } from '@catodrive/core/web/features/vehicles/hooks';
 import type { Vehicle } from '@catodrive/core/web/features/vehicles/types';
 import { formatMoney } from '@catodrive/core/web/lib/utils/format';
+import { US_TIME_ZONE } from '@catodrive/core/web/lib/utils/us-time';
 
 type TripStatus = '' | 'on_trip' | 'available';
 const TRIP_FILTERS: { value: TripStatus; label: string }[] = [
@@ -22,7 +23,7 @@ const LISTING_FILTERS = [
   { value: 'unlisted', label: 'Unlisted' },
   { value: 'draft', label: 'Draft' },
 ];
-const short = (d: string) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const short = (d: string) => new Date(d).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, day: 'numeric', month: 'short' });
 
 /** The website's /host/listings: every car with search, trip and listing filters, and what each is doing now. */
 export default function HostListingsScreen() {

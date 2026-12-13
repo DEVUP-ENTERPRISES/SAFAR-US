@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { PageHeader } from '@/components/ui/page-header';
 import { kbApi } from '@/features/kb/api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 /**
  * Legal documents, served out of the knowledge base.
@@ -76,7 +77,7 @@ export default function LegalPage() {
                       {a.summary && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{a.summary}</p>}
                       {a.publishedAt && (
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Updated {new Date(a.publishedAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+                          Updated {new Date(a.publishedAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}
                         </p>
                       )}
                     </div>

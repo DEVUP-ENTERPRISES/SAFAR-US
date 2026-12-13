@@ -4,8 +4,9 @@ import { Car, CheckCircle2, Clock, KeyRound, MapPin, Send } from 'lucide-react-n
 import { Button, Skeleton, Text, radius, space, useTheme, useToast } from '@catodrive/ui';
 import { tripApi, type ApproachLeg } from '../web/features/trips/api';
 import { SecureImage } from './SecureImage';
+import { clockTime } from '../web/lib/utils/us-time';
 
-const clock = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : null);
+const clock = (iso?: string) => (iso ? clockTime(iso) : null);
 
 /** The website's approach strip: who has set off, who has arrived, and how to find the car. */
 export function ApproachStrip({ bookingId, role }: { bookingId: string; role: 'guest' | 'host' }) {

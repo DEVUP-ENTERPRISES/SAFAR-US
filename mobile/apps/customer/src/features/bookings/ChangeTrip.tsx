@@ -13,14 +13,11 @@ import { ApiError } from '@catodrive/core/web/lib/api/types';
 import { formatDateTime, formatMoney } from '@catodrive/core/web/lib/utils/format';
 import { DateTimeSheet } from './DateTimeSheet';
 import { safeMessage } from '@catodrive/core/web/lib/utils/safe-message';
+import { clockTime, isoToWall, wallDate, wallToIso } from '@catodrive/core/web/lib/utils/us-time';
 
 const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
-const pad = (n: number) => String(n).padStart(2, '0');
-const toLocal = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-const timeOnly = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const toLocal = (iso: string) => isoToWall(iso);
+const timeOnly = (iso: string) => clockTime(iso);
 
 /** Which options lead for each reason; the rest sit under "Other options". */
 const RECOMMENDED: Record<CancelReasonCode, ('shift' | 'move' | 'switch')[]> = {
@@ -72,7 +69,7 @@ export function UndoBanner({ endsAt, onExpire }: { endsAt: string; onExpire: () 
     <View accessibilityRole="summary" style={[styles.banner, { backgroundColor: c.successSoft, borderColor: c.success }]}>
       <ShieldCheck size={20} color={c.success} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="label">Free cancellation for {m}:{pad(s)}</Text>
+        <Text variant="label">Free cancellation for {m}:{String(s).padStart(2, '0')}</Text>
         <Text variant="caption" tone="muted">You just booked, so you can still cancel for a full refund.</Text>
       </View>
     </View>
@@ -113,8 +110,8 @@ export function MoveDatesOption({ booking, onDone }: { booking: Booking; onDone:
   const [start, setStart] = useState(() => toLocal(booking.period.start));
   const [end, setEnd] = useState(() => toLocal(booking.period.end));
   const [picking, setPicking] = useState<'start' | 'end' | null>(null);
-  const startIso = new Date(start).toISOString();
-  const endIso = new Date(end).toISOString();
+  const startIso = wallToIso(start);
+  const endIso = wallToIso(end);
   const changed = startIso !== new Date(booking.period.start).toISOString() || endIso !== new Date(booking.period.end).toISOString();
   const preview = useQuery({
     queryKey: ['move-preview', booking._id, startIso, endIso],
@@ -131,8 +128,8 @@ export function MoveDatesOption({ booking, onDone }: { booking: Booking; onDone:
     <Card>
       <Heading icon={<CalendarRange size={18} color={c.primary} />} title="Change your dates" subtitle="Keep this car on new dates. You can do this once per trip." />
       <View style={{ gap: space.sm }}>
-        <Button title={`Pickup: ${formatDateTime(new Date(start))}`} variant="outline" onPress={() => setPicking('start')} />
-        <Button title={`Return: ${formatDateTime(new Date(end))}`} variant="outline" onPress={() => setPicking('end')} />
+        <Button title={`Pickup: ${formatDateTime(startIso)}`} variant="outline" onPress={() => setPicking('start')} />
+        <Button title={`Return: ${formatDateTime(endIso)}`} variant="outline" onPress={() => setPicking('end')} />
         {changed && preview.isFetching ? <Skeleton height={20} /> : null}
         {changed && p && !p.available ? <Text variant="caption" tone="destructive">{p.reason}</Text> : null}
         {changed && p?.available ? (
@@ -161,7 +158,7 @@ export function MoveDatesOption({ booking, onDone }: { booking: Booking; onDone:
       <DateTimeSheet
         visible={picking !== null}
         title={picking === 'end' ? 'New return' : 'New pickup'}
-        earliest={picking === 'end' ? new Date(start) : new Date()}
+        earliest={picking === 'end' ? new Date(start) : wallDate(Date.now())}
         initial={picking === 'end' ? end : start}
         onClose={() => setPicking(null)}
         onPick={(local) => {

@@ -6,10 +6,11 @@ import { CarFront, Clock, LocateFixed, MapPin, Navigation } from 'lucide-react-n
 import { Badge, Card, Skeleton, Text, useTheme, space } from '@catodrive/ui';
 import { handoverApi } from '../web/features/ai/api';
 import { openExternal } from '../links';
+import { clockTime } from '../web/lib/utils/us-time';
 
 const mins = (s: number) => Math.max(1, Math.round(s / 60));
 const miles = (m: number) => (m / 1609.34).toFixed(1);
-const clockAt = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : null);
+const clockAt = (iso?: string) => (iso ? clockTime(iso) : null);
 const minutesUntil = (iso?: string) => (iso ? Math.round((new Date(iso).getTime() - Date.now()) / 60_000) : null);
 
 /**

@@ -17,6 +17,7 @@ import { bookingApi } from '@/features/bookings/api';
 import { tripApi } from '@/features/trips/api';
 import { usePlatformConfig } from '@/features/platform/config';
 import { formatMoney, formatDateTime } from '@/lib/utils/format';
+import { tripTime } from '@/lib/utils/us-time';
 
 /** What the guest should do or expect next, per status - the "what happens now" of each trip. */
 
@@ -132,7 +133,7 @@ function BookingsList() {
                             </span>
                             {p.fullRefundUntil && !p.isFullRefund && (
                               <span className="block text-xs text-muted-foreground">
-                                A full refund was available until {new Date(p.fullRefundUntil).toLocaleString()}.
+                                A full refund was available until {tripTime(p.fullRefundUntil)}.
                               </span>
                             )}
                             <span className="block text-xs text-muted-foreground">This cannot be undone — you would need to rebook.</span>

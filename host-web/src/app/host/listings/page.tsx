@@ -14,11 +14,12 @@ import { formatMoney, formatPlate } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 import { useMyVehicles } from '@/features/vehicles/hooks';
 import { hostTripsApi } from '@/features/host/trips.api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 type TripStatus = '' | 'on_trip' | 'available';
 
 const short = (d: string) =>
-  new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  new Date(d).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, day: 'numeric', month: 'short' });
 
 export default function HostListingsPage() {
   const vehicles = useMyVehicles(true);

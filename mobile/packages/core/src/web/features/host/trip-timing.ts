@@ -1,10 +1,10 @@
 // Generated from frontend/src/features/host/trip-timing.ts by mobile/tools/sync-web.js. Edit the web file, then run `npm run sync:api`.
 import type { HostTrip, TimelineStep } from './trips.api';
+import { US_TIME_ZONE, clockTime, relativeDay, tripTime } from '../../lib/utils/us-time';
 
 export type TripTimingTone = 'start' | 'end' | 'done' | 'live' | 'complete' | 'off' | 'warn';
 
-const time = (d: string) =>
-  new Date(d).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const time = (d: string) => clockTime(d);
 
 /**
  * The timing line is the point of a trip row: a host scanning their day needs to
@@ -27,7 +27,7 @@ export function tripTiming(t: HostTrip): { tone: TripTimingTone; label: string }
   const now = Date.now();
   const start = +new Date(t.period.start);
   const end = +new Date(t.period.end);
-  const day = (d: string) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const day = (d: string) => new Date(d).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', day: 'numeric' });
 
   if (t.status === 'completed') return { tone: 'complete', label: `Completed · ${day(t.period.end)}` };
   if (ENDED[t.status]) return { tone: 'off', label: ENDED[t.status] };
@@ -44,7 +44,7 @@ export function tripTiming(t: HostTrip): { tone: TripTimingTone; label: string }
   if (start > now && start - now < 24 * 3600_000) {
     return { tone: 'start', label: `Starting at ${time(t.period.start)}` };
   }
-  return { tone: 'live', label: `Starts ${new Date(t.period.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` };
+  return { tone: 'live', label: `Starts ${new Date(t.period.start).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', day: 'numeric' })}` };
 }
 
 /** The airport handover line: flight, terminal and landing time. */
@@ -53,7 +53,7 @@ export function flightLine(trip: HostTrip): string | null {
   if (d?.mode !== 'airport' || !d.flightNumber) return null;
   return `✈ ${d.flightNumber}${d.terminal ? ` · Terminal ${d.terminal}` : ''}${
     d.arrivesAt
-      ? ` · lands ${new Date(d.arrivesAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+      ? ` · lands ${tripTime(d.arrivesAt)}`
       : ''
   }`;
 }
@@ -66,13 +66,9 @@ export function nextHandoverLine(timeline?: TimelineStep[] | null): string | nul
 }
 
 export function dayLabel(d: Date): string {
-  const today = new Date();
-  const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
-  if (sameDay(d, today)) return 'TODAY';
-  if (sameDay(d, tomorrow)) return 'TOMORROW';
-  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+  const rel = relativeDay(d);
+  if (rel) return rel.toUpperCase();
+  return d.toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
 }
 
 /** Group trips under day headings (TODAY / TOMORROW / a date) like the app does. */

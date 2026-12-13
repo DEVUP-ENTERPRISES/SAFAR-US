@@ -5,6 +5,7 @@ import { Car, CheckCircle2, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils/cn';
 import type { ApproachState } from '@/features/trips/api';
+import { clockTime } from '@/lib/utils/us-time';
 
 const ACTION = 'inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-sm border border-border bg-background px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none';
 
@@ -16,7 +17,7 @@ const STEPS = [
 ] as const;
 
 const clock = (iso?: string) =>
-  iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : null;
+  iso ? clockTime(iso) : null;
 
 // Minutes left, ticking on the screen between server updates.
 function useMinutesLeft(etaIso?: string): number | null {

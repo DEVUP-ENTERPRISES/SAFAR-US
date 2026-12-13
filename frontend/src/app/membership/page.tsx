@@ -17,6 +17,7 @@ import { subscriptionApi, describeBenefits, type Plan } from '@/features/subscri
 import { ProBadge } from '@/features/subscriptions/member-ui';
 import { usePrograms, usePlatformConfig } from '@/features/platform/config';
 import { ProgramPaused } from '@/features/platform/program-paused';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 const money = (c: number) => `$${(c / 100).toFixed(c % 100 === 0 ? 0 : 2)}`;
 
@@ -110,7 +111,7 @@ function Membership() {
               </ul>
               <p className="mt-2 text-sm text-muted-foreground">
                 {money(active.pricePaidCents)}/month · renews{' '}
-                {new Date(active.renewsAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+                {new Date(active.renewsAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}
               </p>
             </div>
             <Button variant="outline" loading={cancel.isPending} onClick={onCancel}>
@@ -126,7 +127,7 @@ function Membership() {
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <p>
               Your membership is canceled but stays active until{' '}
-              {new Date(mine.data.renewsAt).toLocaleDateString('en-US', { dateStyle: 'medium' })} — you already paid
+              {new Date(mine.data.renewsAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })} — you already paid
               for it.
             </p>
           </CardContent>

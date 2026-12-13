@@ -11,6 +11,7 @@ import { useTrackingState } from '@/features/trips/hooks';
 import { useLocationStreaming } from '@/features/trips/location-streaming';
 import { handoverApi } from '@/features/ai/api';
 import { useQuery } from '@tanstack/react-query';
+import { clockTime } from '@/lib/utils/us-time';
 
 /**
  * Location, and why it is or is not on screen.
@@ -70,7 +71,7 @@ export function TrackingPanel({
                   ? 'You can see the trip status, not where the car is. Location comes back on shortly before the return so you can meet your guest.'
                   : 'Your host cannot see where you are. Location comes back on shortly before you return the car.'
                 : opensAt
-                  ? `Sharing starts around ${opensAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, close to the handover.`
+                  ? `Sharing starts around ${clockTime(opensAt)}, close to the handover.`
                   : 'Nothing is being shared for this trip.'}
             </p>
           </div>
@@ -132,7 +133,7 @@ export function TrackingPanel({
           <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
             {t.phase === 'approach' ? 'Stops when the trip starts, or at ' : 'Stops automatically at '}
-            {new Date(t.closesAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+            {clockTime(t.closesAt)}
             {t.phase === 'approach' ? ' at the latest.' : '.'}
           </p>
         )}

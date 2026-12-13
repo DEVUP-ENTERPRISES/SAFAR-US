@@ -2,13 +2,14 @@ import { Pressable, View } from 'react-native';
 import { Car, Clock, Mail, Trash2 } from 'lucide-react-native';
 import { Avatar, Badge, Button, Card, Text, space, useTheme } from '@catodrive/ui';
 import { ABILITY_LABELS, type AssignableVehicle, type Captain } from '@catodrive/core/web/features/host/team-api';
+import { US_TIME_ZONE } from '@catodrive/core/web/lib/utils/us-time';
 
 /** One Captain: status, contact, what they can do and which cars; pause or remove their access. */
 export function CaptainCard({ c, vehicles, busy, onToggle, onRemove }: { c: Captain; vehicles: AssignableVehicle[]; busy: boolean; onToggle: () => void; onRemove: () => void }) {
   const { c: t } = useTheme();
   const wholeFleet = c.vehicleIds.length === 0;
   const named = vehicles.filter((v) => c.vehicleIds.includes(v._id));
-  const when = (iso: string) => new Date(iso).toLocaleDateString('en-US', { dateStyle: 'medium' });
+  const when = (iso: string) => new Date(iso).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' });
   return (
     <Card>
       <View style={{ flexDirection: 'row', gap: space.md }}>

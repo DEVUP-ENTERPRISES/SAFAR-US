@@ -4,6 +4,7 @@ import { Badge, Card, Text, useTheme, space } from '@catodrive/ui';
 import { useTrackingState } from '../web/features/trips/hooks';
 import { useLocationStreaming } from '../location-streaming';
 import { ApproachStrip } from './ApproachStrip';
+import { clockTime } from '../web/lib/utils/us-time';
 
 /** Whether location is being shared on this trip right now, and why; streams this phone's position when it should. */
 export function TrackingCard({ bookingId, role }: { bookingId: string; role: 'guest' | 'host' }) {
@@ -28,7 +29,7 @@ export function TrackingCard({ bookingId, role }: { bookingId: string; role: 'gu
                   ? 'You can see the trip status, not where the car is. Location comes back on shortly before the return so you can meet your guest.'
                   : 'Your host cannot see where you are. Location comes back on shortly before you return the car.'
                 : opensAt
-                  ? `Sharing starts around ${opensAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, close to the handover.`
+                  ? `Sharing starts around ${clockTime(opensAt)}, close to the handover.`
                   : 'Nothing is being shared for this trip.'}
             </Text>
           </View>

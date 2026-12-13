@@ -25,6 +25,7 @@ import { useSearchBar, toIso } from '@/features/search/search-store';
 import { SORTS, FUELS, SEAT_OPTIONS, activeFilterCount, buildSearchParams, savedSearchInput, type SearchFilters } from '@/features/search/search-params';
 import { cn } from '@/lib/utils/cn';
 import type { SortKey } from '@/features/vehicles/types';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 
 /** A filter "pill" that opens a small popover, Turo-style. Closes on outside click. */
@@ -209,7 +210,7 @@ function SearchInner() {
   // Wait until mounted to format dates using the client's locale to avoid hydration mismatch errors
   const dateLabel =
     bothDates && mounted
-      ? `${new Date(startIso!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${new Date(endIso!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+      ? `${new Date(startIso!).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', day: 'numeric' })} – ${new Date(endIso!).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', day: 'numeric' })}`
       : bothDates
       ? ''
       : null;

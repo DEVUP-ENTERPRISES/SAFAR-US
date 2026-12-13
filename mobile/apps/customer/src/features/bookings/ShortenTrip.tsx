@@ -6,6 +6,7 @@ import { bookingApi } from '@catodrive/core/web/features/bookings/api';
 import type { Booking } from '@catodrive/core/web/features/bookings/types';
 import { ApiError } from '@catodrive/core/web/lib/api/types';
 import { formatDateTime, formatMoney } from '@catodrive/core/web/lib/utils/format';
+import { wallDate, wallToIso } from '@catodrive/core/web/lib/utils/us-time';
 import { DateTimeSheet } from './DateTimeSheet';
 
 /** End a paid trip earlier: preview the refund for the days given back, then confirm. */
@@ -17,12 +18,12 @@ export function ShortenTrip({ booking, onDone }: { booking: Pick<Booking, '_id' 
 
   const preview = useQuery({
     queryKey: ['shorten-preview', booking._id, shortEnd],
-    queryFn: () => bookingApi.shortenPreview(booking._id, new Date(shortEnd).toISOString()),
+    queryFn: () => bookingApi.shortenPreview(booking._id, wallToIso(shortEnd)),
     enabled: !!shortEnd,
     retry: false,
   });
   const shorten = useMutation({
-    mutationFn: () => bookingApi.shorten(booking._id, new Date(shortEnd).toISOString()),
+    mutationFn: () => bookingApi.shorten(booking._id, wallToIso(shortEnd)),
     onSuccess: () => {
       setShortEnd('');
       void qc.invalidateQueries({ queryKey: ['bookings'] });
@@ -34,7 +35,7 @@ export function ShortenTrip({ booking, onDone }: { booking: Pick<Booking, '_id' 
 
   return (
     <View style={{ gap: space.md }}>
-      <Button title={shortEnd ? `New end: ${formatDateTime(new Date(shortEnd))}` : 'Pick the new (earlier) end'} variant="outline" onPress={() => setPicking(true)} />
+      <Button title={shortEnd ? `New end: ${formatDateTime(wallToIso(shortEnd))}` : 'Pick the new (earlier) end'} variant="outline" onPress={() => setPicking(true)} />
       {shortEnd && preview.isFetching ? <Text variant="caption" tone="muted">Checking your refund…</Text> : null}
       {shortEnd && p && !p.available ? <Text variant="caption" tone="destructive">{p.reason}</Text> : null}
       {shortEnd && p?.available && p.refund ? <Text variant="caption">Refunds {formatMoney(p.refund)} for the days you give back.</Text> : null}
@@ -56,7 +57,7 @@ export function ShortenTrip({ booking, onDone }: { booking: Pick<Booking, '_id' 
       <DateTimeSheet
         visible={picking}
         title="New end date and time"
-        earliest={new Date(booking.period.start)}
+        earliest={wallDate(booking.period.start)}
         initial={shortEnd}
         onClose={() => setPicking(false)}
         onPick={(local) => {

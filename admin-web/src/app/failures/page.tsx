@@ -10,6 +10,7 @@ import { Chip } from '@/components/ui/chip';
 import { Card, CardContent } from '@/components/ui/card';
 import { DataTable, type Column } from '@/features/admin/components/data-table';
 import { adminApi } from '@/features/admin/api';
+import { clockTime, tripTime } from '@/lib/utils/us-time';
 
 const AREAS = [
   { v: '', l: 'All' },
@@ -31,7 +32,7 @@ export default function FailuresPage() {
   });
 
   const columns: Column<any>[] = [
-    { header: 'When', cell: (f) => <span className="whitespace-nowrap text-xs">{new Date(f.at).toLocaleString()}</span> },
+    { header: 'When', cell: (f) => <span className="whitespace-nowrap text-xs">{tripTime(f.at)}</span> },
     { header: 'Area', cell: (f) => <Badge tone="muted" className="capitalize">{f.area}</Badge> },
     { header: 'Result', cell: (f) => <Badge tone={f.status >= 500 ? 'destructive' : 'warning'}>{f.status} · {f.code}</Badge> },
     { header: 'What happened', cell: (f) => <span className="text-sm">{f.message}</span> },
@@ -75,7 +76,7 @@ export default function FailuresPage() {
                   <span className="text-2xl font-bold">{s.count}</span>
                 </div>
                 <p className="line-clamp-2 text-xs text-muted-foreground">{s.message}</p>
-                <p className="text-xs capitalize text-muted-foreground">{s.area} · last {new Date(s.lastAt).toLocaleTimeString()}</p>
+                <p className="text-xs capitalize text-muted-foreground">{s.area} · last {clockTime(s.lastAt)}</p>
               </CardContent>
             </Card>
           ))}

@@ -11,9 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils/cn';
 import { tripApi, type ApproachLeg } from '@/features/trips/api';
+import { clockTime } from '@/lib/utils/us-time';
 
 const clock = (iso?: string) =>
-  iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : null;
+  iso ? clockTime(iso) : null;
 
 /**
  * The approach: who has set off, who has arrived, and how to find the car.

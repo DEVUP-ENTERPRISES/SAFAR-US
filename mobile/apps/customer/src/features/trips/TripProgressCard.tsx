@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Button, Card, Text, useTheme, space } from '@catodrive/ui';
 import { TRIP_STAGE, TRIP_STEPS } from '@catodrive/core/web/features/bookings/status';
+import { tripTime } from '@catodrive/core/web/lib/utils/us-time';
 
 /** The trip, step by step, with the current step and the next one explained. */
 export function TripProgressCard({ status, pickupAt, onVerify }: { status: string; pickupAt: string; onVerify: () => void }) {
@@ -12,7 +13,7 @@ export function TripProgressCard({ status, pickupAt, onVerify }: { status: strin
   return (
     <Card>
       <Text variant="heading">Your trip, step by step</Text>
-      <Text variant="caption" tone="muted">Pickup {new Date(pickupAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text>
+      <Text variant="caption" tone="muted">Pickup {tripTime(pickupAt)}</Text>
       <View style={{ marginTop: space.md }}>
         {TRIP_STEPS.map((s, i) => {
           const done = i < stage;

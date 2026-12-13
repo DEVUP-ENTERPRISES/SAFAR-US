@@ -19,6 +19,7 @@ import { HandoverTimeline } from '@/features/host/HandoverTimeline';
 import { HostDepositCard } from '@/features/host/HostDepositCard';
 import { IncidentalsForm } from '@/features/host/IncidentalsForm';
 import { TripDocumentsHistory } from '@/features/host/TripDocumentsHistory';
+import { US_TIME_ZONE, clockTime } from '@catodrive/core/web/lib/utils/us-time';
 
 type Tab = 'details' | 'messages' | 'help';
 const TABS: { key: Tab; label: string }[] = [
@@ -27,7 +28,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'help', label: 'Help' },
 ];
 const miles = (v: number) => `${kmToMiles(v).toLocaleString()} miles`;
-const clock = (d: string) => new Date(d).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const clock = (d: string) => clockTime(d);
 
 /** The website's /host/trips/[bookingId]: accept a request, run the handover, end the trip, and everything after. */
 function HostTripDetail({ bookingId }: { bookingId: string }) {
@@ -222,7 +223,7 @@ function HostTripDetail({ bookingId }: { bookingId: string }) {
                   )
                 }
                 label={t.guest.name}
-                value={`${t.guest.tripCount} trips · Joined ${new Date(t.guest.joinedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`}
+                value={`${t.guest.tripCount} trips · Joined ${new Date(t.guest.joinedAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', year: 'numeric' })}`}
                 onPress={() => setTab('messages')}
                 right={<Star size={16} color={c.mutedForeground} />}
               />

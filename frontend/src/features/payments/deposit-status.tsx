@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/lib/utils/format';
 import { depositsApi } from './deposits-api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 
 /**
@@ -65,7 +66,7 @@ export function DepositStatus({ bookingId }: { bookingId: string }) {
               <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" />
                 {d.releasesAt
-                  ? `Released automatically on ${new Date(d.releasesAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}. Most banks clear it within a few days of that.`
+                  ? `Released automatically on ${new Date(d.releasesAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}. Most banks clear it within a few days of that.`
                   : 'Released after your trip ends and the damage window closes. Most banks clear it within a few days of that.'}
               </p>
             )}
@@ -78,7 +79,7 @@ export function DepositStatus({ bookingId }: { bookingId: string }) {
             <span className="text-muted-foreground">
               Nothing was taken
               {d.settledAt
-                ? ` - released ${new Date(d.settledAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}.`
+                ? ` - released ${new Date(d.settledAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}.`
                 : '.'}
             </span>
           </p>

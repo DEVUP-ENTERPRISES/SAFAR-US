@@ -1,5 +1,6 @@
 // Generated from frontend/src/features/search/search-store.ts by mobile/tools/sync-web.js. Edit the web file, then run `npm run sync:api`.
 import { create } from 'zustand';
+import { wallToIso } from '../../lib/utils/us-time';
 
 export interface SearchCenter {
   lat: number;
@@ -36,7 +37,7 @@ export const useSearchBar = create<SearchBarState>((set) => ({
 /** Combine a date + time into an ISO string, or undefined when no date. */
 export function toIso(date: string, time: string): string | undefined {
   if (!date) return undefined;
-  return new Date(`${date}T${time || '10:00'}`).toISOString();
+  return wallToIso(`${date}T${time || '10:00'}`);
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

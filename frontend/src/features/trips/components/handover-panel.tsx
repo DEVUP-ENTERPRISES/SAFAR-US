@@ -8,13 +8,14 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils/cn';
 import { handoverApi } from '@/features/ai/api';
+import { clockTime } from '@/lib/utils/us-time';
 
 const mins = (s: number) => Math.max(1, Math.round(s / 60));
 const miles = (m: number) => (m / 1609.34).toFixed(1);
 
 function clockAt(iso?: string) {
   if (!iso) return null;
-  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return clockTime(iso);
 }
 
 /** Minutes from now until `iso`; negative means it has passed. */

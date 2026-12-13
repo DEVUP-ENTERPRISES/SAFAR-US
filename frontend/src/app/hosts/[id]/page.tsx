@@ -13,6 +13,7 @@ import { Reveal } from '@/components/ui/reveal';
 import {
   useHostPublicProfile, HostAvatar, HostTrustSignals, joinedLabel,
 } from '@/features/host/components/host-profile-card';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 
 /**
@@ -144,7 +145,7 @@ export default function HostProfilePage() {
                       ))}
                     </span>
                     <span className="text-sm text-muted-foreground">
-                      {new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                      {new Date(r.createdAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', year: 'numeric' })}
                     </span>
                   </div>
                   {r.comment && <p className="mt-2 leading-relaxed">{r.comment}</p>}

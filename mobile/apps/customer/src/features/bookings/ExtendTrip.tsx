@@ -6,6 +6,7 @@ import { bookingApi } from '@catodrive/core/web/features/bookings/api';
 import type { Booking } from '@catodrive/core/web/features/bookings/types';
 import { ApiError } from '@catodrive/core/web/lib/api/types';
 import { formatDateTime, formatMoney } from '@catodrive/core/web/lib/utils/format';
+import { wallDate, wallToIso } from '@catodrive/core/web/lib/utils/us-time';
 import { DateTimeSheet } from './DateTimeSheet';
 
 /** Extend a trip: pick a later end, see availability and price (or a swap), confirm and pay. */
@@ -14,7 +15,7 @@ export function ExtendTrip({ booking, onDone }: { booking: Pick<Booking, '_id' |
   const qc = useQueryClient();
   const [picking, setPicking] = useState(false);
   const [newEnd, setNewEnd] = useState('');
-  const newEndIso = newEnd ? new Date(newEnd).toISOString() : '';
+  const newEndIso = newEnd ? wallToIso(newEnd) : '';
 
   const preview = useQuery({
     queryKey: ['extension-preview', booking._id, newEnd],
@@ -34,11 +35,11 @@ export function ExtendTrip({ booking, onDone }: { booking: Pick<Booking, '_id' |
   });
   const p = preview.data;
   const doable = !!p && !!p.extraCost && (p.available || !!p.swap?.possible);
-  const end = new Date(booking.period.end);
+  const end = wallDate(booking.period.end);
 
   return (
     <View style={{ gap: space.md }}>
-      <Button title={newEnd ? `New end: ${formatDateTime(new Date(newEnd))}` : 'Pick a new end date and time'} variant="outline" onPress={() => setPicking(true)} />
+      <Button title={newEnd ? `New end: ${formatDateTime(newEndIso)}` : 'Pick a new end date and time'} variant="outline" onPress={() => setPicking(true)} />
       {newEnd && preview.isFetching ? <Text variant="caption" tone="muted">Checking availability & price…</Text> : null}
       {newEnd && p && !p.available && !p.swap ? <Text variant="caption" tone="destructive">{p.reason}</Text> : null}
       {newEnd && p?.swap && p.extraCost ? <Text variant="caption" tone="warning">{p.reason} Adds {formatMoney(p.extraCost)}.</Text> : null}

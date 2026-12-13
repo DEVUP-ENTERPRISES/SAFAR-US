@@ -6,9 +6,10 @@ import { CheckCircle2, Eye, Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { connectSocket } from '@/lib/realtime/socket';
 import { tripApi } from '@/features/trips/api';
+import { tripTime } from '@/lib/utils/us-time';
 
 const time = (iso?: string) =>
-  iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  iso ? tripTime(iso) : '';
 
 /** The guest learns where they stand right after returning the car, instead of days later. */
 export function DamageCheckCard({ bookingId }: { bookingId: string }) {

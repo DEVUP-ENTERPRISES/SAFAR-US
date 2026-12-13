@@ -1,4 +1,5 @@
 import type { Booking } from '../bookings/types';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 const CLAIMABLE = new Set(['confirmed', 'paid', 'in_progress', 'completed', 'disputed']);
 
@@ -9,6 +10,6 @@ export function claimableTrips(bookings: Booking[] | undefined): Booking[] {
 
 /** "ABC123 · Oct 2 – Oct 5" */
 export function tripLabel(b: Pick<Booking, 'code' | 'period'>): string {
-  const d = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const d = (iso: string) => new Date(iso).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', day: 'numeric' });
   return `${b.code} · ${d(b.period.start)} – ${d(b.period.end)}`;
 }

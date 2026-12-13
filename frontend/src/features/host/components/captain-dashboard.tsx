@@ -16,17 +16,14 @@ import { ApiError } from '@/lib/api/types';
 import { cn } from '@/lib/utils/cn';
 import { captainApi, ABILITY_LABELS, type CaptainDashboard, type CaptainJob } from '@/features/host/team-api';
 import { formatPlate } from '@/lib/utils/format';
+import { US_TIME_ZONE, clockTime, relativeDay } from '@/lib/utils/us-time';
 
-const time = (d: string) => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-const day = (d: string) => new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const time = (d: string) => clockTime(d);
+const day = (d: string) => new Date(d).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric' });
 
-function dayLabel(d: string, now = new Date()): string {
-  const date = new Date(d);
-  const tomorrow = new Date(now);
-  tomorrow.setDate(now.getDate() + 1);
-  if (date.toDateString() === now.toDateString()) return 'Today';
-  if (date.toDateString() === tomorrow.toDateString()) return 'Tomorrow';
-  return day(d);
+function dayLabel(d: string): string {
+  const rel = relativeDay(d);
+  return rel === 'today' ? 'Today' : rel === 'tomorrow' ? 'Tomorrow' : day(d);
 }
 
 const LINK_BTN = {

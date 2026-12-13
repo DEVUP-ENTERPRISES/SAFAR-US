@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/types';
 import { legalApi } from '@/features/legal/api';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 export default function AssetPartnerAgreementPage() {
   const q = useQuery({ queryKey: ['public-partner-agreement'], queryFn: legalApi.partnerAgreement, retry: false, staleTime: 10 * 60_000 });
@@ -28,7 +29,7 @@ export default function AssetPartnerAgreementPage() {
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {q.data.title} · Version {q.data.version} · Published {new Date(q.data.publishedAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+            {q.data.title} · Version {q.data.version} · Published {new Date(q.data.publishedAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}
           </p>
           <div className="whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-5 text-sm leading-relaxed">{q.data.body}</div>
           <p className="text-xs text-muted-foreground">

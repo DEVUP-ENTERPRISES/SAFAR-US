@@ -25,7 +25,8 @@ import { WishlistButton } from '@/features/favorites/wishlist-button';
 import { ShareButton } from '@/features/vehicles/components/share-button';
 import { AvailabilityCalendar } from '@/features/vehicles/components/availability-calendar';
 import { PhotoLightbox } from '@/features/vehicles/components/photo-lightbox';
-import { useSearchBar, keepFuture, localStamp } from '@/features/search/search-store';
+import { useSearchBar, keepFuture } from '@/features/search/search-store';
+import { isoToWall, wallDate, zoneForState } from '@/lib/utils/us-time';
 import { reviewsApi } from '@/features/reviews/api';
 import { WheelbaseBookPanel, type TripDates } from '@/features/wheelbase/wheelbase-book-panel';
 import { OwnBookPanel } from '@/features/bookings/components/own-book-panel';
@@ -40,7 +41,7 @@ export default function VehicleDetailPage() {
   const platformCfg = usePlatformConfig();
   const bookings = bookingsOpen(platformCfg.data);
   /** The soonest pickup this car allows right now: the platform notice, raised by the car's own. */
-  const earliestPickup = () => new Date(Date.now() + leadMinutes(platformCfg.data, v?.listing?.advanceNoticeHours ?? 0) * 60_000);
+  const earliestPickup = () => wallDate(Date.now() + leadMinutes(platformCfg.data, v?.listing?.advanceNoticeHours ?? 0) * 60_000, zoneForState(v?.location?.state));
   const { track } = useRecentlyViewed();
 
   // Gallery selection - setter is used by the thumbnail grid; the value is not
@@ -108,7 +109,7 @@ export default function VehicleDetailPage() {
   const searched = useSearchBar();
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const asStamp = (x: string) => (/^\d{4}-\d{2}-\d{2}$/.test(x) ? `${x}T10:00` : localStamp(new Date(x)));
+    const asStamp = (x: string) => (/^\d{4}-\d{2}-\d{2}$/.test(x) ? `${x}T10:00` : isoToWall(x, zoneForState(v?.location?.state)));
     const s0 = q.get('start') ?? '';
     const e0 = q.get('end') ?? '';
     const fromLink = s0 && e0 && !isNaN(Date.parse(s0)) && !isNaN(Date.parse(e0));

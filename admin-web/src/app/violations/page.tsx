@@ -15,6 +15,7 @@ import { useToast } from '@/components/ui/toast';
 import { useAdminList } from '@/features/admin/hooks/use-admin-list';
 import { Pager } from '@/features/admin/components/data-table';
 import { adminApi, type Violation } from '@/features/admin/api';
+import { tripTime } from '@/lib/utils/us-time';
 
 const money = (c: number) => `$${(c / 100).toFixed(2)}`;
 
@@ -123,7 +124,7 @@ function Row({
             </p>
             {v.description && <p className="mt-0.5 text-sm text-muted-foreground">{v.description}</p>}
             <p className="mt-1 text-xs text-muted-foreground">
-              Occurred {new Date(v.occurredAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+              Occurred {tripTime(v.occurredAt)}
               {' · '}booking <span className="font-mono">{v.bookingId.slice(0, 8)}</span>
             </p>
           </div>

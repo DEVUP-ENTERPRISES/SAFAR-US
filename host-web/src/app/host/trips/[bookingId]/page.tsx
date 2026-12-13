@@ -35,6 +35,7 @@ import { WheelbaseTripCard } from '@/features/host/components/wheelbase-trip-car
 import { TripDocumentsHistory } from '@/features/host/components/trip-documents-history';
 import { GuestIdentityCard } from '@/features/host/components/guest-identity-card';
 import { START_ERRORS, TRIP_FINISHED, handoverGates, tripHeading } from '@/features/host/trip-handover';
+import { US_TIME_ZONE, clockTime } from '@/lib/utils/us-time';
 
 type Tab = 'details' | 'messages' | 'help';
 
@@ -288,14 +289,14 @@ export default function HostTripDetailPage() {
             <div>
               <p className="text-lg font-bold">{formatDate(t.period.start)}</p>
               <p className="text-sm text-muted-foreground">
-                {new Date(t.period.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                {clockTime(t.period.start)}
               </p>
             </div>
             <span className="text-muted-foreground">→</span>
             <div className="text-end">
               <p className="text-lg font-bold">{formatDate(t.period.end)}</p>
               <p className="text-sm text-muted-foreground">
-                {new Date(t.period.end).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                {clockTime(t.period.end)}
               </p>
             </div>
           </div>
@@ -337,7 +338,7 @@ export default function HostTripDetailPage() {
                   <span className="flex items-center gap-1">
                     <Star className="h-3 w-3 fill-foreground text-foreground" /> {t.guest.tripCount} trips
                   </span>
-                  <span>· Joined {new Date(t.guest.joinedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</span>
+                  <span>· Joined {new Date(t.guest.joinedAt).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, month: 'short', year: 'numeric' })}</span>
                 </span>
               }
               action={{ label: 'Contact guest', onClick: () => setTab('messages') }}

@@ -12,6 +12,7 @@ import { formatMoney } from '@/lib/utils/format';
 import { ApiError } from '@/lib/api/types';
 import { bookingApi } from '../api';
 import { INCIDENTAL_LABEL } from '../status';
+import { US_TIME_ZONE } from '@/lib/utils/us-time';
 
 export interface Incidental {
   _id: string;
@@ -93,7 +94,7 @@ export function IncidentalCharges({
                   </p>
                   {it.note && <p className="mt-0.5 text-sm text-muted-foreground">{it.note}</p>}
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {new Date(it.at).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+                    {new Date(it.at).toLocaleDateString('en-US', { timeZone: US_TIME_ZONE, dateStyle: 'medium' })}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
