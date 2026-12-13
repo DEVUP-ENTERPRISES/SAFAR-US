@@ -140,7 +140,7 @@ export const vehicleReviewService = {
       state: vehicle.pricing?.dailyPrice > 0 ? 'ok' : 'missing',
     });
     const wb = vehicle.wheelbase;
-    const checked = wb?.syncedAt ? ` · checked ${new Date(wb.syncedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : '';
+    const checked = wb?.syncedAt ? ` · checked ${new Date(wb.syncedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}` : '';
     checks.push({
       key: 'wheelbase',
       label: 'Wheelbase insurance',

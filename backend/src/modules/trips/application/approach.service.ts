@@ -316,6 +316,8 @@ export const approachService = {
         body: `Now expected around ${etaAt.toLocaleTimeString('en-US', {
           hour: 'numeric',
           minute: '2-digit',
+          timeZone: 'America/Chicago',
+          timeZoneName: 'short',
         })} — about ${Math.round(slipMinutes)} minutes later than before.`,
         deepLink: party === 'host' ? guestLink(bookingId) : hostLink(bookingId),
         data: { bookingId, party, etaAt },
