@@ -96,6 +96,8 @@ export interface ChargeRequest {
 export interface BookingDoc {
   _id: string;
   code: string;
+  /** The TURA- code a trip had before codes were renamed to CATODRIVE-. */
+  legacyCode?: string;
   guestId: string;
   hostId: string;
   vehicleId: string;
@@ -300,6 +302,7 @@ const schema = new Schema<BookingDoc>(
   {
     _id: { type: String, default: () => uuid() },
     code: { type: String, required: true },
+    legacyCode: String,
     guestId: { type: String, required: true },
     hostId: { type: String, required: true },
     vehicleId: { type: String, required: true },

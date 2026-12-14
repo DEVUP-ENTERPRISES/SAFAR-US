@@ -62,7 +62,7 @@ export default function AdminUsersPage() {
       ),
       confirmLabel: 'Suspend',
       tone: 'destructive',
-      reason: { label: 'Reason (recorded, the person is told it’s for safety or policy)', placeholder: 'e.g. Reported reckless driving on trip TURA-…', required: true },
+      reason: { label: 'Reason (recorded, the person is told it’s for safety or policy)', placeholder: 'e.g. Reported reckless driving on trip CATODRIVE-…', required: true },
     });
     if (ok) setUserStatus.mutate({ id: u._id, s: 'suspended', reason });
   };

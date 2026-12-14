@@ -1,4 +1,5 @@
 import { ClaimModel, type ClaimDoc } from '../infrastructure/claim.model';
+import { normalizeBookingCode } from '../../bookings/domain/booking-code';
 import { BookingModel } from '../../bookings/infrastructure/booking.model';
 import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
 import { TripModel, type TripPhoto } from '../../trips/infrastructure/trip.model';
@@ -102,7 +103,7 @@ export const claimCaseService = {
     const claim = await ClaimModel.findOne({ _id: claimId, deletedAt: null }).lean<ClaimDoc>();
     if (!claim) throw new NotFoundError('Claim');
     if (claim.bookingId) throw new ConflictError('This claim is already linked to a trip.', 'CLAIM_LINKED');
-    const booking = await BookingModel.findOne({ code: code.trim().toUpperCase() }).select('_id guestId hostId').lean<Pick<BookingLite, '_id' | 'guestId' | 'hostId'>>();
+    const booking = await BookingModel.findOne({ code: normalizeBookingCode(code) }).select('_id guestId hostId').lean<Pick<BookingLite, '_id' | 'guestId' | 'hostId'>>();
     if (!booking) throw new ValidationError('No booking has that code');
     const { HostModel } = await import('../../hosts/infrastructure/host.model');
     const host = await HostModel.findById(booking.hostId).select('userId').lean<{ userId: string }>();
