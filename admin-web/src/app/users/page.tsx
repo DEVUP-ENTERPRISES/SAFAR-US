@@ -98,7 +98,7 @@ export default function AdminUsersPage() {
   const columns: Column<any>[] = [
     { header: 'User', cell: (u) => (
       <div>
-        <p className="font-medium">{u.firstName ?? '—'} {u.lastName ?? ''}</p>
+        <Link href={adminPath(`users/${u._id}`)} className="font-medium text-primary hover:underline">{u.firstName || u.lastName ? `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim() : 'View profile'}</Link>
         <p className="text-xs text-muted-foreground">{u.email ?? u.phone ?? u._id.slice(0, 8)}</p>
       </div>
     ) },
@@ -127,7 +127,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="People & cars" title="Users" description="Every account on CatoDrive. Search for someone, then suspend or ban them if needed." />
+      <PageHeader eyebrow="People & cars" title="Users" description="Every account on CatoDrive. Click a name to see their full profile and setup." />
       <div className="flex flex-wrap items-center gap-3">
         <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or phone" aria-label="Search users" className="max-w-xs" />
         <div className="flex flex-wrap gap-2">

@@ -582,7 +582,7 @@ export const adminApi = {
     api.post(`/admin/verification/${userId}/${type}`, { result, provider: 'manual', notes }),
 
   users: (q: Q = {}) => api.get<any[]>('/admin/users', q),
-  user: (id: string) => api.get<any>(`/admin/users/${id}`),
+  user: (id: string) => api.get<AdminUserProfile>(`/admin/users/${encodeURIComponent(id)}`),
   setUserStatus: (id: string, status: string, reason: string, blockIdentity = false) =>
     api.post<{ status: string; cancelledBookings: string[]; flaggedBookings: string[]; inProgress: string[]; carsUnlisted: number; identityBlocked: string[] }>(`/admin/users/${id}/status`, { status, reason, blockIdentity }),
 
@@ -891,6 +891,25 @@ export interface ReferralStats {
 
 /** One booking for staff: trip, car, host and who booked it (identity summary only, photos open separately). */
 type AdminMoney = { amount: number; currency: string };
+
+export interface AdminUserProfile {
+  user: {
+    _id: string; email?: string; phone?: string; firstName?: string; lastName?: string; avatarUrl?: string; dateOfBirth?: string;
+    addresses: { id: string; label: string; line1?: string; city: string; state: string; zip: string; isDefault: boolean }[];
+    emergencyContacts: { id: string; name: string; phone: string; relation?: string }[];
+    roles: string[]; status: string; statusReason?: string; statusChangedAt?: string; warnings: { reason: string; at: string }[];
+    emailVerified: boolean; phoneVerified: boolean; mfaEnabled: boolean; timezone?: string; createdAt: string; updatedAt: string;
+  };
+  setup: { key: string; label: string; done: boolean; detail?: string; at?: string; optional?: boolean }[];
+  readiness: { eligible: boolean; blockers: { key: string; text: string }[] };
+  kyc: { status: string; level: string; provider?: string; submittedAt: string; decisionAt?: string; licenceExpiry?: string; rejectionReason?: string; verifiedName?: string } | null;
+  cards: { brand: string; last4: string; expMonth: number; expYear: number; isDefault: boolean; addedAt: string }[];
+  documents: { id: string; category: string; forVehicle: boolean; status?: string; reason?: string; expiresAt?: string; addedAt: string }[];
+  host: { id: string; displayName: string; hostType: string; verificationStatus: string; totalTrips: number; ratingAvg: number; ratingCount: number; vehicles: number; createdAt: string; taxId?: string; payouts: string } | null;
+  bookings: { _id: string; code: string; status: string; period: { start: string; end: string }; total?: { amount: number; currency: string }; createdAt: string }[];
+  activity: { _id: string; action: string; resourceType?: string; resourceId?: string; status: number; at: string }[];
+  riskFlags: string[];
+}
 
 export interface AdminChargeRequest {
   _id: string;
