@@ -88,6 +88,10 @@ export interface DeliveryRequest {
   lng?: number;
   /** Which of the host's configured delivery locations this is. */
   locationId?: string;
+  /** Custom delivery: where we collect the car after the trip; unset means the delivery address. */
+  returnAddress?: string;
+  returnLat?: number;
+  returnLng?: number;
 }
 
 export interface IPricingContract {

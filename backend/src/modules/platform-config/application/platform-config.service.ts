@@ -242,7 +242,7 @@ export class PlatformConfigService {
         reportingWindowDays: 90, disputeWindowDays: 7, adminFeeCents: 1500, requireEvidence: true,
         ...(doc.violations ?? {}),
       },
-      reviews: { blindWindowDays: 14, ...(doc.reviews ?? {}) },
+      reviews: { blindWindowDays: 14, requiredBeforeNextBooking: true, ...(doc.reviews ?? {}) },
       hostStaff: { inviteValidDays: 7, ...(doc.hostStaff ?? {}) },
       claims: { filingWindowHours: 72, requireEvidence: true, respondWindowHours: 72, ...(doc.claims ?? {}) },
       rebookingProtection: {

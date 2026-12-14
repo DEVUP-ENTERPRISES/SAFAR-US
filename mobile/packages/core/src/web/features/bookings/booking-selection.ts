@@ -13,6 +13,8 @@ export interface BookingChoices {
   deliveryMode: DeliveryMode | '';
   deliveryLocationId: string;
   deliveryAddress: string;
+  /** Custom delivery: a different address to collect the car from after the trip; empty means the same one. */
+  returnAddress?: string;
   flightNumber: string;
   terminal: string;
   arrivesAt: string;
@@ -30,6 +32,7 @@ export const EMPTY_CHOICES: BookingChoices = {
   deliveryMode: '',
   deliveryLocationId: '',
   deliveryAddress: '',
+  returnAddress: '',
   flightNumber: '',
   terminal: '',
   arrivesAt: '',
@@ -103,6 +106,7 @@ export function bookingInput(vehicleId: string, c: BookingChoices, ctx: { instan
             mode: c.deliveryMode,
             locationId: c.deliveryLocationId || undefined,
             address: c.deliveryAddress.trim(),
+            ...(c.deliveryMode !== 'airport' && c.returnAddress?.trim() ? { returnAddress: c.returnAddress.trim() } : {}),
             ...(c.deliveryMode === 'airport'
               ? {
                   flightNumber: c.flightNumber.trim().toUpperCase() || undefined,

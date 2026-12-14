@@ -259,7 +259,7 @@ router.put(
           requireEvidence: z.boolean().optional(),
         })
         .optional(),
-      reviews: z.object({ blindWindowDays: z.number().int().min(1).max(90).optional() }).optional(),
+      reviews: z.object({ blindWindowDays: z.number().int().min(1).max(90).optional(), requiredBeforeNextBooking: z.boolean().optional() }).optional(),
       hostStaff: z.object({ inviteValidDays: z.number().int().min(1).max(60).optional() }).optional(),
       violations: z
         .object({

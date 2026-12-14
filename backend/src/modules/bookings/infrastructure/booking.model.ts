@@ -159,6 +159,15 @@ export interface BookingDoc {
     flightNumber?: string;
     terminal?: string;
     arrivesAt?: Date;
+    /** Custom delivery: where we collect the car after the trip. */
+    returnAddress?: string;
+    returnLat?: number;
+    returnLng?: number;
+    /** An address the map service could not place; staff confirm it. */
+    addressUnchecked?: boolean;
+    /** When drop-off and pick-up reminders went to the operations team. */
+    dropAlertAt?: Date;
+    collectAlertAt?: Date;
   };
   /**
    * Extra people approved to drive on this trip. They must be added before the
@@ -200,6 +209,8 @@ export interface BookingDoc {
   }[];
   /** Post-trip costs sent to the guest as a payment link; unpaid by dueAt, the card or deposit is charged. */
   chargeRequests?: ChargeRequest[];
+  /** How many "rate your trip" reminders the guest has had. */
+  reviewNudges?: number;
   /** SHA-256 of the guest's pickup code — the host verifies it at handover to
    *  prove the guest is physically present. Never stored in the clear. */
   pickupCodeHash?: string;
@@ -392,6 +403,12 @@ const schema = new Schema<BookingDoc>(
         flightNumber: String,
         terminal: String,
         arrivesAt: Date,
+        returnAddress: String,
+        returnLat: Number,
+        returnLng: Number,
+        addressUnchecked: Boolean,
+        dropAlertAt: Date,
+        collectAlertAt: Date,
       },
       default: undefined,
     },
@@ -409,6 +426,7 @@ const schema = new Schema<BookingDoc>(
         reason: String,
       },
     ],
+    reviewNudges: Number,
     chargeRequests: {
       type: [
         {

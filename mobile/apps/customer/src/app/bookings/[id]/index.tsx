@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, Car, Lock, MapPin, Receipt, ShieldCheck, Shuffle, XCircle } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import { Badge, Button, Card, ErrorState, KeyValue, Screen, ScreenHeader, Skeleton, Text, useConfirm, useTheme, useToast, radius, space, type BadgeTone } from '@catodrive/ui';
-import { ChatPanel, HandoverSelfies, InspectionPhotos, RequireAuth, TrackingCard, PushPrompt, openInAppBrowser, webUrl } from '@catodrive/core';
+import { ChatPanel, HandoverSelfies, InspectionPhotos, RequireAuth, ReviewPrompt, TrackingCard, PushPrompt, openInAppBrowser, webUrl } from '@catodrive/core';
 import { bookingApi } from '@catodrive/core/web/features/bookings/api';
 import { BOOKING_STATE, CHATTABLE, DETAIL_CANCELLABLE } from '@catodrive/core/web/features/bookings/status';
 import { claimsApi } from '@catodrive/core/web/features/claims/api';
@@ -215,6 +215,8 @@ function BookingDetail({ id }: { id: string }) {
           <Button title="View full receipt" size="sm" variant="outline" onPress={() => router.push(`/bookings/${id}/receipt`)} />
         </View>
       </Card>
+
+      {b.status === 'completed' ? <ReviewPrompt bookingId={id} role="guest" /> : null}
 
       {b.chargeRequests?.filter((r) => r.status === 'open' && r.url).map((r) => (
         <Card key={r._id}>

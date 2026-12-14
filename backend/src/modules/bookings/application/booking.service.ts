@@ -1,4 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from 'crypto';
+import { assertReviewedLastTrip } from '../../reviews/application/review-gate';
+import { checkCustomDelivery } from './custom-delivery';
+import { VehicleModel } from '../../vehicles/infrastructure/vehicle.model';
 import { config } from '../../../config';
 import { BookingModel, type BookingDoc, type BookingExtension, type BookingChange } from '../infrastructure/booking.model';
 import { PaymentModel, type PaymentDoc } from '../../payments/infrastructure/payment.model';
@@ -232,6 +235,7 @@ export class BookingService {
     if (bookingCfg.guestBookingsEnabled === false) {
       throw new ConflictError(bookingCfg.guestBookingsPausedMessage || 'We’re not taking new bookings right now. Please check back soon.', 'BOOKINGS_PAUSED');
     }
+    await assertReviewedLastTrip(guestId);
 
     // Namespaced by guest so one user's key can never match, or read, another user's booking.
     const scopedKey = idempotencyKey ? `${guestId}:${idempotencyKey}` : undefined;
@@ -374,6 +378,7 @@ export class BookingService {
       delivery: dto.delivery,
       guestId, // the price they're charged must match the price they were quoted
     });
+    const delivery = await this.resolveDelivery(dto.vehicleId, dto.delivery);
     // Older apps send no card; they keep today's own-insurance confirmation.
     const ownCard = cdPlan && !takesCatoDrive && dto.ownInsurance
       ? await ownInsuranceService.prepare(guestId, { ...dto.ownInsurance, endDay: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(end), nights: breakdown.days }, { id: cdPlan.code, name: cdPlan.label, pricePerDay: { value: cdPlan.pricePerDay } })
@@ -493,7 +498,7 @@ export class BookingService {
         cancellationPolicy: vehicle.cancellationPolicy,
         terms: acceptedTerms, // the T&C version this guest accepted to book
         insurance: await wheelbaseInsuranceService.snapshot(dto.vehicleId),
-        delivery: dto.delivery, // where the host brings the car, if requested
+        delivery, // where the car is brought and, for custom delivery, collected after the trip
         ...(ownCard ? { ownInsurance: ownCard } : {}),
         status,
         statusHistory: [{ from: null, to: status, at: now, by: guestId }],
@@ -3186,6 +3191,25 @@ export class BookingService {
     } catch {
       return null;
     }
+  }
+
+  /** Custom delivery: store where the car is dropped and collected, with map points for the team. */
+  private async resolveDelivery(vehicleId: string, d?: CreateBookingDto['delivery']): Promise<BookingDoc['delivery']> {
+    if (!d) return undefined;
+    const norm = { ...d, arrivesAt: d.arrivesAt ? new Date(d.arrivesAt) : undefined };
+    const v = await VehicleModel.findById(vehicleId).select('location listing.deliveryLocations').lean<Pick<VehicleDoc, 'location' | 'listing'>>();
+    const loc = v?.listing?.deliveryLocations?.find((l) => l.id === d.locationId);
+    if (!loc) return norm;
+    const base = { ...norm, locationName: loc.name };
+    if (loc.kind !== 'custom') return base;
+    const pts = await checkCustomDelivery(v?.location, loc.radiusMiles ?? 20, d);
+    return {
+      ...base,
+      ...(pts.drop ? { lat: pts.drop.lat, lng: pts.drop.lng } : {}),
+      returnAddress: d.returnAddress?.trim() || d.address,
+      ...(pts.collect ? { returnLat: pts.collect.lat, returnLng: pts.collect.lng } : {}),
+      ...(pts.unchecked ? { addressUnchecked: true } : {}),
+    };
   }
 
   private generateCode(): string {

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { pendingGuestReview } from '../application/review-gate';
 import { z } from 'zod';
 import { reviewService } from '../application/review.service';
 import { bookingService } from '../../bookings/application/booking.service';
@@ -27,6 +28,15 @@ router.post(
       req.body.comment,
     );
     sendCreated(res, r);
+  }),
+);
+
+/** The signed-in guest's last trip still waiting for their rating; null when nothing is owed. */
+router.get(
+  '/pending',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    sendSuccess(res, await pendingGuestReview(req.principal!.userId));
   }),
 );
 

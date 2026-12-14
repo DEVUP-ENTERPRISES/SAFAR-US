@@ -282,7 +282,7 @@ function BookingDetail({ id }: { id: string }) {
       )}
 
       {onWheelbase && b.wheelbaseReservationId && <WheelbaseTripPanel bookingId={id} reservationId={b.wheelbaseReservationId} status={b.status} />}
-      {b.status === 'completed' && !b.tripId && <div id="review" className="scroll-mt-20"><ReviewPrompt bookingId={id} role="guest" /></div>}
+      {b.status === 'completed' && <div id="review" className="scroll-mt-20"><ReviewPrompt bookingId={id} role="guest" /></div>}
 
       <TripCopilot bookingId={id} />
 

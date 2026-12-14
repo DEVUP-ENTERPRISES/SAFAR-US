@@ -229,6 +229,8 @@ export interface PlatformConfigDoc {
   reviews: {
     /** Days each party has to write before the other's is released anyway. */
     blindWindowDays: number;
+    /** Guests rate their last trip before they can book another car. */
+    requiredBeforeNextBooking?: boolean;
   };
   /**
    * Traffic, toll and parking citations passed through to the guest who
@@ -884,6 +886,7 @@ const schema = new Schema<PlatformConfigDoc>(
     },
     reviews: {
       blindWindowDays: { type: Number, default: 14 },
+      requiredBeforeNextBooking: { type: Boolean, default: true },
     },
     hostStaff: {
       inviteValidDays: { type: Number, default: 7 },

@@ -9,6 +9,10 @@ const deliverySchema = z
     /** Which configured location the guest picked; priced server-side from it. */
     locationId: z.string().min(1).optional(),
     address: z.string().min(3).max(300),
+    /** Custom delivery: where we collect the car after the trip, when not the delivery address. */
+    returnAddress: z.string().min(3).max(300).optional(),
+    returnLat: z.number().optional(),
+    returnLng: z.number().optional(),
     lat: z.number().optional(),
     lng: z.number().optional(),
     /**

@@ -119,7 +119,7 @@ export interface Booking {
   /** The guest chose to pay on the page; show checkout with this secret. */
   requiresPayment?: boolean;
   clientSecret?: string;
-  delivery?: { mode: string; address: string };
+  delivery?: { mode: string; address: string; locationName?: string; returnAddress?: string };
   additionalDrivers?: { name: string; licenseNumber?: string; addedAt: string }[];
   _id: string;
   code: string;
@@ -215,6 +215,8 @@ export interface DeliveryRequest {
   address: string;
   lat?: number;
   lng?: number;
+  /** Custom delivery: where we collect the car after the trip; unset means the same address. */
+  returnAddress?: string;
   /** Airport pickups only. */
   flightNumber?: string;
   terminal?: string;

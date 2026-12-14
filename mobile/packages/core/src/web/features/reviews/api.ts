@@ -26,6 +26,8 @@ export const reviewsApi = {
   /** Both directions of review on a booking - to know who has reviewed. */
   forBooking: (bookingId: string) =>
     api.get<Review[]>(`/reviews/booking/${bookingId}`),
+  /** The signed-in guest's last trip still waiting for a rating; booking another car waits for it. */
+  pending: () => api.get<{ bookingId: string; code: string } | null>('/reviews/pending'),
   create: (bookingId: string, rating: number, comment: string) =>
     api.post<Review>("/reviews", { bookingId, rating, comment }),
 };

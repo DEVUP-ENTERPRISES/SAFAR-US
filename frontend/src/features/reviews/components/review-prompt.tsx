@@ -46,7 +46,7 @@ export function ReviewPrompt({
 
   const submit = useMutation({
     mutationFn: () => reviewsApi.create(bookingId, rating, comment.trim()),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['reviews-booking', bookingId] }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['reviews-booking', bookingId] }); void qc.invalidateQueries({ queryKey: ['review-pending'] }); },
   });
 
   if (reviews.isLoading) return null;

@@ -20,7 +20,7 @@ export function ReviewPrompt({ bookingId, role, subjectName }: { bookingId: stri
   const submit = useMutation({
     meta: { silentError: true },
     mutationFn: () => reviewsApi.create(bookingId, rating, comment.trim()),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['reviews-booking', bookingId] }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['reviews-booking', bookingId] }); void qc.invalidateQueries({ queryKey: ['review-pending'] }); },
   });
   if (reviews.isPending) return null;
   const who = subjectName ?? (role === 'guest' ? 'your host' : 'your guest');

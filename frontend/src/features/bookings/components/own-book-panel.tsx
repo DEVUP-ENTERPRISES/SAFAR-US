@@ -1,5 +1,6 @@
 'use client';
 
+import { reviewsApi } from '@/features/reviews/api';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -72,6 +73,8 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('');
   const [deliveryLocationId, setDeliveryLocationId] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [returnAddress, setReturnAddress] = useState('');
+  const [returnElsewhere, setReturnElsewhere] = useState(false);
   const [flightNumber, setFlightNumber] = useState('');
   const [terminal, setTerminal] = useState('');
   const [arrivesAt, setArrivesAt] = useState('');
@@ -108,7 +111,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
 
   const wallet = useQuery({ queryKey: ['wallet', 'balance'], queryFn: () => walletApi.balance(), enabled: status === 'authenticated' });
 
-  const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: insReq?.protectionPlan ?? 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, flightNumber, terminal, arrivesAt, appliedCoupon };
+  const choices: BookingChoices = { start, end, addOnCodes, protectionPlan: insReq?.protectionPlan ?? 'none', payWithWallet, payOther, deliveryMode, deliveryLocationId, deliveryAddress, returnAddress: returnElsewhere ? returnAddress : '', flightNumber, terminal, arrivesAt, appliedCoupon };
   const tz = zoneForState(v.location?.state);
   const selection = () => bookingInput(id, choices, { instantBook: !!v.listing.instantBook, termsVersion: platformCfg.data?.legal?.termsVersion, ownInsuranceConfirmed: insReq ? !!insReq.ownInsuranceConfirmed : ownInsurance, ownInsurance: insReq?.ownInsurance, timeZone: tz });
   const saving = quote.data ? tripSavingHeadline(v, quote.data.days, quote.data.base.amount, quote.data.discount.amount) : null;
@@ -117,7 +120,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const draft = () => saveDraft({ vehicleId: id, start, end, addOnCodes, protectionPlan: 'none', payWithWallet, deliveryMode, deliveryAddress, flightNumber, terminal, arrivesAt, couponCode: appliedCoupon });
 
   // The price recalculates by itself whenever anything that changes it changes.
-  const quoteKey = JSON.stringify([start, end, insReq?.protectionPlan, appliedCoupon, addOnCodes, deliveryMode, deliveryLocationId, deliveryAddress.trim(), flightNumber.trim(), terminal, arrivesAt]);
+  const quoteKey = JSON.stringify([start, end, insReq?.protectionPlan, appliedCoupon, addOnCodes, deliveryMode, deliveryLocationId, deliveryAddress.trim(), returnElsewhere ? returnAddress.trim() : '', flightNumber.trim(), terminal, arrivesAt]);
   useEffect(() => {
     if (!canQuote) return;
     const t = setTimeout(() => {
@@ -190,6 +193,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   const days = tripDays(start, end);
   const cancelTerms = describeCancellation(v.listing.cancellationPolicy, platformCfg.data);
   const signedIn = status === 'authenticated';
+  const reviewOwed = useQuery({ queryKey: ['review-pending'], queryFn: () => reviewsApi.pending(), enabled: signedIn, staleTime: 60_000 });
 
   return (
     <div className="space-y-6">
@@ -251,7 +255,17 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
                 <p className="text-xs font-medium text-destructive">{picked.name} delivery needs a trip of at least {picked.minTripDays} days.</p>
               )}
               {picked.kind === 'custom' && (
-                <Input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder={`Delivery address (within ${picked.radiusMiles ?? 20} miles)`} />
+                <>
+                  <p className="text-xs text-muted-foreground">We bring the car to you and pick it up after your trip. One {formatMoney({ amount: picked.fee, currency: v.pricing.currency })} fee covers both.</p>
+                  <Input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder={`Delivery address (within ${picked.radiusMiles ?? 20} miles)`} aria-label="Delivery address" />
+                  <label className="flex items-center gap-2 text-xs">
+                    <input type="checkbox" checked={!returnElsewhere} onChange={(e) => setReturnElsewhere(!e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" />
+                    Pick the car up from the same address after the trip
+                  </label>
+                  {returnElsewhere && (
+                    <Input value={returnAddress} onChange={(e) => setReturnAddress(e.target.value)} placeholder={`Pick-up address after the trip (within ${picked.radiusMiles ?? 20} miles)`} aria-label="Pick-up address after the trip" />
+                  )}
+                </>
               )}
               {picked.kind === 'airport' && (
                 <>
@@ -495,10 +509,18 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
         </div>
       )}
 
+      {reviewOwed.data && (
+        <div className="flex flex-col gap-2 rounded-lg border border-warning bg-warning/10 p-3 text-sm" role="alert">
+          <p className="font-semibold">Rate your last trip to book again</p>
+          <p className="text-muted-foreground">Trip {reviewOwed.data.code} is waiting for your rating. It takes a few seconds.</p>
+          <Button size="sm" variant="outline" className="self-start" onClick={() => router.push(`/bookings/${reviewOwed.data!.bookingId}#review`)}>Rate your trip</Button>
+        </div>
+      )}
+
       <Button
         className="w-full rounded-xl py-6 text-base font-bold"
         size="lg"
-        disabled={!quote.data || !canQuote || quote.isPending || (signedIn && (!agreedTerms || !insuranceOk))}
+        disabled={!quote.data || !canQuote || quote.isPending || !!reviewOwed.data || (signedIn && (!agreedTerms || !insuranceOk))}
         loading={createBooking.isPending}
         onClick={book}
       >

@@ -1,4 +1,5 @@
 import { wheelbaseMirrorService } from '../modules/insurance/application/wheelbase-mirror.service';
+import { deliveryAlertsService } from '../modules/bookings/application/delivery-alerts.service';
 import { savedCarAlertsService } from '../modules/favorites/application/saved-car-alerts.service';
 import { eventBus } from '../shared/events/event-bus';
 import { EVENTS } from '../core/events/event-names';
@@ -335,6 +336,7 @@ export function registerEventSubscribers(): void {
       realtimeEmitter.toBooking(p.bookingId, RT.BOOKING_UPDATE, { bookingId: p.bookingId, status: 'paid' });
     }
     await notifyRunners(p.bookingId, 'booking.runner_new', 'New booking on your car', `A guest booked a car you work. Pickup is ${await pickupText(p.bookingId)}.`);
+    await deliveryAlertsService.onConfirmed(p.bookingId).catch((err) => logger.warn({ err }, 'delivery alert failed'));
     await notificationService.send({
       userId: p.guestId,
       priority: 'critical',

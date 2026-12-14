@@ -1,4 +1,5 @@
 import { VehicleModel, type VehicleDoc } from '../../vehicles/infrastructure/vehicle.model';
+import { checkCustomDelivery } from '../../bookings/application/custom-delivery';
 import { NotFoundError, ValidationError } from '../../../core/errors/app-error';
 import { money, zeroMoney, addMoney, subMoney, applyBps, sumMoney } from '../../../core/types/money';
 import type { IPricingContract, QuoteInput, PriceBreakdown } from '../../../core/contracts/pricing.contract';
@@ -190,6 +191,7 @@ export class PricingService implements IPricingContract {
             `${picked.name} delivery needs a trip of at least ${picked.minTripDays} days`,
           );
         }
+        if (picked.kind === 'custom') await checkCustomDelivery(v.location, picked.radiusMiles ?? 20, input.delivery);
         delivery = money(picked.fee, currency);
         deliveryLocation = { id: picked.id, name: picked.name };
       } else {

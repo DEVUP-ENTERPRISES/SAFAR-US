@@ -1,4 +1,6 @@
 import { inspectionService } from '../modules/trips/application/inspection.service';
+import { nudgeGuestReviews } from '../modules/reviews/application/review-gate';
+import { deliveryAlertsService } from '../modules/bookings/application/delivery-alerts.service';
 import { tripService } from '../modules/trips/application/trip.service';
 import { makeQueue, makeWorker } from '../infrastructure/queue/bullmq.client';
 import { webhookRetryService } from '../modules/payments/application/webhook-retry.service';
@@ -58,6 +60,22 @@ interface JobDef {
  * run one twice. Nothing stops the platform's housekeeping.
  */
 const JOBS: JobDef[] = [
+  {
+    name: 'review-reminders',
+    everyMs: 60 * MIN,
+    run: async () => {
+      const n = await nudgeGuestReviews();
+      if (n) logger.info({ n }, 'rate-your-trip reminders sent');
+    },
+  },
+  {
+    name: 'delivery-reminders',
+    everyMs: 15 * MIN,
+    run: async () => {
+      const n = await deliveryAlertsService.sweep();
+      if (n) logger.info({ n }, 'delivery drop-off and pick-up reminders sent');
+    },
+  },
   {
     name: 'charge-request-deadline',
     everyMs: 15 * MIN,
