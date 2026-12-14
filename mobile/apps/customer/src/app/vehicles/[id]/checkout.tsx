@@ -67,7 +67,6 @@ function Checkout() {
   }, []);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [agreedTerms, setAgreedTerms] = useState(false);
-  const [returnElsewhere, setReturnElsewhere] = useState(!!choices.returnAddress);
   const reviewOwed = useQuery({ queryKey: ['review-pending'], queryFn: () => reviewsApi.pending(), staleTime: 60_000 });
   const [ownInsurance, setOwnInsurance] = useState(false);
   const [insurance, setInsurance] = useState<Choice>(NEW_INSURANCE_CHOICE);
@@ -240,11 +239,8 @@ function Checkout() {
               {picked.kind === 'custom' ? (
                 <>
                   <Text variant="caption" tone="muted">We bring the car to you and pick it up after your trip. One {formatMoney({ amount: picked.fee, currency: cur })} fee covers both.</Text>
-                  <Input value={choices.deliveryAddress} onChangeText={(t) => patch({ deliveryAddress: t })} placeholder={`Delivery address (within ${picked.radiusMiles ?? 20} miles)`} autoComplete="street-address" />
-                  <Checkbox checked={!returnElsewhere} onChange={(same) => { setReturnElsewhere(!same); if (same) patch({ returnAddress: '' }); }} label="Pick the car up from the same address after the trip" />
-                  {returnElsewhere ? (
-                    <Input value={choices.returnAddress ?? ''} onChangeText={(t) => patch({ returnAddress: t })} placeholder={`Pick-up address after the trip (within ${picked.radiusMiles ?? 20} miles)`} autoComplete="street-address" />
-                  ) : null}
+                  <Input label="1. Delivery location · we bring the car here" value={choices.deliveryAddress} onChangeText={(t) => patch({ deliveryAddress: t })} placeholder={`Address within ${picked.radiusMiles ?? 20} miles`} autoComplete="street-address" />
+                  <Input label="2. Pick-up location · we collect the car here after your trip" value={choices.returnAddress ?? ''} onChangeText={(t) => patch({ returnAddress: t })} placeholder={choices.deliveryAddress.trim() ? `Same as delivery: ${choices.deliveryAddress.trim()}` : 'Same as the delivery location'} autoComplete="street-address" />
                 </>
               ) : null}
               {picked.kind === 'airport' ? (
