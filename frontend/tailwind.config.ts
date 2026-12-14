@@ -64,6 +64,17 @@ const config: Config = {
         glow: '0 0 0 3px hsl(var(--primary) / 0.15)',
       },
       keyframes: {
+        // Promo code applied: the saving card pops in and a few sparks burst out of it, once.
+        'promo-pop': {
+          '0%': { opacity: '0', transform: 'scale(0.85) rotate(-2deg)' },
+          '60%': { opacity: '1', transform: 'scale(1.04) rotate(0.5deg)' },
+          '100%': { opacity: '1', transform: 'scale(1) rotate(0)' },
+        },
+        'promo-burst': {
+          '0%': { opacity: '1', transform: 'translate(0,0) scale(1)' },
+          '100%': { opacity: '0', transform: 'translate(var(--dx),var(--dy)) scale(0.4)' },
+        },
+        'promo-count': { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         shimmer: { '100%': { transform: 'translateX(100%)' } },
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         'slide-up': {
@@ -108,6 +119,9 @@ const config: Config = {
         },
       },
       animation: {
+        'promo-pop': 'promo-pop 0.55s cubic-bezier(0.16,1,0.3,1) both',
+        'promo-burst': 'promo-burst 0.9s cubic-bezier(0.16,1,0.3,1) both',
+        'promo-count': 'promo-count 0.5s 0.15s cubic-bezier(0.16,1,0.3,1) both',
         shimmer: 'shimmer 1.5s infinite',
         'fade-in': 'fade-in 0.3s ease-out',
         'slide-up': 'slide-up 0.4s cubic-bezier(0.16,1,0.3,1)',

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PromoApplied } from '@/features/promo/PromoApplied';
 import { reviewsApi } from '@catodrive/core/web/features/reviews/api';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -120,6 +121,7 @@ function Checkout() {
   const tz = zoneForState(v.location?.state);
   const freeUntil = freeCancellationUntil(choices.start, cfg?.cancellation?.[v.listing.cancellationPolicy]?.fullBeforeHours, tz);
   const q = ready ? quote.data : undefined;
+  const couponSaved = choices.appliedCoupon && !quote.isPending ? quote.data?.discountLines?.find((l: { kind: string }) => l.kind === 'coupon')?.amount : undefined;
   const saving = q && v ? tripSavingHeadline(v, q.days, q.base.amount, q.discount.amount) : null;
   const balance = wallet.data?.balance ?? 0;
   const needsCard = createBooking.error instanceof ApiError && (createBooking.error.code === 'PAYMENT_METHOD_REQUIRED' || createBooking.error.code === 'CARD_DECLINED');
@@ -301,6 +303,15 @@ function Checkout() {
             }}
           />
         </View>
+        {couponSaved && q ? (
+          <PromoApplied
+            code={choices.appliedCoupon}
+            saved={couponSaved}
+            before={{ amount: q.total.amount + couponSaved.amount, currency: q.total.currency }}
+            after={q.total}
+            label={choices.appliedCoupon === HOLIDAY_SALE.code ? HOLIDAY_SALE.name : undefined}
+          />
+        ) : null}
       </Section>
 
       <Section title="Price details">

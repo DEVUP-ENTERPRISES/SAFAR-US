@@ -1,5 +1,6 @@
 'use client';
 
+import { PromoApplied } from '@/features/promo/promo-applied';
 import { reviewsApi } from '@/features/reviews/api';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -180,6 +181,7 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
   };
 
   const toggleAddOn = (code: string) => setAddOnCodes((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
+  const couponSaved = appliedCoupon && !quote.isPending ? quote.data?.discountLines?.find((l: { kind: string }) => l.kind === 'coupon')?.amount : undefined;
   const applyCoupon = () => { setCouponError(null); setAppliedCoupon(couponCode.trim()); };
   const pickDates = (s2: string, e2: string) => {
     setStart(s2);
@@ -320,6 +322,16 @@ export function OwnBookPanel({ v, dates, onDatesChange }: {
         </div>
         {couponError && <p role="alert" className="text-xs text-destructive">{couponError}</p>}
       </div>
+
+      {couponSaved && quote.data && (
+        <PromoApplied
+          code={appliedCoupon}
+          saved={couponSaved}
+          before={{ amount: quote.data.total.amount + couponSaved.amount, currency: quote.data.total.currency }}
+          after={quote.data.total}
+          label={appliedCoupon === HOLIDAY_SALE.code ? HOLIDAY_SALE.name : undefined}
+        />
+      )}
 
       <MemberBanner />
 
