@@ -6,7 +6,7 @@ import { Button, Card, Screen, ScreenHeader, Text, space, useTheme } from '@cato
 import { RequireAuth } from '@catodrive/core';
 import { usePlatformConfig } from '@catodrive/core/web/features/platform/config';
 import { vehicleApi } from '@catodrive/core/web/features/vehicles/api';
-import { LISTING_STEPS, createListingInput, listingBlockers, listingStepErrors } from '@catodrive/core/web/features/vehicles/new-listing';
+import { LISTING_STEPS, createListingInput, listingBlockers, listingStepErrors, marketPriceInput } from '@catodrive/core/web/features/vehicles/new-listing';
 import { BasicsStep } from '@/features/listings/new/BasicsStep';
 import { DeliveryStep } from '@/features/listings/new/DeliveryStep';
 import { DetailsStep } from '@/features/listings/new/DetailsStep';
@@ -30,7 +30,13 @@ function NewListing() {
   const last = step === LISTING_STEPS.length - 1;
   const create = useMutation({
     meta: { silentError: true },
-    mutationFn: () => vehicleApi.create(createListingInput(d, dailyMiles)),
+    mutationFn: async () => {
+      const v = await vehicleApi.create(createListingInput(d, dailyMiles));
+      const market = marketPriceInput(d);
+      // The car exists either way; a missed comparison price can be set on its pricing page.
+      if (market) await vehicleApi.setMarketPrice(v._id, market).catch(() => undefined);
+      return v;
+    },
     onSuccess: (v) => {
       reset();
       void qc.invalidateQueries({ queryKey: ['my-vehicles'] });

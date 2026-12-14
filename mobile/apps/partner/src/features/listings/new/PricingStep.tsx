@@ -43,6 +43,10 @@ export function PricingStep({ errors }: { errors: Record<string, string> }) {
         />
       </Card>
       {field('dailyPrice', 'Daily price ($) *', errors.dailyPrice)}
+      <Input label="Dallas-area price ($/day)" hint="Optional. Shown crossed out next to your price, so guests see the saving." error={errors.marketPrice} keyboardType="decimal-pad" placeholder="e.g. 150" value={d.marketPrice ? String(d.marketPrice) : ''} onChangeText={(t) => set('marketPrice', num(t))} />
+      {d.marketPrice > 0 ? (
+        <Input label="Where this price came from" error={errors.marketSource} placeholder="e.g. 3 Dallas rental sites, Dec 15" value={d.marketSource ?? ''} onChangeText={(t) => set('marketSource', t)} />
+      ) : null}
       {field('weekendPct', 'Weekend premium (%)')}
       {field('weeklyDiscountPct', 'Weekly discount (%)')}
       {field('monthlyDiscountPct', 'Monthly discount (%)')}

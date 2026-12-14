@@ -28,8 +28,7 @@ import { ShieldCheck } from 'lucide-react';
 import { DeliveryLocationsEditor } from '@/features/vehicles/components/delivery-locations-editor';
 import {
   ADDON_PRESETS, BODY_TYPE_OPTIONS, CATEGORY_OPTIONS, FUEL_OPTIONS, INITIAL_LISTING_DRAFT, LISTING_STEPS, TRANSMISSION_OPTIONS,
-  applyVinDecode, createListingInput, listingBlockers, listingStepErrors, type ListingDraft,
-} from '@/features/vehicles/new-listing';
+  applyVinDecode, createListingInput, listingBlockers, listingStepErrors, type ListingDraft, marketPriceInput } from '@/features/vehicles/new-listing';
 import { safeMessage } from '@/lib/utils/safe-message';
 
 const STEPS = LISTING_STEPS;
@@ -201,7 +200,13 @@ export default function NewListingPage() {
   });
 
   const create = useMutation({
-    mutationFn: () => vehicleApi.create(createListingInput(d, dailyMiles)),
+    mutationFn: async () => {
+      const v = await vehicleApi.create(createListingInput(d, dailyMiles));
+      const market = marketPriceInput(d);
+      // The car exists either way; a missed comparison price can be set on its pricing page.
+      if (market) await vehicleApi.setMarketPrice(v._id, market).catch(() => undefined);
+      return v;
+    },
     onSuccess: (v) => { clearListingDraft(); router.push(`/host/listings/${v._id}`); },
   });
 
@@ -460,6 +465,8 @@ export default function NewListingPage() {
                 </div>
               </div>
               <Field label="Daily price ($) *" error={errors.dailyPrice}><Input type="number" value={d.dailyPrice} onChange={(e) => set('dailyPrice', Number(e.target.value))} /></Field>
+              <Field label="Dallas-area price ($/day)" hint="Optional. Shown crossed out next to your price, so guests see the saving." error={errors.marketPrice}><Input type="number" min={0} value={d.marketPrice || ''} placeholder="e.g. 150" onChange={(e) => set('marketPrice', Number(e.target.value))} /></Field>
+              {Number(d.marketPrice) > 0 && <Field label="Where this price came from" error={errors.marketSource}><Input value={d.marketSource} placeholder="e.g. 3 Dallas rental sites, Dec 15" onChange={(e) => set('marketSource', e.target.value)} /></Field>}
               <Field label="Weekend premium (%)"><Input type="number" value={d.weekendPct} onChange={(e) => set('weekendPct', Number(e.target.value))} /></Field>
               <Field label="Weekly discount (%)"><Input type="number" value={d.weeklyDiscountPct} onChange={(e) => set('weeklyDiscountPct', Number(e.target.value))} /></Field>
               <Field label="Monthly discount (%)"><Input type="number" value={d.monthlyDiscountPct} onChange={(e) => set('monthlyDiscountPct', Number(e.target.value))} /></Field>

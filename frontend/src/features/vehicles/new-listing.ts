@@ -36,6 +36,10 @@ export interface ListingDraft {
   depositAmount: string;
   cancellationPolicy: 'flexible' | 'moderate' | 'strict';
   dailyPrice: number;
+  /** Dallas-area price per day in dollars, shown crossed out next to ours; 0 means none. */
+  marketPrice: number;
+  /** Where the Dallas-area price came from, kept as proof. */
+  marketSource: string;
   cleaningFee: number;
   weekendPct: number;
   weeklyDiscountPct: number;
@@ -62,7 +66,7 @@ export const INITIAL_LISTING_DRAFT: ListingDraft = {
   city: '', address: '', pickupNotes: '', lng: null, lat: null, color: '', doors: 4, features: [],
   vin: '', licensePlate: '', licensePlateState: '', odometerMiles: '', standardsAgreed: false,
   photos: [], title: '', description: '', instantBook: true, depositRequired: true, depositAmount: '', cancellationPolicy: 'moderate',
-  dailyPrice: 65, cleaningFee: 0, weekendPct: 20, weeklyDiscountPct: 10, monthlyDiscountPct: 20,
+  dailyPrice: 65, marketPrice: 0, marketSource: '', cleaningFee: 0, weekendPct: 20, weeklyDiscountPct: 10, monthlyDiscountPct: 20,
   earlyBirdPct: 5, lastMinutePct: 0,
   deliveryLocations: [],
   addOnCodes: [], tripRules: '', mileagePerDay: 200, mileageOverage: 0.35,
@@ -105,6 +109,11 @@ export function listingStepErrors(d: ListingDraft, step: number, minPhotos: numb
     e.photos = `Add ${minPhotos - d.photos.length} more photo${minPhotos - d.photos.length === 1 ? '' : 's'}`;
   }
   if (step === 3 && (!Number(d.dailyPrice) || Number(d.dailyPrice) <= 0)) e.dailyPrice = 'Set a daily price';
+  if (step === 3 && Number(d.marketPrice) > 0) {
+    if (Number(d.marketPrice) <= Number(d.dailyPrice)) e.marketPrice = 'The Dallas-area price must be higher than your daily price';
+    else if (Number(d.marketPrice) > Math.round(Number(d.dailyPrice) * MARKET_MAX_RATIO)) e.marketPrice = `At most ${MARKET_MAX_RATIO}× your daily price`;
+    if ((d.marketSource ?? '').trim().length < 10) e.marketSource = 'Say where this price came from, e.g. "3 Dallas rental sites, Dec 15"';
+  }
   if (step === 4 && Number(d.mileageOverage) < 0) e.mileageOverage = 'Cannot be negative';
   if (step === 5 && !d.standardsAgreed) e.standardsAgreed = 'You must agree to continue';
   return e;
@@ -193,4 +202,12 @@ export function createListingInput(d: ListingDraft, dailyMiles: number): CreateV
       dynamicPricing: false,
     },
   };
+}
+
+/** Kept in step with the server cap on how far above our price the comparison may go. */
+export const MARKET_MAX_RATIO = 1.5;
+
+/** The Dallas-area price to save once the car exists, or null when none was entered. */
+export function marketPriceInput(d: ListingDraft): { dailyPrice: number; source: string } | null {
+  return Number(d.marketPrice) > 0 ? { dailyPrice: Math.round(Number(d.marketPrice) * 100), source: (d.marketSource ?? '').trim() } : null;
 }
