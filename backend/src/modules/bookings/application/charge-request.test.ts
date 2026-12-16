@@ -105,6 +105,29 @@ describe('post-trip payment link', () => {
     expect(ops[0].title).toContain('charge failed');
   });
 
+  it('a failed request can be sent again; paying it settles the same line, never a second one', async () => {
+    chargeGuest.mockResolvedValue(false);
+    await trip('b7');
+    const r = await chargeRequestService.request('b7', parking, 'staff');
+    await expect(chargeRequestService.resend('b7', r._id, 'staff')).rejects.toMatchObject({ code: 'CHARGE_REQUEST_NOT_FAILED' });
+    await chargeRequestService.sweep(new Date(Date.now() + 13 * 3_600_000));
+    sent.length = 0;
+    const again = await chargeRequestService.resend('b7', r._id, 'staff');
+    expect(again.sessionId).not.toBe(r.sessionId);
+    expect(again.dueAt.getTime()).toBeGreaterThan(Date.now() + 11 * 3_600_000);
+    const email = sent.find((n) => n.channel === 'email')!;
+    expect(email.deepLink).toBe(again.url);
+    expect(email.title).toContain('$40.00');
+    Object.assign(gateway.checkouts.get(again.sessionId!)!, { status: 'complete', paid: true, intentId: 'pi_again' });
+    await chargeRequestService.onCheckoutCompleted(again.sessionId!);
+    const b = (await BookingModel.findById('b7').lean())!;
+    expect(b.chargeRequests).toHaveLength(1);
+    expect(b.chargeRequests![0]).toMatchObject({ status: 'paid', collectedVia: 'link' });
+    expect(b.incidentals).toHaveLength(1);
+    expect(b.incidentals![0]).toMatchObject({ amount: 4000, collectedVia: 'card' });
+    await expect(chargeRequestService.resend('b7', r._id, 'staff')).rejects.toMatchObject({ code: 'CHARGE_REQUEST_NOT_FAILED' });
+  });
+
   it('staff can withdraw an open request; the link stops working', async () => {
     await trip('b6');
     const r = await chargeRequestService.request('b6', parking, 'staff');

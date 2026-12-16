@@ -652,6 +652,7 @@ export const adminApi = {
   ownInsuranceCard: (bookingId: string) => api.get<{ url: string }>(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/card`),
   requestPayment: (bookingId: string, body: { type: 'other' | 'toll' | 'fine' | 'cleaning' | 'fuel' | 'smoking' | 'pet'; title: string; amount: number; note: string }) => api.post<AdminChargeRequest>(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests`, body),
   cancelChargeRequest: (bookingId: string, requestId: string, reason: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests/${encodeURIComponent(requestId)}/cancel`, { reason }),
+  resendChargeRequest: (bookingId: string, requestId: string) => api.post<AdminChargeRequest>(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests/${encodeURIComponent(requestId)}/resend`, {}),
   reviewOwnInsurance: (bookingId: string, decision: 'approved' | 'rejected', reason?: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/review`, { decision, ...(reason ? { reason } : {}) }),
   verifyDocument: (documentId: string) => api.post<{ verified: boolean }>(`/documents/${documentId}/verify`, {}),
 

@@ -280,6 +280,19 @@ function ChargeRequestsCard({ o }: { o: AdminBookingOverview }) {
     onSuccess: () => { toast({ tone: 'success', title: 'Request withdrawn. The guest is told.' }); refresh(); },
     onError,
   });
+  const resend = useMutation({
+    mutationFn: (id: string) => adminApi.resendChargeRequest(o.booking.id, id),
+    onSuccess: () => { toast({ tone: 'success', title: 'A new payment link was emailed to the guest.' }); refresh(); },
+    onError,
+  });
+  const onResend = async (id: string, amount: number) => {
+    const { ok } = await confirm({
+      title: `Email the ${usd(amount)} payment link again?`,
+      description: 'The guest gets a new secure link with a new deadline. Paying it settles this same request.',
+      confirmLabel: 'Send again',
+    });
+    if (ok) resend.mutate(id);
+  };
   const cents = Math.round(Number(dollars) * 100);
   const ready = title.trim().length >= 3 && note.trim().length >= 10 && cents >= 100;
   const onSend = async () => {
@@ -309,6 +322,9 @@ function ChargeRequestsCard({ o }: { o: AdminBookingOverview }) {
           <p className="text-muted-foreground">{REQUEST_STATE[r.status]}{r.status === 'open' ? ` · due ${formatDateTime(r.dueAt)}` : r.settledAt ? ` · ${formatDateTime(r.settledAt)}` : ''}</p>
           {r.status === 'open' && (
             <Button size="sm" variant="outline" className="self-start" loading={withdraw.isPending && withdraw.variables?.id === r._id} onClick={() => void onWithdraw(r._id)}>Withdraw</Button>
+          )}
+          {r.status === 'failed' && (
+            <Button size="sm" variant="outline" className="self-start" loading={resend.isPending && resend.variables === r._id} onClick={() => void onResend(r._id, r.amount)}>Send link again</Button>
           )}
         </div>
       ))}

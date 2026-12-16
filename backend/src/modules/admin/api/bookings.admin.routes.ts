@@ -112,6 +112,14 @@ router.post(
 );
 
 router.post(
+  '/bookings/:id/charge-requests/:requestId/resend',
+  authorize('payment:refund'),
+  asyncHandler(async (req, res) => {
+    sendSuccess(res, await chargeRequestService.resend(req.params.id, req.params.requestId, req.principal!.userId));
+  }),
+);
+
+router.post(
   '/bookings/:id/exception/decide',
   authorize('payment:refund'),
   validate({
