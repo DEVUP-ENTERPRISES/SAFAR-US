@@ -17,6 +17,7 @@ import { KycModel } from '../../kyc/infrastructure/kyc.model';
 import { TripModel } from '../infrastructure/trip.model';
 import { eligibilityService } from '../../bookings/application/eligibility.service';
 import { depositService } from '../../payments/application/deposit.service';
+import { PaymentModel } from '../../payments/infrastructure/payment.model';
 import { platformConfigService } from '../../platform-config/application/platform-config.service';
 import { wheelbaseBookingService } from '../../insurance/application/wheelbase-booking.service';
 import { WheelbaseReservationModel } from '../../insurance/infrastructure/wheelbase-reservation.model';
@@ -113,9 +114,11 @@ describe('start gate order', () => {
     expect(trip.handover.odometerStart).toBe(1200);
   });
 
-  it('an admin may start for the host and skips the inspection gate, but not the rest', async () => {
+  it('an admin may start for the host but still needs the pickup photos and the rest', async () => {
     await seed();
     await approveGuest();
+    await expect(tripService.start(adminP, 'bk-1', { odometerStart: 5 })).rejects.toMatchObject({ code: 'HOST_INSPECTION_REQUIRED' });
+    await takePhotos(HOST);
     await expect(tripService.start(adminP, 'bk-1', { odometerStart: 5 })).rejects.toMatchObject({ code: 'PICKUP_CODE_REQUIRED' });
     await verifyCode();
     await expect(tripService.start(adminP, 'bk-1', { odometerStart: 5, licenceConfirmed: true })).resolves.toMatchObject({ status: 'active' });
@@ -277,16 +280,22 @@ describe('host trip timeline', () => {
     expect(s.pre.taken).toBe(2);
     jest.spyOn(hostTripsService as unknown as { scopeFor: () => Promise<{ hostId: string }> }, 'scopeFor').mockResolvedValue({ hostId: 'host-1' });
     const trip = (await hostTripsService.one(HOST, 'bk-1'))!;
-    expect(trip.timeline.map((t) => t.key)).toEqual(['inspect', 'pickup_code', 'start', 'on_trip', 'return_photos', 'return', 'payout']);
+    expect(trip.timeline.map((t) => t.key)).toEqual(['inspect', 'deposit', 'pickup_code', 'start', 'on_trip', 'return_photos', 'return', 'payout']);
     expect(trip.timeline[0]).toMatchObject({ state: 'current', detail: '2 of 4 photos' });
-    expect(trip.timeline[1].state).toBe('locked');
-    expect(trip.handover).toMatchObject({ inspection: { taken: 2, required: 4, open: true }, pickupVerified: false, codeLocked: false });
+    expect(trip.timeline[1]).toMatchObject({ key: 'deposit', state: 'locked', detail: expect.stringContaining('Waiting for the guest to place $') });
+    expect(trip.handover).toMatchObject({ inspection: { taken: 2, required: 4, open: true }, pickupVerified: false, codeLocked: false, deposit: { status: 'waiting' } });
 
     await setConfig({ pickupCodeRequired: false, hostInspectionRequired: false });
+    const waiting = (await hostTripsService.one(HOST, 'bk-1'))!;
+    expect(waiting.timeline[1]).toMatchObject({ key: 'deposit', state: 'current' });
+    expect(waiting.timeline[3]).toMatchObject({ key: 'start', state: 'locked' });
+
+    await PaymentModel.create({ userId: GUEST, bookingId: 'bk-1', type: 'deposit', intentId: 'pi_dep', amount: 25_000, currency: 'USD', status: 'authorized' });
     const off = (await hostTripsService.one(HOST, 'bk-1'))!;
     expect(off.timeline[0]).toMatchObject({ state: 'done', detail: 'Not required' });
-    expect(off.timeline[1]).toMatchObject({ key: 'pickup_code', state: 'done', detail: 'Not required' });
-    expect(off.timeline[2]).toMatchObject({ key: 'start', state: 'current' });
+    expect(off.timeline[1]).toMatchObject({ key: 'deposit', state: 'done', detail: '$250 held' });
+    expect(off.timeline[2]).toMatchObject({ key: 'pickup_code', state: 'done', detail: 'Not required' });
+    expect(off.timeline[3]).toMatchObject({ key: 'start', state: 'current' });
   });
 });
 

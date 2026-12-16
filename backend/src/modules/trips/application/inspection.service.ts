@@ -273,10 +273,10 @@ export class InspectionService {
    * the pickup window has closed (the guest could never be met inside it), and
    * for admins acting for a host.
    */
-  async assertPrePhotosBeforeStart(booking: BookingDoc, isAdmin = false): Promise<void> {
+  async assertPrePhotosBeforeStart(booking: BookingDoc): Promise<void> {
     const all = await platformConfigService.get();
     const cfg = all.inspection;
-    if (isAdmin || !all.handover.hostInspectionRequired || cfg.minPrePhotos <= 0) return;
+    if (!all.handover.hostInspectionRequired || cfg.minPrePhotos <= 0) return;
     const s = this.hostPreState(booking, null, await this.allPhotos(booking._id, null), cfg);
     if (s.closesAt && Date.now() > +s.closesAt) return;
     if (s.taken < cfg.minPrePhotos) {

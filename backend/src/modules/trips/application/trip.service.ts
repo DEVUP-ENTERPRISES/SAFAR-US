@@ -50,7 +50,7 @@ export class TripService {
     const existing = await TripModel.findOne({ bookingId }).lean();
     if (existing) throw new ConflictError('Trip already started', 'TRIP_EXISTS');
 
-    await inspectionService.assertPrePhotosBeforeStart(booking, isAdmin);
+    await inspectionService.assertPrePhotosBeforeStart(booking);
 
     // The guest was eligible when they booked; a suspension or revoked KYC since then must stop the handover.
     if (!isAdmin) {

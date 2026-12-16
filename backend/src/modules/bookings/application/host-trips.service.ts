@@ -11,6 +11,8 @@ import { HostStaffModel, type HostStaffDoc } from '../../hosts/infrastructure/ho
 import { TERMINAL_STATUSES } from '../domain/booking-status';
 import { ForbiddenError } from '../../../core/errors/app-error';
 import { milesToKm } from '../../../shared/utils/distance';
+import { PaymentModel } from '../../payments/infrastructure/payment.model';
+import { depositService } from '../../payments/application/deposit.service';
 import { WheelbaseReservationModel, type WheelbaseReservationDoc } from '../../insurance/infrastructure/wheelbase-reservation.model';
 
 /** The fleet this caller sees trips for, and which cars they're limited to. */
@@ -27,6 +29,8 @@ export interface TimelineStep {
   detail?: string;
 }
 
+const usd = (cents: number): string => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
 /** Where the handover stands, so the host UI can show what to do next without guessing. */
 export interface HostHandover {
   inspection: { taken: number; required: number; open: boolean; opensAt: string | null };
@@ -36,7 +40,10 @@ export interface HostHandover {
   pickupVerified: boolean;
   codeLocked: boolean;
   requirements: { hostInspectionRequired: boolean; pickupCodeRequired: boolean; hostOnlyStart: boolean };
+  deposit: DepositState;
 }
+
+export type DepositState = { status: 'held' | 'not_required' | 'waiting'; amount: number; required: boolean };
 
 /** Everything a host trip card / detail screen needs, in one shot. */
 export interface HostTrip {
@@ -245,6 +252,7 @@ export class HostTripsService {
     verification: HostTrip['guest']['verification'],
     cfg: Awaited<ReturnType<typeof platformConfigService.get>>,
     payout?: PayoutDoc,
+    deposit: DepositState = { status: 'not_required', amount: 0, required: false },
   ): { timeline: TimelineStep[]; handover: HostHandover } {
     const req = cfg.handover;
     const pre = inspectionService.hostPreState(b, t, photos, cfg.inspection);
@@ -260,6 +268,10 @@ export class HostTripsService {
 
     const drafts: { key: string; label: string; done: boolean; detail?: string; post?: boolean }[] = [
       { key: 'inspect', label: 'Inspect the car', done: !inspectRequired || started || pre.taken >= pre.required, detail: inspectRequired ? `${pre.taken} of ${pre.required} photos` : notRequired },
+      {
+        key: 'deposit', label: 'Security deposit', done: started || deposit.status !== 'waiting',
+        detail: deposit.status === 'held' ? `${usd(deposit.amount)} held` : deposit.status === 'not_required' ? notRequired : deposit.amount > 0 ? `Waiting for the guest to place ${usd(deposit.amount)} from their booking page` : 'The guest places it from their booking page before pickup',
+      },
       {
         key: 'pickup_code', label: 'Guest’s pickup code', done: !req.pickupCodeRequired || pickupVerified || started,
         detail: !req.pickupCodeRequired ? notRequired : codeLocked ? 'Locked — guest must generate a new code' : pickupVerified || started ? 'Verified' : 'Ask the guest for their code',
@@ -293,8 +305,30 @@ export class HostTripsService {
         pickupVerified,
         codeLocked,
         requirements: { hostInspectionRequired: req.hostInspectionRequired, pickupCodeRequired: req.pickupCodeRequired, hostOnlyStart: req.hostOnlyStart },
+        deposit,
       },
     };
+  }
+
+  /** Deposit state for trips not yet started: one query for held deposits; the amount is worked out only for near-term trips still waiting. */
+  private async depositStates(bookings: BookingDoc[], vMap: Map<string, VehicleDoc>, cfg: Awaited<ReturnType<typeof platformConfigService.get>>): Promise<Map<string, DepositState>> {
+    const out = new Map<string, DepositState>();
+    const required = cfg.deposit.enabled && cfg.deposit.requiredAtHandover;
+    const pending = bookings.filter((b) => !b.tripId && !TERMINAL_STATUSES.includes(b.status as never));
+    if (!cfg.deposit.enabled || pending.length === 0) return out;
+    const held = await PaymentModel.find({ bookingId: { $in: pending.map((b) => b._id) }, type: 'deposit', status: 'authorized', deletedAt: null }).select('bookingId amount').lean<{ bookingId: string; amount: number }[]>();
+    const heldMap = new Map(held.map((d) => [d.bookingId, d.amount]));
+    const horizon = Date.now() + cfg.deposit.selfServeWindowHours * 3_600_000;
+    await Promise.all(pending.map(async (b): Promise<void> => {
+      const amount = heldMap.get(b._id);
+      if (amount != null) { out.set(b._id, { status: 'held', amount, required }); return; }
+      const car = vMap.get(b.vehicleId);
+      if (b.depositWaiver?.at || car?.listing?.depositRequired === false) { out.set(b._id, { status: 'not_required', amount: 0, required }); return; }
+      if (+new Date(b.period.start) > horizon) { out.set(b._id, { status: 'waiting', amount: 0, required }); return; }
+      const due = await depositService.amountFor(car?.pricing.dailyPrice ?? 0, b.priceBreakdown.currency, b.guestId, b._id);
+      out.set(b._id, due.amount > 0 ? { status: 'waiting', amount: due.amount, required } : { status: 'not_required', amount: 0, required });
+    }));
+    return out;
   }
 
   /** One batched join — never a query per row. */
@@ -334,6 +368,7 @@ export class HostTripsService {
     const wbRows = new Map((wbIds.length ? await WheelbaseReservationModel.find({ _id: { $in: wbIds } }).select('driverCheck claim extension').lean<WbRow[]>() : []).map((r) => [r._id, r]));
 
     const vMap = new Map(vehicles.map((v) => [v._id, v]));
+    const deposits = await this.depositStates(bookings, vMap, cfg);
     const gMap = new Map(guests.map((g) => [g._id, g]));
     const tMap = new Map((trips as { _id: string }[]).map((t) => [t._id, t as Record<string, unknown>]));
     const cMap = new Map(tripCounts.map((c) => [c._id, c.n]));
@@ -373,6 +408,7 @@ export class HostTripsService {
         verification,
         cfg,
         payoutMap.get(b._id),
+        deposits.get(b._id),
       );
 
       return {
