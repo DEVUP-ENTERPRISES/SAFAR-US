@@ -84,6 +84,16 @@ router.post(
 );
 
 router.post(
+  '/bookings/:id/own-insurance/reinstate',
+  authorize('kyc:review'),
+  asyncHandler(async (req, res) => {
+    const own = await ownInsuranceService.reinstate(req.principal!.userId, req.params.id);
+    void auditService.record({ actorId: req.principal!.userId, actorRoles: req.principal!.roles, action: 'own_insurance.reinstated', resourceType: 'booking', resourceId: req.params.id, after: { charge: own.charge }, status: 200 });
+    sendSuccess(res, own);
+  }),
+);
+
+router.post(
   '/bookings/:id/charge-requests',
   authorize('payment:refund'),
   validate({

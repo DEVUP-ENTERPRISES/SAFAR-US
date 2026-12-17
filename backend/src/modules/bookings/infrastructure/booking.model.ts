@@ -144,7 +144,7 @@ export interface BookingDoc {
   /** The car's insurance as it stood when this was booked (Wheelbase state, plan, minimum renter age). */
   insurance?: { provider: string; rentalId?: number; insuranceState?: string; coverage?: string; planLabel?: string; minRenterAge?: number; checkedAt?: Date };
   /** The guest chose their own insurance: the card they uploaded, staff's decision, and the CatoDrive Insurance they agreed to pay if it is rejected. */
-  ownInsurance?: { documentId: string; status: 'pending' | 'approved' | 'rejected'; expiresOn: string; planName: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: Date; charge?: 'due' | 'charged' | 'failed' | 'waived'; chargedAt?: Date };
+  ownInsurance?: { documentId: string; status: 'pending' | 'approved' | 'rejected'; expiresOn: string; planName: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: Date; charge?: 'due' | 'charged' | 'failed' | 'waived' | 'refunded'; chargedAt?: Date; refundedAt?: Date };
   /** Where the host delivers the car, when the guest requested delivery. */
   delivery?: {
     mode: 'airport' | 'home' | 'hotel' | 'business';
@@ -386,8 +386,9 @@ const schema = new Schema<BookingDoc>(
         reason: String,
         reviewedBy: String,
         reviewedAt: Date,
-        charge: { type: String, enum: ['due', 'charged', 'failed', 'waived'] },
+        charge: { type: String, enum: ['due', 'charged', 'failed', 'waived', 'refunded'] },
         chargedAt: Date,
+        refundedAt: Date,
       },
       default: undefined,
     },

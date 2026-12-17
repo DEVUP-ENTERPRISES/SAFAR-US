@@ -192,7 +192,7 @@ function PaymentsCard({ o }: { o: AdminBookingOverview }) {
   );
 }
 
-const CHARGE_LABEL: Record<string, string> = { due: 'Charged once the trip is confirmed', charged: 'Charged to the guest’s card', failed: 'Card charge failed: collect it from the guest', waived: 'Not charged: trip cancelled' };
+const CHARGE_LABEL: Record<string, string> = { due: 'Charged once the trip is confirmed', charged: 'Charged to the guest’s card', failed: 'Card charge failed: collect it from the guest', waived: 'Not charged', refunded: 'Refunded to the guest’s card' };
 
 // The guest chose their own insurance: staff open the card and accept or reject it; a rejection charges CatoDrive Insurance.
 function OwnInsuranceCard({ o }: { o: AdminBookingOverview }) {
@@ -224,6 +224,24 @@ function OwnInsuranceCard({ o }: { o: AdminBookingOverview }) {
     });
     if (ok) review.mutate({ decision: 'rejected', reason });
   };
+  const reinstate = useMutation({
+    mutationFn: () => adminApi.reinstateOwnInsurance(o.booking.id),
+    onSuccess: () => {
+      toast({ tone: 'success', title: own.charge === 'charged' ? `Card accepted and ${usd(own.totalCents)} refunded. The guest is told.` : 'Card accepted. The guest is told.' });
+      void qc.invalidateQueries({ queryKey: ['admin-booking', o.booking.id] });
+    },
+    onError: (e) => toast({ tone: 'error', title: e instanceof ApiError ? e.message : 'That didn’t go through. Try again.' }),
+  });
+  const onReinstate = async () => {
+    const { ok } = await confirm({
+      title: 'Accept this insurance card?',
+      description: own.charge === 'charged'
+        ? `The guest is covered by their own insurance and the ${usd(own.totalCents)} CatoDrive Insurance charge is refunded to their card.`
+        : 'The guest is covered by their own insurance and is not charged for CatoDrive Insurance.',
+      confirmLabel: own.charge === 'charged' ? 'Accept and refund' : 'Accept',
+    });
+    if (ok) reinstate.mutate();
+  };
   const state = own.status === 'pending' ? 'Waiting for a check' : own.status === 'approved' ? 'Accepted' : 'Rejected';
   return (
     <Section icon={<BadgeCheck className="h-4 w-4 text-primary" aria-hidden />} title="Guest’s own insurance">
@@ -240,6 +258,9 @@ function OwnInsuranceCard({ o }: { o: AdminBookingOverview }) {
             <Button size="sm" loading={review.isPending && review.variables?.decision === 'approved'} disabled={review.isPending} onClick={() => review.mutate({ decision: 'approved' })}>Accept</Button>
             <Button size="sm" variant="destructive" loading={review.isPending && review.variables?.decision === 'rejected'} disabled={review.isPending} onClick={() => void onReject()}>Reject</Button>
           </>
+        )}
+        {own.status === 'rejected' && (
+          <Button size="sm" loading={reinstate.isPending} onClick={() => void onReinstate()}>{own.charge === 'charged' ? 'Accept and refund' : 'Accept card'}</Button>
         )}
       </div>
     </Section>

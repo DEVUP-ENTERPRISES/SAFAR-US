@@ -654,6 +654,7 @@ export const adminApi = {
   cancelChargeRequest: (bookingId: string, requestId: string, reason: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests/${encodeURIComponent(requestId)}/cancel`, { reason }),
   resendChargeRequest: (bookingId: string, requestId: string) => api.post<AdminChargeRequest>(`/admin/bookings/${encodeURIComponent(bookingId)}/charge-requests/${encodeURIComponent(requestId)}/resend`, {}),
   reviewOwnInsurance: (bookingId: string, decision: 'approved' | 'rejected', reason?: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/review`, { decision, ...(reason ? { reason } : {}) }),
+  reinstateOwnInsurance: (bookingId: string) => api.post(`/admin/bookings/${encodeURIComponent(bookingId)}/own-insurance/reinstate`, {}),
   verifyDocument: (documentId: string) => api.post<{ verified: boolean }>(`/documents/${documentId}/verify`, {}),
 
   bookings: (q: Q = {}) => api.get<any[]>('/admin/bookings', q),
@@ -937,7 +938,7 @@ export interface AdminBookingOverview {
     extensions: number;
     delivery: { mode: string; address: string; flightNumber?: string } | null;
     additionalDrivers: string[];
-    ownInsurance?: { status: 'pending' | 'approved' | 'rejected'; expiresOn: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: string; charge?: 'due' | 'charged' | 'failed' | 'waived' } | null;
+    ownInsurance?: { status: 'pending' | 'approved' | 'rejected'; expiresOn: string; perDayCents: number; totalCents: number; reason?: string; reviewedBy?: string; reviewedAt?: string; charge?: 'due' | 'charged' | 'failed' | 'waived' | 'refunded' } | null;
     chargeRequests?: AdminChargeRequest[];
   };
   price: {

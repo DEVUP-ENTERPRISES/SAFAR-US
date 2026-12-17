@@ -2,7 +2,8 @@ jest.mock('../../../infrastructure/storage/storage.provider', () => ({ storageGa
 const sent: { userId: string; title: string; body: string }[] = [];
 jest.mock('../../notifications/application/notification.service', () => ({ notificationService: { send: jest.fn(async (n: { userId: string; title: string; body: string }) => { sent.push(n); }) } }));
 const chargeGuest = jest.fn(async () => true);
-jest.mock('../../payments/application/payment.service', () => ({ paymentService: { chargeGuest: (...a: unknown[]) => chargeGuest(...(a as [])) } }));
+const refundCharge = jest.fn(async () => undefined);
+jest.mock('../../payments/application/payment.service', () => ({ paymentService: { chargeGuest: (...a: unknown[]) => chargeGuest(...(a as [])), refundCharge: (...a: unknown[]) => refundCharge(...(a as [])) } }));
 const posted: unknown[] = [];
 jest.mock('../../payments/application/ledger.service', () => ({ ledgerService: { post: jest.fn(async (t: unknown) => { posted.push(t); return 'x'; }) } }));
 
@@ -25,6 +26,8 @@ describe('own insurance on CatoDrive checkout', () => {
     posted.length = 0;
     chargeGuest.mockClear();
     chargeGuest.mockResolvedValue(true);
+    refundCharge.mockReset();
+    refundCharge.mockResolvedValue(undefined);
     await DocumentModel.deleteMany({});
     await BookingModel.deleteMany({});
     await DocumentModel.create({ _id: 'card', ownerId: 'guest', category: 'insurance', url: 'https://x/card.jpg', key: 'insurance/guest/card.jpg' });
@@ -85,5 +88,54 @@ describe('own insurance on CatoDrive checkout', () => {
     await trip('b4', 'paid');
     expect(await ownInsuranceService.cardUrl('b4')).toBe('https://files.test/insurance/guest/card.jpg');
     await expect(ownInsuranceService.cardUrl('nope')).rejects.toThrow();
+  });
+  it('a card rejected by the deadline can be accepted later: the charge is refunded once and the guest is told', async () => {
+    await trip('r1', 'paid', { createdAt: new Date(Date.now() - 48 * 3_600_000) });
+    await ownInsuranceService.review('system', 'r1', 'rejected', 'We couldn’t confirm your insurance within 24 hours of booking.');
+    sent.length = 0;
+    posted.length = 0;
+    const out = await ownInsuranceService.reinstate('staff', 'r1');
+    expect(out).toMatchObject({ status: 'approved', charge: 'refunded' });
+    expect(out.reason).toBeUndefined();
+    expect(refundCharge).toHaveBeenCalledWith('r1', 'own_insurance_r1', 'card', 60736);
+    expect(posted).toEqual([expect.objectContaining({ txnId: 'refund_own_insurance_r1' })]);
+    expect(sent[0]).toMatchObject({ userId: 'guest', title: 'Your insurance is accepted' });
+    expect(sent[0].body).toContain('$607.36 CatoDrive Insurance charge is refunded');
+    expect((await DocumentModel.findById('card').lean())?.verification.status).toBe('verified');
+    await expect(ownInsuranceService.reinstate('staff', 'r1')).rejects.toMatchObject({ code: 'NOT_REJECTED' });
+    expect(refundCharge).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepting a rejected card that was never charged waives it, with no refund', async () => {
+    chargeGuest.mockResolvedValue(false);
+    await trip('r2', 'paid');
+    expect((await ownInsuranceService.review('staff', 'r2', 'rejected', 'Blurry photo.')).charge).toBe('failed');
+    expect(await ownInsuranceService.reinstate('staff', 'r2')).toMatchObject({ status: 'approved', charge: 'waived' });
+    expect(refundCharge).not.toHaveBeenCalled();
+    expect(await ownInsuranceService.settle('r2')).toBeNull();
+  });
+
+  it('a failed refund leaves the card rejected and charged, so staff can try again', async () => {
+    await trip('r3', 'paid');
+    await ownInsuranceService.review('staff', 'r3', 'rejected', 'Name doesn’t match.');
+    refundCharge.mockRejectedValueOnce(new Error('stripe down'));
+    await expect(ownInsuranceService.reinstate('staff', 'r3')).rejects.toMatchObject({ code: 'REFUND_FAILED' });
+    expect((await BookingModel.findById('r3').lean())?.ownInsurance).toMatchObject({ status: 'rejected', charge: 'charged', reason: 'Name doesn’t match.' });
+    expect(await ownInsuranceService.reinstate('staff', 'r3')).toMatchObject({ status: 'approved', charge: 'refunded' });
+  });
+
+  it('only one of two clicks at once accepts and refunds', async () => {
+    await trip('r4', 'paid');
+    await ownInsuranceService.review('staff', 'r4', 'rejected', 'Expired.');
+    const r = await Promise.allSettled([ownInsuranceService.reinstate('a', 'r4'), ownInsuranceService.reinstate('b', 'r4')]);
+    expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+    expect(refundCharge).toHaveBeenCalledTimes(1);
+  });
+  it('if staff accept the card while its charge is in flight, the charge is given straight back', async () => {
+    await trip('r5', 'paid');
+    chargeGuest.mockImplementationOnce(async () => { await ownInsuranceService.reinstate('staff', 'r5'); return true; });
+    expect((await ownInsuranceService.review('system', 'r5', 'rejected', 'Late.')).charge).toBe('refunded');
+    expect(refundCharge).toHaveBeenCalledWith('r5', 'own_insurance_r5', 'card', 60736);
+    expect((await BookingModel.findById('r5').lean())?.ownInsurance).toMatchObject({ status: 'approved', charge: 'refunded' });
   });
 });

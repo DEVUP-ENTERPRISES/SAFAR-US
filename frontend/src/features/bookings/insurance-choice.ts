@@ -56,13 +56,13 @@ export interface OwnInsuranceView {
   totalCents: number;
   perDayCents: number;
   reason?: string;
-  charge?: 'due' | 'charged' | 'failed' | 'waived';
+  charge?: 'due' | 'charged' | 'failed' | 'waived' | 'refunded';
 }
 
 /** The guest's own-insurance card status on their trip page, in plain words. */
 export function ownInsuranceStatus(o: OwnInsuranceView): { title: string; detail: string; tone: 'muted' | 'success' | 'warning' } {
   const total = usd(o.totalCents);
-  if (o.status === 'approved') return { title: 'Your insurance is accepted', detail: 'You’re covered by your own insurance on this trip. No CatoDrive Insurance charge.', tone: 'success' };
+  if (o.status === 'approved') return { title: 'Your insurance is accepted', detail: o.charge === 'refunded' ? `You’re covered by your own insurance on this trip. The ${total} CatoDrive Insurance charge was refunded to your card.` : 'You’re covered by your own insurance on this trip. No CatoDrive Insurance charge.', tone: 'success' };
   if (o.status === 'pending') return { title: 'We’re checking your insurance card', detail: `If it isn’t accepted, CatoDrive Insurance (${usd(o.perDayCents)}/day, ${total} in total) is added to your trip, as you agreed.`, tone: 'muted' };
   const charged = o.charge === 'charged' ? `${total} was charged to your card.` : o.charge === 'waived' ? 'No charge, as the trip was canceled.' : `${total} is charged to your card once the trip is confirmed.`;
   return { title: 'Your insurance card wasn’t accepted', detail: `${o.reason ? `${o.reason} ` : ''}CatoDrive Insurance is added to your trip. ${charged}`, tone: 'warning' };

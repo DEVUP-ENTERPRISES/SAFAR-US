@@ -91,8 +91,61 @@ export const ownInsuranceService = {
       logger.warn({ bookingId }, 'own insurance charge failed; staff collect it');
     }
     const charge = ok ? 'charged' : 'failed';
-    await BookingModel.updateOne({ _id: bookingId }, { $set: { 'ownInsurance.charge': charge, ...(ok ? { 'ownInsurance.chargedAt': new Date() } : {}) } });
+    const kept = await BookingModel.updateOne({ _id: bookingId, 'ownInsurance.charge': 'due' }, { $set: { 'ownInsurance.charge': charge, ...(ok ? { 'ownInsurance.chargedAt': new Date() } : {}) } });
+    // Staff accepted the card while this charge was in flight: give it straight back.
+    if (ok && kept.modifiedCount === 0) {
+      const back = await this.refund(bookingId, b.ownInsurance.totalCents, currency).then(() => true, (err: Error) => { logger.error({ bookingId, err: err.message }, 'own insurance late charge not refunded; refund it by hand'); return false; });
+      await BookingModel.updateOne({ _id: bookingId }, { $set: back ? { 'ownInsurance.charge': 'refunded', 'ownInsurance.refundedAt': new Date() } : { 'ownInsurance.charge': 'charged', 'ownInsurance.chargedAt': new Date() } });
+      return { ...b.ownInsurance, charge: back ? 'refunded' : 'charged' };
+    }
     return { ...b.ownInsurance, charge };
+  },
+
+  async refund(bookingId: string, amount: number, currency: string): Promise<void> {
+    const key = `own_insurance_${bookingId}`;
+    await paymentService.refundCharge(bookingId, key, 'card', amount);
+    await ledgerService.post({
+      txnId: `refund_${key}`,
+      refType: 'insurance',
+      refId: bookingId,
+      currency,
+      description: 'CatoDrive Insurance refunded (own insurance accepted)',
+      legs: [
+        { account: Account.gatewayClearing(), direction: 'debit', amount },
+        { account: Account.platformRevenue(), direction: 'credit', amount },
+      ],
+    }).catch((err: Error) => logger.error({ bookingId, err: err.message }, 'own insurance refund not booked to ledger'));
+  },
+
+  /** Staff accept a card after it was rejected (often by the deadline); any CatoDrive Insurance already taken goes back to the guest. */
+  async reinstate(reviewerId: string, bookingId: string): Promise<OwnInsurance> {
+    const before = await BookingModel.findOne({ _id: bookingId, 'ownInsurance.status': 'rejected' }).select('guestId ownInsurance priceBreakdown').lean<BookingDoc>();
+    if (!before?.ownInsurance) throw new ConflictError('Only a rejected card can be accepted again.', 'NOT_REJECTED');
+    const was = before.ownInsurance.charge;
+    const refunding = was === 'charged';
+    const next = refunding ? 'refunded' : 'waived';
+    const b = await BookingModel.findOneAndUpdate(
+      { _id: bookingId, 'ownInsurance.status': 'rejected', 'ownInsurance.charge': was ?? { $exists: false } },
+      { $set: { 'ownInsurance.status': 'approved', 'ownInsurance.reviewedBy': reviewerId, 'ownInsurance.reviewedAt': new Date(), 'ownInsurance.charge': next, ...(refunding ? { 'ownInsurance.refundedAt': new Date() } : {}) }, $unset: { 'ownInsurance.reason': 1 } },
+      { new: true },
+    ).lean<BookingDoc>();
+    if (!b?.ownInsurance) throw new ConflictError('This card changed while you were looking. Refresh and try again.', 'ALREADY_REVIEWED');
+    const own = b.ownInsurance;
+    if (refunding) {
+      try {
+        await this.refund(bookingId, own.totalCents, b.priceBreakdown?.currency ?? 'USD');
+      } catch (err) {
+        logger.error({ bookingId, err: (err as Error).message }, 'own insurance refund failed; card left rejected');
+        await BookingModel.updateOne({ _id: bookingId, 'ownInsurance.status': 'approved' }, { $set: { 'ownInsurance.status': 'rejected', 'ownInsurance.charge': 'charged', 'ownInsurance.reason': before.ownInsurance.reason }, $unset: { 'ownInsurance.refundedAt': 1 } });
+        throw new ConflictError('The refund didn’t go through, so the card is still rejected. Try again in a minute.', 'REFUND_FAILED');
+      }
+    }
+    await DocumentModel.updateOne({ _id: own.documentId }, { $set: { verification: { status: 'verified', verifiedAt: new Date() } } });
+    const body = refunding
+      ? `We took another look at your insurance card and accepted it. You’re covered by your own insurance on this trip, and the ${usd(own.totalCents)} CatoDrive Insurance charge is refunded to your card. Refunds usually show in 5 to 10 business days.`
+      : 'We took another look at your insurance card and accepted it. You’re covered by your own insurance on this trip, with no CatoDrive Insurance charge.';
+    await notificationService.send({ userId: b.guestId, priority: 'high', templateKey: 'booking.own_insurance_approved', title: 'Your insurance is accepted', body, deepLink: `/bookings/${b._id}`, data: { bookingId: b._id } }).catch((err: Error) => logger.warn({ bookingId, err: err.message }, 'own insurance notice failed'));
+    return own;
   },
 
   /** The deadline: cards nobody accepted in time are charged as agreed, and charges waiting for a confirmed trip are taken. */
