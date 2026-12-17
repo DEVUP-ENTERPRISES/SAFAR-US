@@ -11,6 +11,10 @@ const BLOCKED_PERMISSIONS = [
   'android.permission.RECORD_AUDIO',
   'android.permission.ACCESS_BACKGROUND_LOCATION',
   'com.google.android.gms.permission.AD_ID',
+  // Play only allows photo access for gallery apps; the system photo picker needs none.
+  'android.permission.READ_MEDIA_IMAGES',
+  'android.permission.READ_MEDIA_VIDEO',
+  'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
 ];
 
 module.exports = function buildConfig(app) {

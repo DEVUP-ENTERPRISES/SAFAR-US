@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Crypto from 'expo-crypto';
@@ -71,7 +72,8 @@ export type PickSource = 'camera' | 'library';
 
 /** Opens the camera or library after the permission prompt. Returns null if cancelled or refused. */
 export async function pickPhotos(source: PickSource, opts: { multiple?: boolean; selfie?: boolean } = {}): Promise<PickedPhoto[] | null> {
-  const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+  // Android's system photo picker needs no permission, and the app no longer declares one.
+  const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : Platform.OS === 'android' ? { granted: true } : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) return null;
   const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ['images'],
