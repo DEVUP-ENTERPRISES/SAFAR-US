@@ -18,6 +18,7 @@ import { assetPartnerProfileService } from './asset-partner-profile.service';
 import { assetPartnerOfferService } from './asset-partner-offer.service';
 import { OWNERSHIP_PAPERS, type Ownership } from '../domain/application-rules';
 import { feeDue } from './asset-partner-fee.service';
+import { assetPartnerSignupService } from './asset-partner-signup.service';
 
 export type PartnerDocCategory = 'w9' | 'kyc' | 'title' | 'insurance' | 'registration';
 export type PortalStage = 'profile' | 'identity' | 'fee' | 'agreement' | 'agreement_expired' | 'documents' | 'payout' | 'ready';
@@ -290,14 +291,16 @@ export class AssetPartnerService {
     applications: Record<string, number>;
     partners: Record<string, number>;
     vehicles: number;
+    signups: number;
   }> {
-    const [apps, partners, vehicles] = await Promise.all([
+    const [apps, partners, vehicles, signups] = await Promise.all([
       AssetPartnerApplicationModel.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
       AssetPartnerModel.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
       VehicleModel.countDocuments({ assetPartnerId: { $exists: true, $ne: null }, assetPartnerEndedAt: null, deletedAt: null }),
+      assetPartnerSignupService.count(),
     ]);
     const count = (rows: { _id: string; n: number }[]) => Object.fromEntries(rows.map((r) => [r._id, r.n]));
-    return { applications: count(apps), partners: count(partners), vehicles };
+    return { applications: count(apps), partners: count(partners), vehicles, signups };
   }
 
   async getById(partnerId: string): Promise<AssetPartnerDoc> {

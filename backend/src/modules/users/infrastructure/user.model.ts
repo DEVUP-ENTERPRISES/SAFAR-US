@@ -73,6 +73,8 @@ export interface UserDoc {
   locale?: string;
   /** IANA zone — quiet hours are local to the recipient, not the server. */
   timezone?: string;
+  /** First time they came to the partner portal as a would-be Asset Partner. */
+  partnerSignupAt?: Date;
   emailVerified: boolean;
   /** Stripe Customer. Created on first card save; saved cards attach to it,
    *  which is what makes a later booking chargeable without re-entry. */
@@ -148,6 +150,7 @@ const userSchema = new Schema<UserDoc>(
     },
     locale: { type: String, default: 'en-US' },
     timezone: { type: String, default: 'UTC' },
+    partnerSignupAt: Date,
     emailVerified: { type: Boolean, default: false },
     stripeCustomerId: { type: String, index: true, sparse: true },
     socialSubjects: { type: [String], default: [], index: true },
@@ -160,5 +163,6 @@ const userSchema = new Schema<UserDoc>(
 userSchema.index({ email: 1 }, { unique: true, sparse: true });
 userSchema.index({ phone: 1 }, { unique: true, sparse: true });
 userSchema.index({ status: 1 });
+userSchema.index({ partnerSignupAt: -1 }, { sparse: true });
 
 export const UserModel = model<UserDoc>('User', userSchema);

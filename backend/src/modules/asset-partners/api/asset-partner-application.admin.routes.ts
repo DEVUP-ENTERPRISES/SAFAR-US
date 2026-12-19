@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { sendCsv } from '../../../shared/utils/csv';
 import { z } from 'zod';
 import { assetPartnerApplicationService } from '../application/asset-partner-application.service';
+import { assetPartnerSignupService } from '../application/asset-partner-signup.service';
 import { reviewApplicationSchema } from '../dto/asset-partner-application.schemas';
 import { explainRejection } from '../domain/rejection-reasons';
 import { REJECTION_REASONS } from '../infrastructure/asset-partner-application.model';
@@ -27,6 +28,25 @@ router.get(
   }),
   asyncHandler(async (req, res) => {
     const result = await assetPartnerApplicationService.adminList(req.query as never);
+    sendSuccess(res, result.items, 200, { total: result.total });
+  }),
+);
+
+/** People who signed up on the partner portal and have not sent an application. */
+router.get(
+  '/asset-partner-signups',
+  authorize('admin:read'),
+  validate({
+    query: z.object({
+      emailVerified: z.enum(['true', 'false']).optional(),
+      limit: z.coerce.number().int().min(1).max(50).optional(),
+      skip: z.coerce.number().int().min(0).optional(),
+    }),
+  }),
+  asyncHandler(async (req, res) => {
+    const q = req.query as unknown as { emailVerified?: 'true' | 'false'; limit?: number; skip?: number };
+    const result = await assetPartnerSignupService.list({ ...q, emailVerified: q.emailVerified && q.emailVerified === 'true' });
+    res.set('Cache-Control', 'private, no-store');
     sendSuccess(res, result.items, 200, { total: result.total });
   }),
 );

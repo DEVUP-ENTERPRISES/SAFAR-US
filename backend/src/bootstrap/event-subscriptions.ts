@@ -26,6 +26,7 @@ import { cancellationNotice } from '../modules/bookings/domain/refund-notice';
 import type { RefundExplanation } from '../modules/bookings/domain/cancellation-policy';
 import { HostStaffModel } from '../modules/hosts/infrastructure/host-staff.model';
 import { WheelbaseReservationModel } from '../modules/insurance/infrastructure/wheelbase-reservation.model';
+import { assetPartnerSignupService } from '../modules/asset-partners/application/asset-partner-signup.service';
 
 /** Best-effort system note into a booking conversation; never breaks the flow. */
 async function postSystemNote(bookingId: string, body: string): Promise<void> {
@@ -288,6 +289,7 @@ export function registerEventSubscribers(): void {
     const hi = `Welcome to CatoDrive${p.firstName ? `, ${p.firstName}` : ''}`;
     // Someone who came to put their car with us is told how to do that, not how to book one.
     if (p.audience === 'asset_partner') {
+      void assetPartnerSignupService.record(p.userId);
       await notificationService.send({
         userId: p.userId,
         priority: 'high',

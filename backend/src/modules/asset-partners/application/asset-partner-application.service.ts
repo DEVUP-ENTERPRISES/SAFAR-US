@@ -31,6 +31,7 @@ import type { FeePlan } from '../infrastructure/asset-partner.model';
 import { assetPartnerFeeService, feeLines, feeTotal, type FeeLine } from './asset-partner-fee.service';
 import { logger } from '../../../infrastructure/logging/logger';
 import { alertLeadership, opsLink } from './asset-partner-leadership-alert';
+import { assetPartnerSignupService } from './asset-partner-signup.service';
 import { locateApplication, submittedFromMiles } from './asset-partner-application-export';
 
 /** "CD-AP-482913" — server-generated, never client-supplied. */
@@ -315,7 +316,7 @@ export class AssetPartnerApplicationService {
 
   /** Where a signed-in account is in becoming a partner; the portal shows only this step until it is 'ready'. */
   async onboarding(userId: string): Promise<PartnerOnboarding> {
-    const user = await UserModel.findOne({ _id: userId, deletedAt: null }).select('email emailVerified').lean<{ email?: string; emailVerified?: boolean }>();
+    const user = await UserModel.findOne({ _id: userId, deletedAt: null }).select('email emailVerified partnerSignupAt').lean<{ email?: string; emailVerified?: boolean; partnerSignupAt?: Date }>();
     if (!user) throw new NotFoundError('User');
     const base = { email: user.email, emailVerified: !!user.emailVerified };
 
@@ -359,11 +360,19 @@ export class AssetPartnerApplicationService {
       return { ...base, stage, partner: summary, documents: await assetPartnerService.documentChecklist(partner) };
     }
 
-    if (!base.emailVerified) return { ...base, stage: 'verify_email' };
+    // Also catches someone who already had a guest account and signed in here.
+    const noteSignup = () => { if (!user.partnerSignupAt) void assetPartnerSignupService.record(userId); };
+    if (!base.emailVerified) {
+      noteSignup();
+      return { ...base, stage: 'verify_email' };
+    }
     const application = await AssetPartnerApplicationModel.findOne({ submittedByUserId: userId, kind: 'partner' })
       .sort({ createdAt: -1 })
       .lean<AssetPartnerApplicationDoc>();
-    if (!application) return { ...base, stage: 'apply' };
+    if (!application) {
+      noteSignup();
+      return { ...base, stage: 'apply' };
+    }
     const stage = application.status === 'changes_requested' ? 'changes' : application.status === 'rejected' ? 'rejected' : 'review';
     if (stage !== 'rejected') return { ...base, stage, application };
     const r = application.rejection;
